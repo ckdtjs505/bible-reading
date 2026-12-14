@@ -66,7 +66,7 @@ const formatPlan = (plan: Plan) =>
     .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim().replaceAll(" ", "\u00a0"))
     .join(", ");
 
-// 한 달 달력과 한 주 일정을 위쪽 버튼으로 오간다
+// 한 달 달력과 한 주 일정을 아래쪽 버튼으로 오간다
 const Calendar: React.FC = () => {
   const hasHydrated = useStore(useVerses, (state) => state._hasHydrated);
   const { setCurrentPlan } = usePlans();
@@ -147,99 +147,45 @@ const Calendar: React.FC = () => {
     return { weekday, date, plan: transformToPlan(date, schedules) };
   });
 
-  // 한 달 화면 아래에 보여줄 이번 달 진행 상황
+  // 달력 아래에 보여줄 이번 달 진행 상황
   const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate();
-  const monthPlans = isMonth
-    ? Array.from({ length: daysInMonth }, (_, i) =>
-        transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
-      ).filter((plan) => plan !== null)
-    : [];
+  const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
+    transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
+  ).filter((plan) => plan !== null);
   const monthReadCount = monthPlans.filter(({ index }) => completedIndexList.includes(index)).length;
 
   return (
     <section className="border-b border-gray-200 px-3 pb-3" aria-label="읽기 일정">
       <div className="calendar-body">
-        {/* 이동 줄 오른쪽 끝에 겹쳐 둔다. 한 달 화면의 이동 줄은 react-calendar가 그려서 안에 넣을 수 없다 */}
-        <div
-          role="group"
-          aria-label="달력 보기 방식"
-          className="calendar-view-switch"
-        >
-          {[
-            { label: "한 주", value: false },
-            { label: "한 달", value: true },
-          ].map(({ label, value }) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={isMonth === value}
-              onClick={() => changeView(value)}
-              className={`h-full w-11 rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
-                isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
         {isMonth ? (
-          <>
-            <RCalendar
-              formatDay={(_, date) => String(date.getDate())}
-              locale="ko-KR"
-              calendarType="gregory"
-              next2Label={null}
-              prev2Label={null}
-              prevLabel="<"
-              nextLabel=">"
-              prevAriaLabel="이전"
-              nextAriaLabel="다음"
-              showNeighboringMonth={false}
-              value={selectedDate}
-              view={monthView}
-              onViewChange={({ view }) => setMonthView(view)}
-              activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
-              onActiveStartDateChange={({ activeStartDate }) =>
-                activeStartDate && setAnchorDate(activeStartDate)
-              }
-              onClickDay={selectDate}
-              tileDisabled={({ date, view }) =>
-                view === "month" && !transformToPlan(date, schedules)
-              }
-              tileClassName={({ date, view }) =>
-                view === "month"
-                  ? getDayClassName(date, transformToPlan(date, schedules))
-                  : null
-              }
-            />
-            <div className="flex min-h-10 items-center justify-between gap-2 px-1 text-base">
-              <p aria-live="polite">
-                {monthPlans.length > 0 && (
-                  <>
-                    {anchorDate.getMonth() + 1}월 읽은 날{" "}
-                    <strong>{monthReadCount}</strong>/{monthPlans.length}일
-                  </>
-                )}
-              </p>
-              <ul className="flex shrink-0 gap-1 text-sm text-gray-600">
-                <li>
-                  <button
-                    type="button"
-                    aria-label="오늘로 가기"
-                    onClick={goToToday}
-                    className="flex min-h-10 items-center gap-1 rounded-md px-2 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
-                  >
-                    <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
-                    오늘
-                  </button>
-                </li>
-                <li className="flex items-center gap-1">
-                  <span className="h-4 w-4 rounded-full bg-[#cbf1f5]" />
-                  읽음
-                </li>
-              </ul>
-            </div>
-          </>
+          <RCalendar
+            formatDay={(_, date) => String(date.getDate())}
+            locale="ko-KR"
+            calendarType="gregory"
+            next2Label={null}
+            prev2Label={null}
+            prevLabel="<"
+            nextLabel=">"
+            prevAriaLabel="이전"
+            nextAriaLabel="다음"
+            showNeighboringMonth={false}
+            value={selectedDate}
+            view={monthView}
+            onViewChange={({ view }) => setMonthView(view)}
+            activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
+            onActiveStartDateChange={({ activeStartDate }) =>
+              activeStartDate && setAnchorDate(activeStartDate)
+            }
+            onClickDay={selectDate}
+            tileDisabled={({ date, view }) =>
+              view === "month" && !transformToPlan(date, schedules)
+            }
+            tileClassName={({ date, view }) =>
+              view === "month"
+                ? getDayClassName(date, transformToPlan(date, schedules))
+                : null
+            }
+          />
         ) : (
           <>
             <div className="react-calendar__navigation">
@@ -300,6 +246,54 @@ const Calendar: React.FC = () => {
             )}
           </>
         )}
+      </div>
+      {/* 두 보기가 같은 줄을 같은 자리에 쓴다 */}
+      <div className="flex min-h-11 items-center gap-1 pl-1 text-sm">
+        <p className="flex min-w-0 flex-1 items-center gap-1 [word-break:keep-all]" aria-live="polite">
+          {monthPlans.length > 0 && (
+            <>
+              {/* 달력의 읽은 날과 같은 색이라 색 설명을 겸한다 */}
+              <span className="h-4 w-4 shrink-0 rounded-full bg-[#cbf1f5]" />
+              <span>
+                {anchorDate.getMonth() + 1}월 읽은 날{" "}
+                <span className="whitespace-nowrap">
+                  <strong>{monthReadCount}</strong>/{monthPlans.length}일
+                </span>
+              </span>
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          aria-label="오늘로 가기"
+          onClick={goToToday}
+          className="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-1.5 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+        >
+          <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
+          오늘
+        </button>
+        <div
+          role="group"
+          aria-label="달력 보기 방식"
+          className="flex h-11 shrink-0 rounded-md bg-gray-100 p-0.5"
+        >
+          {[
+            { label: "한 주", value: false },
+            { label: "한 달", value: true },
+          ].map(({ label, value }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={isMonth === value}
+              onClick={() => changeView(value)}
+              className={`h-full w-11 rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
+                isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
