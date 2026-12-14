@@ -70,15 +70,29 @@ export default async function AdminDashboard() {
         )}
       </section>
 
-      <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 md:grid-cols-4">
+      {/* 멤버가 어느 상태에 몇 명 있는지 한 줄 막대로 본다 */}
+      <div className="mt-4 flex h-3 overflow-hidden rounded bg-gray-200" aria-hidden="true">
         {[
-          ["요즘 읽는 사람", readingCount, "놓친 날 이틀 이하"],
-          ["최근 멈춘 사람", stopped.length, "3~12일째 기록 없음"],
-          ["오래 쉬는 사람", restingCount, "13일 넘게 기록 없음"],
-          ["하루도 안 빠진 사람", perfectCount, "올해 어제까지 전부"],
-        ].map(([label, count, hint]) => (
+          [readingCount, "bg-blue-600"],
+          [stopped.length, "bg-amber-500"],
+          [restingCount, "bg-gray-400"],
+        ].map(([count, color]) => (
+          <div key={color} className={color as string} style={{ flexGrow: count as number }} />
+        ))}
+      </div>
+
+      <dl className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 md:grid-cols-4">
+        {[
+          ["요즘 읽는 사람", readingCount, "놓친 날 이틀 이하", "bg-blue-600"],
+          ["최근 멈춘 사람", stopped.length, "3~12일째 기록 없음", "bg-amber-500"],
+          ["오래 쉬는 사람", restingCount, "13일 넘게 기록 없음", "bg-gray-400"],
+          ["하루도 안 빠진 사람", perfectCount, "올해 어제까지 전부", ""],
+        ].map(([label, count, hint, color]) => (
           <div key={label} className="bg-white p-4">
-            <dt className="text-sm font-medium text-gray-700">{label}</dt>
+            <dt className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              {color && <span className={`h-2.5 w-2.5 rounded-sm ${color}`} aria-hidden="true" />}
+              {label}
+            </dt>
             <dd className="text-2xl font-bold text-gray-900">{count}명</dd>
             <dd className="text-sm text-gray-600">{hint}</dd>
           </div>
@@ -89,20 +103,27 @@ export default async function AdminDashboard() {
         <section>
           <h2 className="text-lg font-bold text-gray-900">최근 읽은 사람 수</h2>
           <p className="text-sm text-gray-600">읽는 날 기준 최근 2주</p>
-          <ol className="mt-3 space-y-3">
-            {recentDays.map(({ date, count }) => (
-              <li key={date}>
-                <div className="flex justify-between gap-3 text-sm">
-                  <span className="text-gray-700">
-                    <span className="font-medium text-gray-900">{formatDay(date)}</span> {passageOf(date)}
+          <ol className="mt-3 flex h-56 items-end gap-1">
+            {[...recentDays].reverse().map(({ date, count }) => {
+              const [, month, day] = date.split("-");
+              return (
+                <li
+                  key={date}
+                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                  title={`${formatDay(date)} ${passageOf(date)}`}
+                  aria-label={`${formatDay(date)} ${passageOf(date)} ${count}명`}
+                >
+                  <span className="text-xs font-bold text-gray-900">{count}</span>
+                  <div
+                    className={`w-full rounded-t ${date === today ? "bg-blue-700" : "bg-blue-400"}`}
+                    style={{ height: `${(count / maxCount) * 75}%`, minHeight: 2 }}
+                  />
+                  <span className="text-[11px] text-gray-600">
+                    {month}/{day}
                   </span>
-                  <span className="whitespace-nowrap font-bold text-gray-900">{count}명</span>
-                </div>
-                <div className="mt-1 h-2 rounded bg-gray-200">
-                  <div className="h-2 rounded bg-blue-600" style={{ width: `${(count / maxCount) * 100}%` }} />
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ol>
           {recentDays.length === 0 && <p className="text-gray-600">아직 읽은 날이 없습니다.</p>}
         </section>
