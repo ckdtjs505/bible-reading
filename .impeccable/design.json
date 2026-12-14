@@ -94,21 +94,6 @@
           "#e5f2ff"
         ]
       },
-      "selected-day-hover": {
-        "role": "secondary",
-        "displayName": "선택한 날 hover",
-        "canonical": "#1087ff",
-        "tonalRamp": [
-          "#00264c",
-          "#004387",
-          "#0060c1",
-          "#007dfb",
-          "#379aff",
-          "#71b8ff",
-          "#abd5ff",
-          "#e5f2ff"
-        ]
-      },
       "weekday-teal": {
         "role": "secondary",
         "displayName": "요일 띠 청록",
@@ -358,7 +343,7 @@
       "refersTo": "calendar-tile",
       "description": "청록 요일 띠와 상태별 날짜 칸.",
       "html": "<div class=\"ds-cal\"><div class=\"ds-cal-head\"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class=\"ds-cal-row\"><button class=\"ds-tile ds-sun\">02<small>레위기<br>1-5장</small></button><button class=\"ds-tile ds-read\">03<small>레위기<br>6-10장</small></button><button class=\"ds-tile ds-sel\">04<small>레위기<br>11-15장</small></button><button class=\"ds-tile ds-today\">05<small>레위기<br>16-20장</small></button><button class=\"ds-tile\">06<small>민수기<br>1-6장</small></button><button class=\"ds-tile\">07<small>민수기<br>7-12장</small></button><button class=\"ds-tile ds-sat\">08<small>민수기<br>13-18장</small></button></div></div>",
-      "css": ".ds-cal{font-family:Hahmlet,serif;width:100%;max-width:420px}.ds-cal-head{display:grid;grid-template-columns:repeat(7,1fr);background:#71c9ce;font-weight:700;text-align:center;padding:12px 0}.ds-cal-row{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 0}.ds-tile{border:none;background:#fff;border-radius:12.8px;padding:10px 4px;font-size:16px;font-weight:700;color:#171717;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ds-tile small{font-size:10px;word-break:keep-all;overflow-wrap:anywhere;font-weight:400;line-height:1.4}.ds-tile:hover{background:#e6e6e6}.ds-tile:focus-visible{outline:2px solid #006edc;outline-offset:1px}.ds-sun{color:#d10000}.ds-sat{color:blue}.ds-today{background:#ffff76}.ds-today:hover{background:#ffffa9}.ds-read{background:#cbf1f5}.ds-sel{background:#006edc;color:#fff}.ds-sel:hover{background:#1087ff}"
+      "css": ".ds-cal{font-family:Hahmlet,serif;width:100%;max-width:420px}.ds-cal-head{display:grid;grid-template-columns:repeat(7,1fr);background:#71c9ce;font-weight:700;text-align:center;padding:12px 0}.ds-cal-row{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 0}.ds-tile{border:none;background:#fff;border-radius:12.8px;padding:10px 4px;font-size:16px;font-weight:700;color:#171717;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ds-tile small{font-size:10px;word-break:keep-all;overflow-wrap:anywhere;font-weight:400;line-height:1.4}.ds-tile:hover{background:#e6e6e6}.ds-tile:focus-visible{outline:2px solid #006edc;outline-offset:1px}.ds-sun{color:#d10000}.ds-sat{color:blue}.ds-today{background:#ffff76}.ds-today:hover{background:#ffffa9}.ds-read{background:#cbf1f5}.ds-sel{background:#006edc;color:#fff}.ds-sel:hover{background:#006edc}"
     },
     {
       "name": "Verse Line",

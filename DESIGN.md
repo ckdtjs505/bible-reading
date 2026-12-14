@@ -9,7 +9,6 @@ colors:
   action-blue-tint: "#eff6ff"
   action-blue-ink: "#2563eb"
   selected-day: "#006edc"
-  selected-day-hover: "#1087ff"
   weekday-teal: "#71c9ce"
   today-yellow: "#ffff76"
   today-yellow-hover: "#ffffa9"
@@ -42,9 +41,9 @@ typography:
     lineHeight: 1.5
   calendar-note:
     fontFamily: "Hahmlet, serif"
-    fontSize: "0.625rem"
-    fontWeight: 400
-    lineHeight: 1.4
+    fontSize: "clamp(0.6875rem, 3.3vw, 1rem)"
+    fontWeight: 600
+    lineHeight: 1.3
 rounded:
   md: "6px"
   tile: "12.8px"
@@ -79,7 +78,7 @@ components:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.tile}"
-    padding: "10px 2px"
+    padding: "6px 0"
   calendar-tile-today:
     backgroundColor: "{colors.today-yellow}"
   calendar-tile-read:
@@ -149,7 +148,7 @@ components:
 - **Title**: 본문의 책 이름, 빈 날 안내 같은 구역 머리.
 - **Body**: 성경 본문과 기도일기. 기본값은 글자 크기 4단계(text-lg)이고, 사용자가 text-xs부터 text-5xl까지 9단계로 바꾼다.
 - **Label**: 버튼과 작은 안내.
-- **Calendar Note**: 달력 칸 안의 "레위기 1-5장" 같은 분량 표기. 10px 아래로 내리지 않고, 단어 단위로 줄을 바꾸되 칸보다 긴 책 이름만 끊는다.
+- **Calendar Note**: 달력 칸 안의 "레위기 1-5장" 같은 분량 표기. 화면 폭에 맞춰 커지고(390px에서 약 13px), 10px 아래로 내리지 않는다. 다섯 글자 이상인 책 이름은 "고린도/전서", "요한/계시록"처럼 뜻 단위로만 줄을 나눈다. 그래도 긴 줄(갈라디아서, 데살로니가)만 조금 작게 쓴다.
 
 ### Named Rules
 **The Reader Sets The Size Rule.** 본문 크기는 `stores/font.ts`의 단계로만 바꾼다. 본문에 고정 글자 크기를 박지 않는다. 쓰는 단계들은 Tailwind `safelist`에 들어 있어야 한다.
@@ -194,7 +193,8 @@ components:
 
 ### Calendar (Signature Component)
 함온성의 얼굴이다. react-calendar를 `components/Calendar.css`로 덮어써서 쓴다.
-- 청록 요일 띠 아래에 7열 날짜 칸이 있다. 칸마다 큰 날짜 숫자와 아주 작은 분량 표기(책 이름, 장 범위)를 둔다.
+- 청록 요일 띠 아래에 7열 날짜 칸이 있다. 칸마다 큰 날짜 숫자와 분량 표기(책 이름, 장 범위)를 두고, 주 사이에 가는 선을 긋는다.
+- 달력 바로 아래에 고른 날의 날짜·일차와 분량("고린도전서 12-14장")을 24px로 크게 보여준다.
 - 상태: 오늘 노랑, 읽음 민트, 선택 파랑(흰 글자), hover 회색, 비활성 회색.
 - 일요일은 주일 빨강, 토요일은 파랑 글자. 이전·다음 달 칸은 흐린 회색이다.
 - 년 단위 이동 버튼(« »)은 숨기고, 달 이동(‹ ›)만 남긴다.
