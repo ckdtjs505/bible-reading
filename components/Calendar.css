@@ -27,8 +27,15 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 9999px;
+  background: #cbd5e1;
   font-size: 1.1875rem;
   font-weight: 600;
+}
+
+/* 읽을 말씀이 없는 날은 옅게 */
+.no-plan .day-circle,
+.react-calendar__month-view .no-plan abbr {
+  background: #f1f5f9;
 }
 
 .today .day-circle,
@@ -59,16 +66,7 @@
   color: blue;
 }
 
-/* 쉬는 날은 요일 색보다 흐린 회색이 이긴다 */
-.no-plan .day-circle,
-.no-plan .week-row__weekday,
-.react-calendar__month-view .react-calendar__tile.no-plan abbr {
-  color: #9ca3af;
-  font-weight: 400;
-}
-
-.selected.week-row .day-circle,
-.react-calendar__month-view .react-calendar__tile--active.react-calendar__tile abbr {
+.selected.week-row .day-circle {
   color: white;
 }
 
@@ -110,6 +108,18 @@
 }
 
 /* 한 달 */
+/* 읽은 날은 숫자 대신 체크. 고른 날은 날짜를 알 수 있게 숫자를 남긴다 */
+.react-calendar__tile.read:not(.react-calendar__tile--active) abbr {
+  font-size: 0;
+}
+
+.react-calendar__tile.read:not(.react-calendar__tile--active) abbr::after {
+  content: "✓";
+  color: #047857;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
 .react-calendar__month-view__weekdays {
   padding-bottom: 0.25rem;
   color: #4b5563;
