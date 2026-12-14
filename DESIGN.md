@@ -20,7 +20,7 @@ colors:
 typography:
   display:
     fontFamily: "Hahmlet, serif"
-    fontSize: "1.875rem"
+    fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.2
   title:
@@ -38,11 +38,11 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.5
-  calendar-note:
+  calendar-row:
     fontFamily: "Hahmlet, serif"
-    fontSize: "clamp(0.6875rem, 3.1vw, 1rem)"
+    fontSize: "1.1875rem"
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.5
 rounded:
   md: "6px"
   tile: "12.8px"
@@ -76,8 +76,8 @@ components:
   calendar-tile:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.tile}"
-    padding: "6px 0"
+    rounded: "{rounded.full}"
+    padding: "4px 0"
   calendar-tile-today:
     backgroundColor: "{colors.today-yellow}"
   calendar-tile-read:
@@ -100,7 +100,7 @@ components:
 흰 바탕에 Hahmlet 세리프 한 가지로 쓰고, 색은 달력의 상태를 알리는 데 주로 쓴다. 장식은 거의 없고, 크고 단순한 조작을 우선한다. 어르신도 설명 없이 쓸 수 있어야 하므로 화려함보다 알아보기 쉬움을 고른다.
 
 **Key Characteristics:**
-- 한 열로 쌓이는 모바일 화면. 달력 → 영상 → 요약 이미지 → 본문 → 기도일기 순서.
+- 한 열로 쌓이는 모바일 화면. 오늘 말씀 → 달력 → 영상 → 요약 이미지 → 본문 → 기도일기 순서.
 - 색은 상태 신호(오늘, 읽음, 선택, 주일)다.
 - 본문 글자 크기는 사용자가 9단계로 바꾼다.
 - 그림자와 층은 거의 없는 평평한 화면.
@@ -142,11 +142,11 @@ components:
 **Character:** 한 가족의 가변 세리프 하나로 제목부터 본문까지 쓴다. 성경 본문다운 차분함이 있고, 굵기만으로 위계를 나눈다.
 
 ### Hierarchy
-- **Display**: 상단 "함 온 성" 제목. 글자 사이는 자간이 아니라 실제 띄어쓰기로 벌린다.
+- **Display**: 맨 위 오늘 말씀("요한계시록 5-9장", 32px). 화면에서 가장 큰 글씨다. 서비스 이름 "함온성"은 그 위에 16px로 작게 둔다.
 - **Title**: 본문의 책 이름, 빈 날 안내 같은 구역 머리.
 - **Body**: 성경 본문과 기도일기. 기본값은 글자 크기 4단계(text-lg)이고, 사용자가 text-xs부터 text-5xl까지 9단계로 바꾼다.
 - **Label**: 버튼과 작은 안내.
-- **Calendar Note**: 달력 칸 안의 "레위기 1-5장" 같은 분량 표기. 화면 폭에 맞춰 커지고(390px에서 약 12px), 10px 아래로 내리지 않는다. 다섯 글자 이름(고린도전서)은 조금 작게 한 줄로 쓰고, 더 긴 이름만 "데살로니가/전서"처럼 뜻 단위로 줄을 나눈다.
+- **Calendar Row**: 한 주 일정의 분량 표기. 책 이름과 장은 줄이 바뀌어도 떨어지지 않게 한다.
 
 ### Named Rules
 **The Reader Sets The Size Rule.** 본문 크기는 `stores/font.ts`의 단계로만 바꾼다. 본문에 고정 글자 크기를 박지 않는다. 쓰는 단계들은 Tailwind `safelist`에 들어 있어야 한다.
@@ -190,12 +190,12 @@ components:
 - **Focus:** 따로 정한 스타일 없이 브라우저 기본값.
 
 ### Calendar (Signature Component)
-함온성의 얼굴이다. react-calendar를 `components/Calendar.css`로 덮어써서 쓴다.
-- 바탕색 없는 회색 요일 줄 아래에 7열 날짜 칸이 있다. 칸마다 날짜 숫자와 분량 표기(책 이름, 장 범위)를 둔다. 칸 사이에 선이나 색 블록을 두지 않고 여백으로 나눈다.
-- 달력 바로 아래에 고른 날의 날짜·일차와 분량("고린도전서 12-14장")을 24px로 크게 보여준다.
-- 상태는 칸 전체가 아니라 날짜 숫자 뒤의 동그라미(32px)로만 알린다: 오늘 노랑, 읽음 민트, 선택 파랑(흰 숫자, 분량 글씨도 파랑).
-- 일요일은 주일 빨강, 토요일은 파랑 글자. 이전·다음 달 칸은 흐린 회색이다.
-- 년 단위 이동 버튼(« »)은 숨기고, 달 이동(‹ ›)만 남긴다.
+함온성의 얼굴이다. `components/Calendar.tsx`가 두 화면을 오간다.
+- **한 주(기본)**: 하루에 한 줄. 날짜 동그라미, 요일, 분량("데살로니가후서 1-3장", 19px), 읽음 표시를 둔다. 줄 전체(56px)가 버튼이다.
+- **한 달**: '한 달 전체 보기'를 누르면 나오는 react-calendar. 칸에는 날짜 숫자만 둔다. 칸 안에 책 이름을 넣지 않는다(글씨가 작아지고 빽빽해진다).
+- 상태는 날짜 숫자 뒤의 동그라미(40px)로만 알린다: 오늘 노랑, 읽음 민트, 선택 파랑(흰 숫자). 겹치면 선택, 읽음, 오늘 순서로 이긴다.
+- 일요일은 주일 빨강, 토요일은 파랑 글자. 칸 사이에 선이나 색 블록을 두지 않고 여백으로 나눈다.
+- 고른 날의 분량은 달력 위 오늘 말씀 영역(`components/TodayReading.tsx`)에 가장 크게 나온다.
 
 ### Verse Line
 - 한 구절씩 "장:절 본문"으로 한 줄에 쓰고, 구절 사이를 한 줄 띄운다.

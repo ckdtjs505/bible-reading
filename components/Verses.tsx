@@ -100,7 +100,7 @@ const Verses = () => {
   }
 
   if (!currentPlan || currentPlan.index === "-1") {
-    return <div className="p-4 text-xl text-center"> 함온성이 없는 날 입니다. </div>;
+    return null; // 안내는 맨 위 TodayReading이 한다
   }
 
   return (

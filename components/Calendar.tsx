@@ -2,7 +2,8 @@
 
 import "./Calendar.css";
 import { Calendar as RCalendar } from "react-calendar";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { cleanBook, formatRange } from "@/components/TodayReading";
 import { usePlans } from "@/stores/plan";
 import useVerses from "@/stores/verses";
 import useUserInfo from "@/stores/userInfo";
@@ -10,9 +11,20 @@ import useStore from "@/stores/useStore";
 import { useSchedules } from "@/hooks/useSchedules";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
 
+// 일정의 date와 같은 모양(0을 채우지 않음): 2026-1-5
+const toDateKey = (date: Date) =>
+  `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+const addDays = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
+const formatMonthDay = (date: Date) =>
+  `${date.getMonth() + 1}월 ${date.getDate()}일`;
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
 const transformToPlan = (date: Date, schedules: ScheduleItem[]): Plan | null => {
-  const formattedDate = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-  const dailyItems = schedules.filter((item) => item.date === formattedDate);
+  const dailyItems = schedules.filter((item) => item.date === toDateKey(date));
 
   if (dailyItems.length === 0) return null;
 
@@ -47,163 +59,172 @@ const transformToPlan = (date: Date, schedules: ScheduleItem[]): Plan | null => 
   );
 };
 
-const formatRange = (start: string | number, end: string | number) => {
-  if (!Number(start) || !Number(end)) return "";
-  return Number(start) === Number(end) ? `${start}장` : `${start}-${end}장`;
-};
+// 줄이 바뀌어도 책 이름과 장은 떨어지지 않게 붙임 공백을 쓴다
+const formatPlan = (plan: Plan) =>
+  plan.verseRange
+    .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim().replaceAll(" ", "\u00a0"))
+    .join(", ");
 
-// "2026-1-5" → "1월 5일 월요일"
-const formatPlanDate = (date: string) => {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("ko-KR", {
-    month: "long",
-    day: "numeric",
-    weekday: "long",
-  });
-};
-
-const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
-
-// 다섯 글자까지는 한 줄에 들어간다. 더 긴 이름만 뜻 단위로 나눈다: 데살로니가/전서
-const splitBook = (book: string) => {
-  const name = cleanBook(book);
-  return name.length < 6
-    ? [name]
-    : name.split(/(?=전서$|후서$|애가$)/);
-};
-
-// 한 칸에 네 글자까지는 큰 글씨로, 그보다 긴 줄만 조금 작게
-const TileLine = ({ text, max = 4 }: { text: string; max?: number }) => (
-  <span className={text.length > max ? "tile-line tile-line--long" : "tile-line"}>
-    {text}
-  </span>
-);
-
+// 평소에는 한 주 일정을 크게 보여주고, 버튼을 누르면 한 달 달력으로 바뀐다
 const Calendar: React.FC = () => {
   const hasHydrated = useStore(useVerses, (state) => state._hasHydrated);
-  const { currentPlan, setCurrentPlan } = usePlans();
+  const { setCurrentPlan } = usePlans();
   const { completedIndexList } = useUserInfo();
-  const [activeStartDate, setActiveStartDate] = useState(new Date());
+  const [isMonth, setIsMonth] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  // 지금 펼쳐 놓은 주(또는 달)에 들어 있는 날짜
+  const [anchorDate, setAnchorDate] = useState(() => new Date());
 
-  const { data: schedules = [] } = useSchedules(String(activeStartDate.getFullYear()));
+  const weekStart = addDays(anchorDate, -anchorDate.getDay());
+  const weekEnd = addDays(weekStart, 6);
+  const startYear = (isMonth ? anchorDate : weekStart).getFullYear();
+  const endYear = (isMonth ? anchorDate : weekEnd).getFullYear();
 
-  const handleActiveStartDateChange = ({ activeStartDate, view }: { activeStartDate: Date | null, view: string }) => {
-    if (view === 'month' && activeStartDate) {
-      setActiveStartDate(activeStartDate);
-    }
-  };
+  // 연말연시에는 한 주가 두 해에 걸친다
+  const { data: startSchedules } = useSchedules(String(startYear));
+  const { data: endSchedules } = useSchedules(String(endYear));
+  const schedules = useMemo(
+    () => [
+      ...(startSchedules ?? []),
+      ...(startYear === endYear ? [] : (endSchedules ?? [])),
+    ],
+    [startSchedules, endSchedules, startYear, endYear],
+  );
 
-  const handleClickDay = (date: Date) => {
-    const plan = transformToPlan(date, schedules);
-    setCurrentPlan(plan);
-  };
-
-  const tileContent = ({ date, view }: { date: Date; view: string }) => {
-    if (view !== "month") return;
-
-    const formattedDate = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-    const targetPlan = (schedules || []).filter((p) => p.date === formattedDate);
-
-    if (targetPlan.length === 0) return;
-
-    // 칸 높이가 일정하도록, 여러 권 읽는 날은 장 범위 없이 책 이름만 줄마다 보여준다
-    if (targetPlan.length > 1) {
-      return (
-        <div>
-          {targetPlan.map(({ book }, index) => (
-            <TileLine key={index} text={cleanBook(book)} />
-          ))}
-        </div>
-      );
-    }
-
-    const [{ book, start, end }] = targetPlan;
-    return (
-      <div>
-        {splitBook(book).map((text) => (
-          <TileLine key={text} text={text} />
-        ))}
-        <TileLine text={formatRange(start, end)} max={6} />
-      </div>
-    );
-  };
-
-  const handleTileClassName = ({
-    date,
-    view,
-  }: {
-    date: Date;
-    view: string;
-  }) => {
-    if (view !== "month") return;
-    let className: string = "";
-
-    const day = date.getDay() + 1;
-    if (day === 1) {
-      className = className + " sunday";
-    }
-    if (day === 7) {
-      className = className + " saturday";
-    }
-
-    const formattedDate = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-    const planItem = (schedules || []).findLast((p) => p.date === formattedDate);
-
-    if (planItem) {
-      if (completedIndexList.includes(planItem.index))
-        className = className + " active";
-    }
-
-    return className;
-  };
-
+  // 처음 열면 오늘 분량을 고른다
+  const { data: todaySchedules } = useSchedules(String(new Date().getFullYear()));
   useEffect(() => {
-    if (!hasHydrated || schedules.length === 0) {
-      return;
+    if (!hasHydrated || !todaySchedules?.length) return;
+    setCurrentPlan(transformToPlan(new Date(), todaySchedules));
+  }, [hasHydrated, todaySchedules, setCurrentPlan]);
+
+  const selectDate = (date: Date) => {
+    setSelectedDate(date);
+    setCurrentPlan(transformToPlan(date, schedules));
+  };
+
+  const toggleView = () => {
+    // 한 달에서 고른 날이 보이는 달에 있으면 그 주로 돌아간다
+    if (
+      isMonth &&
+      selectedDate.getFullYear() === anchorDate.getFullYear() &&
+      selectedDate.getMonth() === anchorDate.getMonth()
+    ) {
+      setAnchorDate(selectedDate);
     }
-    // Attempt to set plan for today if available
-    const today = new Date();
-    const plan = transformToPlan(today, schedules);
-    if (schedules[0]?.year === String(today.getFullYear())) {
-      setCurrentPlan(plan);
-    }
-  }, [hasHydrated, schedules, setCurrentPlan]);
+    setIsMonth(!isMonth);
+  };
+
+  const getDayClassName = (date: Date, plan: Plan | null) =>
+    [
+      date.getDay() === 0 && "sunday",
+      date.getDay() === 6 && "saturday",
+      plan && completedIndexList.includes(plan.index) && "read",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+  const todayKey = toDateKey(new Date());
+  const selectedKey = toDateKey(selectedDate);
+  const week = WEEKDAYS.map((weekday, i) => {
+    const date = addDays(weekStart, i);
+    return { weekday, date, plan: transformToPlan(date, schedules) };
+  });
 
   return (
-    <div className="flex justify-center flex-col font-bold">
-      <RCalendar
-        formatDay={(_, date) => {
-          return String(date.getDate());
-        }}
-        locale="ko-KR"
-        calendarType="gregory"
-        showWeekNumbers={false}
-        next2Label={""}
-        prev2Label={""}
-        prevLabel={"<"}
-        nextLabel={">"}
-        showNeighboringMonth={false}
-        tileContent={tileContent}
-        onClickDay={handleClickDay}
-        tileClassName={handleTileClassName}
-        onActiveStartDateChange={handleActiveStartDateChange}
-      ></RCalendar>
-
-      {/* 칸 안의 작은 글씨를 읽기 어려워도 고른 날의 분량은 크게 보이도록 */}
-      {currentPlan && (
-        <div className="px-4 pt-4 text-center" aria-live="polite">
-          <p className="text-base font-medium text-gray-600">
-            {formatPlanDate(currentPlan.date)}
-            {currentPlan.daycount && ` · ${currentPlan.daycount}일차`}
-          </p>
-          {currentPlan.verseRange.map(({ book, start, end }, index) => (
-            <p key={index} className="text-2xl leading-snug">
-              {cleanBook(book)} {formatRange(start, end)}
+    <section className="border-b border-gray-200 px-3 pb-5" aria-label="읽기 일정">
+      {isMonth ? (
+        <RCalendar
+          formatDay={(_, date) => String(date.getDate())}
+          locale="ko-KR"
+          calendarType="gregory"
+          next2Label={null}
+          prev2Label={null}
+          prevLabel="<"
+          nextLabel=">"
+          prevAriaLabel="이전"
+          nextAriaLabel="다음"
+          showNeighboringMonth={false}
+          value={selectedDate}
+          activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
+          onActiveStartDateChange={({ activeStartDate }) =>
+            activeStartDate && setAnchorDate(activeStartDate)
+          }
+          onClickDay={selectDate}
+          tileClassName={({ date, view }) =>
+            view === "month"
+              ? getDayClassName(date, transformToPlan(date, schedules))
+              : null
+          }
+        />
+      ) : (
+        <>
+          <div className="react-calendar__navigation">
+            <button
+              type="button"
+              aria-label="이전 주"
+              onClick={() => setAnchorDate(addDays(anchorDate, -7))}
+            >
+              &lt;
+            </button>
+            <h2 className="flex flex-1 items-center justify-center" aria-live="polite">
+              {formatMonthDay(weekStart)} –{" "}
+              {weekStart.getMonth() === weekEnd.getMonth()
+                ? `${weekEnd.getDate()}일`
+                : formatMonthDay(weekEnd)}
+            </h2>
+            <button
+              type="button"
+              aria-label="다음 주"
+              onClick={() => setAnchorDate(addDays(anchorDate, 7))}
+            >
+              &gt;
+            </button>
+          </div>
+          {week.some(({ plan }) => plan) ? (
+            <ul>
+              {week.map(({ weekday, date, plan }) => {
+                const key = toDateKey(date);
+                const isSelected = key === selectedKey;
+                const dayClassName = getDayClassName(date, plan);
+                return (
+                  <li key={key}>
+                    <button
+                      type="button"
+                      disabled={!plan}
+                      aria-pressed={isSelected}
+                      aria-current={key === todayKey ? "date" : undefined}
+                      onClick={() => selectDate(date)}
+                      className={`week-row ${dayClassName} ${isSelected ? "selected" : ""} ${key === todayKey ? "today" : ""}`}
+                    >
+                      <span className="day-circle">{date.getDate()}</span>
+                      <span className="week-row__weekday">{weekday}</span>
+                      <span className="week-row__plan">
+                        {plan ? formatPlan(plan) : "쉬는 날"}
+                      </span>
+                      {dayClassName.includes("read") && (
+                        <span className="text-sm text-gray-600">읽음</span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-lg text-gray-600">
+              이 주에는 읽을 말씀이 없어요.
             </p>
-          ))}
-        </div>
+          )}
+        </>
       )}
-    </div>
+      <button
+        type="button"
+        onClick={toggleView}
+        className="mt-3 min-h-12 w-full rounded-md border border-gray-300 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+      >
+        {isMonth ? "한 주씩 크게 보기" : "한 달 전체 보기"}
+      </button>
+    </section>
   );
 };
 

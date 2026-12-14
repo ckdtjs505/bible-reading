@@ -1,260 +1,130 @@
-.react-calendar {
-  margin: auto;
-  width: 100%;
-  max-width: 100%;
-  border: 1px solid #e5e7eb;
-  border-right: 0px;
-  border-left: 0px;
-  border-top: 0px;
-  padding: 0.25rem;
-  /* 칸 글씨는 화면 폭에 맞춰 키운다. 네 글자가 한 칸(폭의 1/7)에 들어가는 크기 */
-  --note-size: clamp(0.6875rem, 3.1vw, 1rem);
-  --tile-height: calc(2.75rem + var(--note-size) * 3.9);
-}
-
-.react-calendar--doubleView {
-  width: 90%;
-}
-
-.react-calendar--doubleView .react-calendar__viewContainer {
-  display: flex;
-}
-
-.react-calendar--doubleView .react-calendar__viewContainer > * {
-  width: 50%;
-}
-
-.react-calendar,
-.react-calendar *,
-.react-calendar *:before,
-.react-calendar *:after {
-  -moz-box-sizing: border-box;
-  -webkit-box-sizing: border-box;
-  box-sizing: border-box;
-}
-
-.react-calendar button {
-  margin: 0;
-  border: 0;
-  outline: none;
-}
-
-.react-calendar button:enabled:hover {
-  cursor: pointer;
-}
-
+/* 주·달 화면이 함께 쓰는 이동 줄 */
 .react-calendar__navigation {
   display: flex;
-  height: 55px;
+  height: 3.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .react-calendar__navigation button {
   min-width: 44px;
-  background: none;
-  font-size: 1.25rem;
 }
 
-.react-calendar__navigation button:disabled {
-  background-color: #f0f0f0;
-}
-
-.react-calendar__navigation button:focus-visible {
+.react-calendar button:focus-visible,
+.react-calendar__navigation button:focus-visible,
+.week-row:focus-visible {
   outline: 2px solid #006edc;
   outline-offset: -2px;
 }
 
-.react-calendar__month-view__weekdays {
-  text-align: center;
-  font: inherit;
-  justify-content: "center";
-  margin: auto;
-  font-size: 0.875rem;
-  height: 2rem;
-  font-weight: 500;
-  color: #4b5563;
-}
-
-.react-calendar__month-view__weekdays__weekday {
-  margin: auto;
-}
-
-.react-calendar__month-view__weekNumbers .react-calendar__tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: inherit;
-  font-size: 0.5rem;
-  font-weight: bold;
-}
-
-.react-calendar__month-view__days__day--weekend {
-  color: #d10000;
-}
-
-.react-calendar__month-view__days__day--neighboringMonth,
-.react-calendar__decade-view__years__year--neighboringDecade,
-.react-calendar__century-view__decades__decade--neighboringCentury {
-  color: #757575;
-}
-
-.react-calendar__year-view .react-calendar__tile,
-.react-calendar__decade-view .react-calendar__tile,
-.react-calendar__century-view .react-calendar__tile {
-  padding: 2em 0.5em;
-}
-
-.react-calendar__tile {
-  /* 내용과 상관없이 모든 날짜 칸을 같은 높이로 */
-  height: var(--tile-height);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 100%;
-  padding: 6px 0;
-  text-align: center;
-  font: inherit;
-  font-size: 1rem;
-  border: 1rem solid black;
-  border-radius: 0.8rem;
-}
-
-.react-calendar__tile div {
-  font-size: var(--note-size);
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.tile-line {
-  display: block;
-  white-space: nowrap;
-}
-
-/* 갈라디아서, 데살로니가, 107-118장처럼 칸보다 긴 줄 */
-.tile-line--long {
-  font-size: max(10px, 0.88em);
-  letter-spacing: -0.03em;
-  line-height: 1.477; /* 작은 글씨도 줄 높이는 같게 */
-}
-
-.react-calendar__tile.active {
-  border: 0.1rem solid white;
-}
-
-.react-calendar__tile:disabled {
-  background-color: #f0f0f0;
-  color: #ababab;
-}
-.react-calendar__month-view__days__day--neighboringMonth:disabled,
-.react-calendar__decade-view__years__year--neighboringDecade:disabled,
-.react-calendar__century-view__decades__decade--neighboringCentury:disabled {
-  color: #cdcdcd;
-}
-
-.react-calendar__tile:enabled:hover,
-.react-calendar__tile:enabled:focus {
-  background-color: #e6e6e6;
-}
-
-.react-calendar__tile--now {
-  background: #ffff76;
-}
-
-.react-calendar__tile--now:enabled:hover,
-.react-calendar__tile--now:enabled:focus {
-  background: #ffffa9;
-}
-
-/* 오늘 읽기 완료 표시(globals .active)가 --now 노란색에 덮이지 않게 */
-.react-calendar__tile--now.active:not(.react-calendar__tile--active) {
-  background: #cbf1f5;
-}
-
-.react-calendar__tile--hasActive {
-  background: #76baff;
-}
-
-.react-calendar__tile--hasActive:enabled:hover,
-.react-calendar__tile--hasActive:enabled:focus {
-  background: #a9d4ff;
-}
-
-.react-calendar__tile--active {
-  background: #006edc;
-  color: white;
-}
-
-.react-calendar__tile--active:enabled:hover,
-.react-calendar__tile--active:enabled:focus {
-  background: #006edc; /* 흰 작은 글씨가 읽히도록 밝히지 않는다 */
-}
-
-.react-calendar--selectRange .react-calendar__tile--hover {
-  background-color: #e6e6e6;
-}
-
-.react-calendar__navigation__prev2-button,
-.react-calendar__navigation__next2-button {
-  display: none;
-}
-
-.react-calendar__month-view__weekdays abbr {
-  text-decoration: none; /* 텍스트 꾸밈 제거 */
-}
-
-.react-calendar__tile.saturday {
-  color: blue;
-}
-
-.react-calendar__tile.sunday {
-  color: #d10000;
-}
-
-/* 월 달력: 칸 전체를 칠하지 않고 날짜 숫자 뒤의 동그라미로만 상태를 알린다 */
-.react-calendar__month-view .react-calendar__tile,
-.react-calendar__month-view .react-calendar__tile:enabled:hover,
-.react-calendar__month-view .react-calendar__tile:enabled:focus {
-  background: transparent;
-  border: 0;
-}
-
-.react-calendar__month-view .react-calendar__tile:focus-visible {
-  outline: 2px solid #006edc;
-  outline-offset: -2px;
-}
-
+/* 날짜 동그라미: 상태는 여기에만 색으로 알린다 (뒤에 오는 상태가 이긴다: 오늘 < 읽음 < 선택) */
+.day-circle,
 .react-calendar__month-view__days .react-calendar__tile abbr {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  margin-bottom: 2px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 9999px;
+  font-size: 1.1875rem;
   font-weight: 600;
 }
 
+.today .day-circle,
 .react-calendar__month-view .react-calendar__tile--now abbr {
   background: #ffff76;
 }
 
-.react-calendar__month-view .react-calendar__tile.active abbr {
+.read .day-circle,
+.react-calendar__month-view .react-calendar__tile.read abbr {
   background: #cbf1f5;
 }
 
-.react-calendar__month-view .react-calendar__tile--active abbr,
-.react-calendar__month-view .react-calendar__tile--active.active abbr {
+.selected .day-circle,
+.react-calendar__month-view .react-calendar__tile--active.react-calendar__tile abbr {
   background: #006edc;
   color: white;
 }
 
-/* 분량 글씨는 주말에도 먹색, 고른 날만 파랑 */
-.react-calendar__month-view .react-calendar__tile div {
-  color: #171717;
+.sunday .day-circle,
+.sunday .week-row__weekday,
+.react-calendar__tile.sunday {
+  color: #d10000;
 }
 
-.react-calendar__month-view .react-calendar__tile--active div {
-  color: #006edc;
+.saturday .day-circle,
+.saturday .week-row__weekday,
+.react-calendar__tile.saturday {
+  color: blue;
+}
+
+.selected.week-row .day-circle {
+  color: white;
+}
+
+/* 한 주 */
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.week-row.selected {
+  background: #eff6ff;
+}
+
+.week-row__weekday {
+  width: 1.25rem;
+}
+
+.week-row__plan {
+  flex: 1;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  word-break: keep-all;
+}
+
+.week-row.selected .week-row__plan {
   font-weight: 700;
+}
+
+.week-row:disabled .week-row__plan {
+  color: #6b7280;
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+
+/* 한 달 */
+.react-calendar__month-view__weekdays {
+  padding-bottom: 0.25rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.react-calendar__month-view__weekdays abbr {
+  text-decoration: none;
+}
+
+.react-calendar__month-view__days .react-calendar__tile {
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem 0;
+}
+
+.react-calendar__year-view .react-calendar__tile,
+.react-calendar__decade-view .react-calendar__tile,
+.react-calendar__century-view .react-calendar__tile {
+  min-height: 4rem;
+  border-radius: 12px;
+}
+
+.react-calendar__tile--hasActive {
+  background: #eff6ff;
 }

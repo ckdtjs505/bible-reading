@@ -5,26 +5,29 @@ import useUserInfo from "@/stores/userInfo";
 import { useEffect, useState } from "react";
 
 // 화면 오른쪽 아래에 작은 토스트처럼 떠서 기록 영역(기도일기)으로 데려다준다.
-// 본문을 덜 가리도록 작게 두고, 기록 영역이 보이면 아래로 미끄러지며 숨는다.
+// 본문을 덜 가리도록 작게 두고, 맨 위 오늘 말씀이나 기록 영역이 보이면 아래로 미끄러지며 숨는다.
 const TodayRecordBar = () => {
   const { currentPlan } = usePlans();
   const { completedIndexList } = useUserInfo();
-  const [isRecordVisible, setIsRecordVisible] = useState(false);
+  const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
-    const target = document.getElementById("userContent");
-    if (!target) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setIsRecordVisible(entry.isIntersecting),
-    );
-    observer.observe(target);
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) =>
+        isIntersecting ? visible.add(target) : visible.delete(target),
+      );
+      setIsShown(visible.size === 0);
+    });
+    document
+      .querySelectorAll("#todayReading, #userContent")
+      .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [currentPlan?.index]);
 
   if (!currentPlan) return null;
 
   const isDone = completedIndexList.includes(currentPlan.index);
-  const isShown = !isRecordVisible;
 
   return (
     <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30">

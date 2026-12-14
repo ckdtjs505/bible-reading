@@ -7,6 +7,7 @@ import PrayerJournal from "@/components/PrayerJournal";
 import ScrollButton from "@/components/ScrollUpButton";
 import TodayRecordBar from "@/components/TodayRecordBar";
 import SummeryImg from "@/components/summeryImg";
+import TodayReading from "@/components/TodayReading";
 import Verses from "@/components/Verses";
 import { YoutubeVideo } from "@/components/YoutubeVideo";
 import { useSchedules } from "@/hooks/useSchedules";
@@ -41,9 +42,8 @@ export default function Home() {
 
   return (
     <>
-      <div id="title" className="text-center text-3xl mt-4 font-bold">
-        함 온 성
-      </div>
+      <TodayReading />
+
       <Calendar></Calendar>
 
       <TodayRecordBar />
@@ -52,7 +52,9 @@ export default function Home() {
 
       <SummeryImg />
 
-      <Verses />
+      <div id="verses">
+        <Verses />
+      </div>
 
       <PrayerJournal />
 
