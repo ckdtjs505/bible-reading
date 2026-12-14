@@ -1,5 +1,5 @@
 import dbConnect from "@/lib/db";
-import { buildProgress } from "@/lib/readingProgress";
+import { buildProgress, dateKey } from "@/lib/readingProgress";
 import { formatKstDate } from "@/lib/readingRecord";
 import { getKstToday } from "@/lib/server-utils";
 import ReadingRecord from "@/models/ReadingRecord";
@@ -30,18 +30,20 @@ export default async function AdminStatusPage({
     const readings = schedules.filter(({ start }) => Number(start) > 0);
     const { days, members } = buildProgress(readings, records, formatKstDate);
 
-    const today = formatKstDate(new Date());
-    const todayCount = members.filter(({ lastActive }) => lastActive === today).length;
+    // 아직 오지 않은 날은 안 읽은 날로 세지 않는다
+    const todayKey = dateKey(formatKstDate(new Date()));
+    const pastDays = days.filter(({ date }) => dateKey(date) <= todayKey);
 
     return (
         <AdminStatusClient
             key={year}
             year={year}
             years={[...new Set([...recordYears, thisYear])].sort()}
-            days={days}
-            members={members}
-            totalRecords={records.length}
-            todayCount={todayCount}
+            days={pastDays}
+            members={members.map((member) => ({
+                ...member,
+                completedDays: member.completedDays.filter((day) => day < pastDays.length),
+            }))}
         />
     );
 }
