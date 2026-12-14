@@ -9,25 +9,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev`: 개발 서버(Turbopack)
 - `npm run build`: 프로덕션 빌드. 타입 검사도 이걸로 한다.
 - `npm run lint`: `next lint`
+- `npm test`: 읽기 기록 로직 테스트(`node --test`, Node 22.18 이상)
 
-테스트는 없다. `package-lock.json`과 `pnpm-lock.yaml`이 둘 다 커밋돼 있다.
+`package-lock.json`과 `pnpm-lock.yaml`이 둘 다 커밋돼 있다.
 
 `.env.local`에 `MONGODB_URI`가 있어야 한다.
 
 ## 구조
 
-데이터 저장소가 두 곳이고, 기능마다 둘 중 하나를 쓴다.
+데이터는 모두 MongoDB(mongoose)에 있다.
 
-1. **MongoDB(mongoose)**: 읽기 일정과 관리자 계정
+1. **읽기 일정과 관리자 계정**
    - `lib/db.ts`가 연결을 `global.mongoose`에 캐시한다. 모든 API 라우트는 먼저 `dbConnect()`를 부른다.
    - 모델은 `models/`(`Schedule`, `Admin`)에 있다. Schedule 필드는 `daycount`, `index`, `year`까지 전부 문자열이다.
    - `date`는 0을 채우지 않은 형식(`2026-1-5`)이다. `lib/server-utils.ts`의 `getCurrentDaycount`가 "오늘"을 한국 시간(UTC+9) 기준으로 구한다.
    - `scripts/migrate-to-db.ts`가 연도별 일정 JSON(`data/<year>.json`)을 MongoDB에 넣는다. 이 JSON은 `convert_plan.js`가 `constants/plan.ts`로 만든다.
-2. **Google Sheets**: 사람별 읽기 진행, 말씀("내 말씀"), 기도
-   - 쓰기: `lib/google-api.ts`의 `setReadBible`이 클라이언트(`components/PrayerJournal.tsx`)에서 Google Apps Script 웹앱으로 바로 POST한다. `no-cors`라서 응답을 읽을 수 없다.
-   - 읽기: `lib/server-utils.ts`의 `getHamonDB`가 `opensheet.elk.sh`에서 시트 전체를 JSON으로 가져온다. `/api/mywords`는 그중 이름으로 거른다.
-   - 행은 저장한 순서대로 쌓인다. `daycnt`는 일정마다 1부터 다시 시작하므로 정렬은 `daycnt`가 아니라 행 순서로 한다.
-   - 사용자 인증은 없다. 멤버는 입력한 이름으로만 구분하고, 이름은 `stores/userInfo.ts`에 저장된다.
+2. **읽기 기록**(`models/ReadingRecord.ts`): 사람별 읽음, 말씀("내 말씀"), 기도
+   - `(name, year, index)`마다 하나다. 다시 기록하면 새 글로 바꾸되, 비워 보낸 칸은 이전 글을 지우지 않는다.
+   - 저장과 읽음 목록은 `/api/records`, 모아보기는 `/api/mywords`, 조장 점검표는 `/api/readingStatus`를 쓴다.
+   - `daycount`는 한 해 안에서도 1부터 다시 시작하므로 분량은 `year`와 `index`로 구분한다.
+   - 사용자 인증은 없다. 멤버는 입력한 이름(앞뒤 공백 제거)으로만 구분하고, 이름은 `stores/userInfo.ts`에 저장된다.
+   - 예전 구글 시트 기록은 `scripts/migrate-records.ts`로 옮기고, 백업은 `scripts/export-records.ts`로 한다.
 
 ### 그 밖의 코드
 

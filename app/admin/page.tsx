@@ -1,5 +1,5 @@
 
-import { getHamonDB, ReadingStatus } from '../../lib/server-utils';
+import { getKstToday, getReadingLogs, ReadingStatus } from '../../lib/server-utils';
 
 
 // 성경 책 이름 목록
@@ -23,6 +23,9 @@ const STOP_WORDS = new Set([
 
 import AdminDashboardClient from "./dashboard-client";
 
+// 빌드할 때 굳지 않고 열 때마다 최신 기록을 읽는다
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboard() {
     // 절대 경로를 사용하여 API에서 오늘의 계획 가져오기 (서버 사이드)
     // 프로덕션 환경에서는 배포 URL을 사용. 현재는 DB에 직접 연결하거나 내부 호출 사용.
@@ -45,7 +48,7 @@ export default async function AdminDashboard() {
     let uniqueMembersCount = 0;
 
     try {
-        const db = await getHamonDB();
+        const db = await getReadingLogs(String(getKstToday().year));
 
         // 1. 오늘의 카운트
         if (currentDaycount !== -1) {

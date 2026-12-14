@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { getHamonDB } from "@/lib/server-utils";
+import dbConnect from "@/lib/db";
+import { formatKstDate } from "@/lib/readingRecord";
+import ReadingRecord from "@/models/ReadingRecord";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const userName = searchParams.get("userName");
+    const userName = searchParams.get("userName")?.trim();
 
     if (!userName) {
       return NextResponse.json(
@@ -13,19 +15,18 @@ export async function GET(request: Request) {
       );
     }
 
-    const db = await getHamonDB();
-    
-    // 유저의 이름과 일치하는 데이터만 가져옴
-    // myMessage가 존재하는 항목만 추출
-    const userWords = db
-      .filter((entry) => entry.name === userName && entry.myMessage)
-      .map((entry) => ({
-        daycnt: entry.daycnt,
-        Timestamp: entry.Timestamp,
-        myMessage: entry.myMessage,
-      }))
-      // 시트는 저장 순서대로 쌓이므로 뒤집으면 최신순 (daycnt는 계획마다 1부터 다시 시작해서 정렬 기준으로 못 씀)
-      .reverse();
+    await dbConnect();
+
+    // 말씀을 담은 기록만 최신순으로
+    const records = await ReadingRecord.find({ name: userName, myMessage: { $nin: ["", null] } })
+      .select("daycount recordedAt myMessage")
+      .sort({ recordedAt: -1, _id: -1 })
+      .lean();
+    const userWords = records.map(({ daycount, recordedAt, myMessage }) => ({
+      daycnt: daycount,
+      Timestamp: formatKstDate(recordedAt),
+      myMessage,
+    }));
 
     return NextResponse.json({ success: true, data: userWords });
   } catch (error) {

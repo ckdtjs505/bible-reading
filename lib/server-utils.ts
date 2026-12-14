@@ -1,25 +1,22 @@
-
 import dbConnect from '@/lib/db';
+import { formatKstDate } from '@/lib/readingRecord';
+import ReadingRecord from '@/models/ReadingRecord';
 import Schedule from '@/models/Schedule';
 
-export const getCurrentDaycount = async (): Promise<number> => {
-    // KST (UTC+9) 사용
-    const now = new Date();
-    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const kstGap = 9 * 60 * 60 * 1000;
-    const today = new Date(utc + kstGap);
+// 한국 시간(UTC+9) 기준 오늘
+export const getKstToday = () => {
+    const [year, month, day] = formatKstDate(new Date()).split('. ').map(Number);
+    return { year, month, day };
+};
 
-    const formattedDate = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+export const getCurrentDaycount = async (): Promise<number> => {
+    const { year, month, day } = getKstToday();
 
     await dbConnect();
-    const currentPlan = await Schedule.findOne({ date: formattedDate });
+    const currentPlan = await Schedule.findOne({ date: `${year}-${month}-${day}` });
 
     return currentPlan ? Number(currentPlan.daycount) : -1;
 };
-
-const OPENSHEET = "https://opensheet.elk.sh";
-const KEY = "1LrUC8zEKsmAgi7pIeWUIQR8ufOd0F0nGI65ix7UMXr8";
-const param = "%ED%95%A8%EC%98%A8%EC%84%B1DB";
 
 export type ReadingStatus = {
     Timestamp: string;
@@ -29,17 +26,16 @@ export type ReadingStatus = {
     pray: string;
 }[];
 
-export const getHamonDB = async (): Promise<ReadingStatus> => {
-    const response = await fetch(`${OPENSHEET}/${KEY}/${param}`, {
-        cache: 'no-store', // 항상 최신 데이터 가져오기
-        headers: {
-            "Content-Type": "text/plain;charset=utf-8",
-        },
-    });
+// 그 해의 모든 기록 (오래된 순). 관리자 화면에서만 쓴다
+export const getReadingLogs = async (year: string): Promise<ReadingStatus> => {
+    await dbConnect();
+    const records = await ReadingRecord.find({ year }).sort({ recordedAt: 1, _id: 1 }).lean();
 
-    if (!response.ok) {
-        throw Error("response error");
-    }
-
-    return await response.json();
+    return records.map(({ recordedAt, name, daycount, myMessage, pray }) => ({
+        Timestamp: formatKstDate(recordedAt),
+        name,
+        daycnt: daycount,
+        myMessage: myMessage ?? '',
+        pray: pray ?? '',
+    }));
 };

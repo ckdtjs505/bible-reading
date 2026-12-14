@@ -4,18 +4,6 @@
 import { readPlanByWeek } from "@/constants/readingPlanByWeek";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
-const OPENSHEET = "https://opensheet.elk.sh";
-const KEY = "1LrUC8zEKsmAgi7pIeWUIQR8ufOd0F0nGI65ix7UMXr8";
-const param = "%ED%95%A8%EC%98%A8%EC%84%B1DB";
-
-type ReadingStatus = {
-  Timestamp: string;
-  name: string;
-  daycnt: string;
-  myMessage: string;
-  pray: string;
-}[];
-
 type Status = "O" | "X" | " ";
 
 type Person = {
@@ -26,12 +14,14 @@ type Person = {
 
 type ReadingStatusState = Person[];
 
-const getHamonDB = async (): Promise<ReadingStatus> => {
-  const response = await fetch(`${OPENSHEET}/${KEY}/${param}`, {
-    redirect: "follow",
-    headers: {
-      "Content-Type": "text/plain;charset=utf-8",
-    },
+const getReadDaycounts = async (
+  names: string[],
+  daycounts: number[],
+): Promise<Record<string, number[]>> => {
+  const response = await fetch("/api/readingStatus", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ names, daycounts }),
   });
 
   if (!response.ok) {
@@ -40,7 +30,6 @@ const getHamonDB = async (): Promise<ReadingStatus> => {
 
   return await response.json();
 };
-
 
 const findReadPlanWeek = (daycount: number): number => {
   // readPlanByWeek에서 daycount으로 week값 추출
@@ -96,23 +85,14 @@ const ReadingStatus = () => {
   const handleClick = () => {
     const fetchData = async () => {
       try {
-        const allReadingStatus = await getHamonDB();
+        const weekDaycounts = readPlanByWeek[currentReadPlanWeek - 1];
+        const readDaycounts = await getReadDaycounts(member, weekDaycounts);
 
         const memberReadingStatus = member.map((name) => {
-          const status = allReadingStatus.filter((data) => data.name === name);
-          const result = readPlanByWeek[currentReadPlanWeek - 1].map(
-            (dayCount) => {
-              if (dayCount <= currentDaycount) {
-                const idx = status.findIndex((val) => {
-                  return Number(val.daycnt) === dayCount;
-                });
-
-                return idx === -1 ? "X" : "O";
-              } else {
-                return " ";
-              }
-            },
-          );
+          const result = weekDaycounts.map((dayCount) => {
+            if (dayCount > currentDaycount) return " ";
+            return readDaycounts[name].includes(dayCount) ? "O" : "X";
+          });
 
           return {
             name: name,

@@ -31,7 +31,7 @@
 - `parseRecordInput(body: unknown): RecordInput | null`
 - `mergeSheetRows(rows: SheetRow[], daycounts: Map<string, string>): MergedRecord[]` (키는 `연도-번호`, 일정에 없으면 오류)
 - `formatKstDate(date: Date): string` → `2026. 1. 5`
-- [ ] 테스트 작성, 실패 확인, 구현, 통과, 커밋
+- [x] 테스트 작성, 실패 확인, 구현, 통과, 커밋
 
 ### Task 2: API
 **Files:** `app/api/records/route.ts`, `app/api/readingStatus/route.ts`, `app/api/mywords/route.ts`, `lib/server-utils.ts`
@@ -40,13 +40,13 @@
 - `GET /api/records?userName&year` → `{ indexes: string[] }`
 - `POST /api/readingStatus` `{ names, daycounts }` → `{ [name]: number[] }`
 - `getReadingLogs(year: string): Promise<ReadingStatus>` (예전 시트 행 모양)
-- [ ] 구현, 시험 DB로 Review Focus 항목 확인, 커밋
+- [x] 구현, 시험 DB로 Review Focus 항목 확인, 커밋
 
 ### Task 3: 화면
 **Files:** `components/PrayerJournal.tsx`, `lib/records-api.ts`, `app/readingStatus/page.tsx`, `app/admin/page.tsx`, `app/admin/status/page.tsx`. `lib/google-api.ts` 삭제
-- [ ] 전환, 시트 참조가 이관 스크립트에만 남았는지 확인, 브라우저로 확인, 커밋
+- [x] 전환, 시트 참조가 이관 스크립트에만 남았는지 확인, 브라우저로 확인, 커밋
 
 ### Task 4: 이관·백업 스크립트와 문서
 **Files:** `scripts/migrate-records.ts`, `scripts/export-records.ts`, `.gitignore`(`/backup`), `CLAUDE.md`, `PRODUCT.md`
-- [ ] 기본은 미리보기, `--write`일 때만 저장, 이미 있는 기록은 그대로 둔다
-- [ ] 시험 DB로 두 번 돌려 두 번째에 새로 들어간 기록이 0건인지 확인, 커밋
+- [x] 기본은 미리보기, `--write`일 때만 저장, 이미 있는 기록은 그대로 둔다
+- [x] 시험 DB로 두 번 돌려 두 번째에 새로 들어간 기록이 0건인지 확인, 커밋

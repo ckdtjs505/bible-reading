@@ -1,6 +1,6 @@
 "use client";
 
-import { getUserProgressInfo, setReadBible } from "@/lib/google-api";
+import { getReadIndexes, saveRecord } from "@/lib/records-api";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
 import useUserInfo from "@/stores/userInfo";
@@ -80,8 +80,8 @@ const PrayerJournal = () => {
       } else {
         const fetchData = async () => {
           try {
-            const info = await getUserProgressInfo(userName || "");
-            setCompletedIndexList((info.row || []).map(String));
+            const year = new Date().getFullYear().toString();
+            setCompletedIndexList(await getReadIndexes(userName || "", year));
           } catch (err) {
             console.log(err);
           }
@@ -143,13 +143,13 @@ const PrayerJournal = () => {
 
     // 복사는 사용자 클릭 직후에 시작해야 브라우저가 허용하므로 기록 요청보다 먼저 시작한다
     const copying = copyText(copyData);
-    // 구절을 담지 않아도 읽음은 기록한다 (no-cors라 네트워크 실패만 알 수 있다)
-    const saving = setReadBible({
+    // 구절을 담지 않아도 읽음은 기록한다
+    const saving = saveRecord({
       name: userName,
       pray: pray,
       myMessage: myMessage,
       prayForUser: prayForUser,
-      daycnt: Number(currentPlan.daycount),
+      year: currentPlan.date.split("-")[0],
       index: currentPlan.index,
     });
 
