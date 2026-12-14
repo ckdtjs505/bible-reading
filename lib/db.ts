@@ -39,6 +39,8 @@ async function dbConnect() {
     if (!cached.promise) {
         const opts = {
             bufferCommands: false,
+            // Vercel 서버가 여러 개 떠도 Atlas 연결 한도를 넘지 않게 한다
+            maxPoolSize: 5,
         };
 
         cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
