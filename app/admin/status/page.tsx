@@ -8,6 +8,8 @@ import AdminStatusClient from "./status-client";
 
 // 최신성을 보장하기 위해 상태 페이지 캐싱 비활성화
 export const dynamic = 'force-dynamic';
+// 한 해 기록을 모두 읽어 기본 제한(10초)을 넘을 수 있다
+export const maxDuration = 60;
 
 export default async function AdminStatusPage({
     searchParams,

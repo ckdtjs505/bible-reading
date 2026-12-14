@@ -35,6 +35,8 @@ const hasVerse = (message: string, verse: string) => {
 
 // 빌드할 때 굳지 않고 열 때마다 최신 기록을 읽는다
 export const dynamic = 'force-dynamic';
+// 한 해 기록을 모두 읽어 기본 제한(10초)을 넘을 수 있다
+export const maxDuration = 60;
 
 export default async function AdminDashboard({
     searchParams,

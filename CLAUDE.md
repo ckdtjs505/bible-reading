@@ -15,6 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `.env.local`에 `MONGODB_URI`가 있어야 한다.
 
+MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)로 맞춘다. 떨어뜨리면 관리자 화면이 시간 초과로 죽는다.
+
 ## 구조
 
 데이터는 모두 MongoDB(mongoose)에 있다.
