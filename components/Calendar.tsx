@@ -5,6 +5,7 @@ import { Calendar as RCalendar } from "react-calendar";
 import React, { useEffect, useMemo, useState } from "react";
 import { cleanBook, formatRange } from "@/components/TodayReading";
 import { usePlans } from "@/stores/plan";
+import { useCalendarView } from "@/stores/calendarView";
 import useVerses from "@/stores/verses";
 import useUserInfo from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
@@ -65,12 +66,13 @@ const formatPlan = (plan: Plan) =>
     .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim().replaceAll(" ", "\u00a0"))
     .join(", ");
 
-// 평소에는 한 주 일정을 크게 보여주고, 위쪽 버튼으로 한 달 달력과 오간다
+// 한 달 달력과 한 주 일정을 위쪽 버튼으로 오간다
 const Calendar: React.FC = () => {
   const hasHydrated = useStore(useVerses, (state) => state._hasHydrated);
   const { setCurrentPlan } = usePlans();
   const { completedIndexList } = useUserInfo();
-  const [isMonth, setIsMonth] = useState(false);
+  // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
+  const { isMonth, setIsMonth } = useCalendarView();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   // 지금 펼쳐 놓은 주(또는 달)에 들어 있는 날짜
   const [anchorDate, setAnchorDate] = useState(() => new Date());
