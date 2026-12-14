@@ -1,48 +1,45 @@
-import { getKstToday, getReadingLogs } from "../../../lib/server-utils";
+import dbConnect from "@/lib/db";
+import { buildProgress } from "@/lib/readingProgress";
+import { formatKstDate } from "@/lib/readingRecord";
+import { getKstToday } from "@/lib/server-utils";
+import ReadingRecord from "@/models/ReadingRecord";
+import Schedule from "@/models/Schedule";
 import AdminStatusClient from "./status-client";
 
 // 최신성을 보장하기 위해 상태 페이지 캐싱 비활성화
 export const dynamic = 'force-dynamic';
 
-export default async function AdminStatusPage() {
-    // 병렬 데이터 가져오기
-    const db = await getReadingLogs(String(getKstToday().year));
+export default async function AdminStatusPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ year?: string | string[] }>;
+}) {
+    const { year: yearParam } = await searchParams;
+    const thisYear = String(getKstToday().year);
+    const year = typeof yearParam === 'string' && /^\d{4}$/.test(yearParam) ? yearParam : thisYear;
 
-    // 데이터 처리
-    const userMap = new Map<string, Set<number>>();
-    let maxDayLog = 0;
+    await dbConnect();
+    const [recordYears, schedules, records] = await Promise.all([
+        ReadingRecord.distinct('year'),
+        Schedule.find({ year }).select('index date daycount start').lean(),
+        ReadingRecord.find({ year }).select('name index recordedAt').lean(),
+    ]);
+    // 함온성데이처럼 읽을 본문이 없는 날은 참여율에서 뺀다
+    const readings = schedules.filter(({ start }) => Number(start) > 0);
+    const { days, members } = buildProgress(readings, records, formatKstDate);
 
-    db.forEach(entry => {
-        if (!entry.name) return;
-
-        const day = Number(entry.daycnt);
-        if (isNaN(day)) return;
-
-        if (day > maxDayLog) maxDayLog = day;
-
-        if (!userMap.has(entry.name)) {
-            userMap.set(entry.name, new Set());
-        }
-        userMap.get(entry.name)?.add(day);
-    });
-
-    // 유저 요청에 따라 최대 일차를 268일로 설정
-    const maxDay = 268;
-
-    // 배열로 변환
-    const statusData = Array.from(userMap.entries()).map(([name, daysSet]) => {
-        return {
-            name,
-            completedDays: Array.from(daysSet).sort((a, b) => a - b),
-            totalCount: daysSet.size,
-            lastActive: '' // 필요하다면 계산할 수 있지만, 지금은 간단하게 유지하거나 나중에 추가
-        };
-    });
-
-    // 전체 참여 횟수 내림차순 정렬
-    statusData.sort((a, b) => b.totalCount - a.totalCount);
+    const today = formatKstDate(new Date());
+    const todayCount = members.filter(({ lastActive }) => lastActive === today).length;
 
     return (
-        <AdminStatusClient statusData={statusData} maxDay={maxDay} />
+        <AdminStatusClient
+            key={year}
+            year={year}
+            years={[...new Set([...recordYears, thisYear])].sort()}
+            days={days}
+            members={members}
+            totalRecords={records.length}
+            todayCount={todayCount}
+        />
     );
 }
