@@ -3,11 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useDailyVerse } from "@/hooks/useDailyVerse";
-import { useFontLevel } from "@/stores/font";
+import { MAX_FONT_LEVEL, useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
 import useStore from "@/stores/useStore";
-import useVerses from "@/stores/verses";
+import useVerses, { type Bible } from "@/stores/verses";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "@/components/TTSPlayer";
 
@@ -105,68 +105,46 @@ const Verses = () => {
 
   return (
     <div className="p-4 text-2xl">
-      <div className="flex flex-wrap justify-end gap-2 text-sm">
-        {/* 성경 타입 버튼 그룹 */}
-        <div id="bibleType" className="flex gap-2">
-          <button
-            id="kiv"
-            className={`min-h-11 rounded-full px-3 border-none transition ${bible === "revised" ? "active" : ""} ${tts.isPlaying && bible !== "revised" ? "opacity-50 cursor-not-allowed" : ""}`}
-            onClick={() => {
-              if (tts.isPlaying) return;
-              setBible("revised");
-            }}
-          >
-            개역개정
-          </button>
-          <button
-            id="korean"
-            className={`min-h-11 rounded-full px-3 border-none transition ${bible === "woorimal" ? "active" : ""} ${tts.isPlaying && bible !== "woorimal" ? "opacity-50 cursor-not-allowed" : ""}`}
-            onClick={() => {
-              if (tts.isPlaying) return;
-              setBible("woorimal");
-            }}
-          >
-            우리말 성경
-          </button>
-          <button
-            id="newHangul"
-            className={`min-h-11 rounded-full px-3 border-none transition ${bible === "newHangul" ? "active" : ""} ${tts.isPlaying && bible !== "newHangul" ? "opacity-50 cursor-not-allowed" : ""}`}
-            onClick={() => {
-              if (tts.isPlaying) return;
-              setBible("newHangul");
-            }}
-          >
-            새한글 성경
-          </button>
-
-        </div>
+      {/* 휴대폰에서도 한 줄에 들어가게 번역본은 목록으로 접는다 */}
+      <div className="mb-2 flex items-center gap-1.5 text-base">
+        {/* 글자가 16px보다 작으면 아이폰이 누를 때 화면을 확대한다 */}
+        <select
+          id="bibleType"
+          aria-label="성경 번역본"
+          className="mr-auto min-h-11 min-w-0 cursor-pointer rounded-md border border-gray-300 bg-white px-1 disabled:cursor-not-allowed disabled:opacity-50"
+          value={bible || "revised"}
+          disabled={tts.isPlaying}
+          onChange={(e) => setBible(e.target.value as Bible)}
+        >
+          <option value="revised">개역개정</option>
+          <option value="woorimal">우리말 성경</option>
+          <option value="newHangul">새한글 성경</option>
+        </select>
 
         {/* 글꼴 크기 버튼 그룹 */}
-        <div id="fontSize" className="flex">
+        <div id="fontSize" className="flex shrink-0">
           <button
             id="smaller"
             aria-label="글자 작게"
-            className="btn cursor-pointer min-h-11 w-12 border border-gray-300 text-center hover:bg-gray-100 transition"
-            onClick={() => {
-              setFontLevel(level - 1);
-            }}
+            className="min-h-11 w-11 rounded-l-md border border-gray-300 text-center transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300"
+            disabled={level <= 0}
+            onClick={() => setFontLevel(level - 1)}
           >
-            −
+            가−
           </button>
           <button
             id="larger"
             aria-label="글자 크게"
-            className="btn cursor-pointer min-h-11 w-12 border border-gray-300 text-center hover:bg-gray-100 transition"
-            onClick={() => {
-              setFontLevel(level + 1);
-            }}
+            className="-ml-px min-h-11 w-11 rounded-r-md border border-gray-300 text-center transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300"
+            disabled={level >= MAX_FONT_LEVEL}
+            onClick={() => setFontLevel(level + 1)}
           >
-            +
+            가+
           </button>
         </div>
 
         {/* 재생/중지 버튼 그룹 */}
-        <div id="tts" className="flex">
+        <div id="tts" className="flex shrink-0">
           <button
             className="btn cursor-pointer min-h-11 px-3 border border-blue-400 bg-blue-50 text-base font-bold text-blue-700 flex items-center justify-center hover:bg-blue-100 transition rounded-md"
             onClick={() => {

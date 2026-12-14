@@ -19,6 +19,8 @@ const fontLevels = [
   "text-5xl",
 ];
 
+export const MAX_FONT_LEVEL = fontLevels.length - 1;
+
 export const useFontLevel = create<FontLevel>()(
   persist(
     (set) => ({
@@ -26,7 +28,7 @@ export const useFontLevel = create<FontLevel>()(
       fontLevel: fontLevels[3],
       setFontLevel: (level: number) => {
         set(() => {
-          const newLevel = Math.max(0, Math.min(level, fontLevels.length - 1)); // level 범위 제한
+          const newLevel = Math.max(0, Math.min(level, MAX_FONT_LEVEL)); // level 범위 제한
 
           return {
             level: newLevel,
