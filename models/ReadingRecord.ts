@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import type { MergedRecord } from '../lib/readingRecord.ts';
+import type { StoredRecord } from '../lib/readingRecord.ts';
 
-const ReadingRecordSchema = new mongoose.Schema<MergedRecord>({
+const ReadingRecordSchema = new mongoose.Schema<StoredRecord>({
     name: { type: String, required: true },
     year: { type: String, required: true },
     index: { type: String, required: true },
@@ -16,7 +16,7 @@ const ReadingRecordSchema = new mongoose.Schema<MergedRecord>({
 ReadingRecordSchema.index({ name: 1, year: 1, index: 1 }, { unique: true });
 ReadingRecordSchema.index({ year: 1, recordedAt: 1, _id: 1 });
 
-const ReadingRecord: mongoose.Model<MergedRecord> =
-    mongoose.models.ReadingRecord || mongoose.model<MergedRecord>('ReadingRecord', ReadingRecordSchema);
+const ReadingRecord: mongoose.Model<StoredRecord> =
+    mongoose.models.ReadingRecord || mongoose.model<StoredRecord>('ReadingRecord', ReadingRecordSchema);
 
 export default ReadingRecord;

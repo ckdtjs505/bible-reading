@@ -31,7 +31,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
    - 저장과 읽음 목록은 `/api/records`, 모아보기는 `/api/mywords`, 조장 점검표는 `/api/readingStatus`를 쓴다.
    - `daycount`는 한 해 안에서도 1부터 다시 시작하므로 분량은 `year`와 `index`로 구분한다.
    - 사용자 인증은 없다. 멤버는 입력한 이름(앞뒤 공백 제거)으로만 구분하고, 이름은 `stores/userInfo.ts`에 저장된다.
-   - 예전 구글 시트 기록은 `scripts/migrate-records.ts`로 옮기고, 백업은 `scripts/export-records.ts`로 한다.
+   - 백업은 `scripts/export-records.ts`로 한다.
 
 ### 그 밖의 코드
 
