@@ -16,7 +16,10 @@ const useUserInfo = create<userInfoParam>()(
     (set) => ({
       userName: "",
       setUserName: (userName: string) => {
-        set({ userName: userName });
+        // 이름이 바뀌면 앞사람의 읽음 표시를 바로 비운다
+        set((state) =>
+          state.userName === userName ? state : { userName, completedIndexList: [] },
+        );
       },
       completedIndexList: [],
       setCompletedIndexList: (indices: string[]) => {

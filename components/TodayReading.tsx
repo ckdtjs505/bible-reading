@@ -1,6 +1,9 @@
 "use client";
 
+import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
+import useStore from "@/stores/useStore";
+import useUserInfo from "@/stores/userInfo";
 
 export const formatRange = (start: string | number, end: string | number) => {
   if (!Number(start) || !Number(end)) return "";
@@ -37,12 +40,36 @@ const listen = () => {
 // 첫 화면 맨 위: 고른 날(처음엔 오늘) 무엇을 읽는지 가장 크게 보여준다
 const TodayReading = () => {
   const { currentPlan } = usePlans();
+  const { openDialog } = useDialogStore();
+  // 저장된 이름을 읽기 전에는 undefined
+  const userName = useStore(useUserInfo, (state) => state.userName);
   const hasVerses = currentPlan?.verseRange.some(({ start }) => start > 0);
 
   return (
     <section id="todayReading" className="px-5 pb-6 pt-4">
-      <h1 className="text-base font-semibold text-gray-600">함온성</h1>
-      <div className="mt-6" aria-live="polite">
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <h1 className="shrink-0 text-base font-semibold text-gray-600">함온성</h1>
+        {userName !== undefined && (
+          <button
+            type="button"
+            onClick={() => openDialog("login")}
+            className="flex min-h-11 min-w-0 items-center rounded-md px-2 text-base hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+          >
+            {userName ? (
+              <>
+                <span className="truncate font-bold">{userName}</span>
+                <span className="shrink-0">&nbsp;님</span>
+                <span className="ml-2 shrink-0 text-sm text-gray-600 underline underline-offset-4">
+                  바꾸기
+                </span>
+              </>
+            ) : (
+              <span className="font-bold text-blue-700">이름 입력하기</span>
+            )}
+          </button>
+        )}
+      </div>
+      <div className="mt-4" aria-live="polite">
         {currentPlan ? (
           <>
             <p className="text-base text-gray-600">

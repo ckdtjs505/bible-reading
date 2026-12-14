@@ -78,16 +78,22 @@ const PrayerJournal = () => {
       if (userName === "") {
         openDialog("login");
       } else {
+        // 불러오는 사이 이름을 바꾸면 앞사람의 늦은 응답은 버린다
+        let isStale = false;
         const fetchData = async () => {
           try {
             const year = new Date().getFullYear().toString();
-            setCompletedIndexList(await getReadIndexes(userName || "", year));
+            const indexes = await getReadIndexes(userName || "", year);
+            if (!isStale) setCompletedIndexList(indexes);
           } catch (err) {
             console.log(err);
           }
         };
 
         fetchData();
+        return () => {
+          isStale = true;
+        };
       }
     }
   }, [userName, router, hasHydrated, openDialog, setCompletedIndexList]);
