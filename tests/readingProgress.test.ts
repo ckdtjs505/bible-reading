@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildOverview, buildProgress } from "../lib/readingProgress.ts";
+import { buildOverview, buildProgress, groupByMonth } from "../lib/readingProgress.ts";
 
 test("진행: 다시 시작한 1일차는 따로, 여러 권 읽는 날은 하루로 센다", () => {
   const schedules = [
@@ -43,7 +43,15 @@ test("대시보드: 오늘은 놓친 날로 세지 않고, 최근 멈춘 사람�
   assert.equal(overview.recentDays.length, 12);
   assert.deepEqual(overview.recentDays[0], { date: "2026-1-14", daycount: "14", count: 1 });
 
+  const ahead = { ...member("미리", 13), lastActive: "2026. 1. 5" };
+  assert.deepEqual(buildOverview(days, [ahead], "2026-1-14").stopped, []);
+
   const later = buildOverview(days, members, "2026-2-1");
   assert.equal(later.todayCount, null);
   assert.equal(later.restingCount, 1);
+});
+
+test("진행 현황: 읽는 날을 달별로 묶는다", () => {
+  const days = ["2026-1-30", "2026-1-31", "2026-2-2"].map((date) => ({ date, daycount: "1" }));
+  assert.deepEqual(groupByMonth(days), [{ month: 1, indexes: [0, 1] }, { month: 2, indexes: [2] }]);
 });

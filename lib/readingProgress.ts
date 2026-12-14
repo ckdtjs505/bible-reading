@@ -76,7 +76,9 @@ export const buildOverview = (days: ReadingDay[], members: MemberProgress[], tod
   const pastDays = keys.filter((key) => key < todayKey).length;
   const withMissed = members.map((member) => {
     const last = dateKey(member.lastActive);
-    return { ...member, missed: keys.filter((key) => key > last && key < todayKey).length };
+    // 미리 읽어 둔 날은 놓친 날이 아니다
+    const done = new Set(member.completedDays);
+    return { ...member, missed: keys.filter((key, i) => key > last && key < todayKey && !done.has(i)).length };
   });
   const reading = withMissed.filter(({ missed }) => missed < STOPPED_FROM);
   const todayIndex = keys.indexOf(todayKey);
@@ -98,4 +100,14 @@ export const buildOverview = (days: ReadingDay[], members: MemberProgress[], tod
       ? members.filter((m) => m.completedDays.filter((day) => keys[day] < todayKey).length === pastDays).length
       : 0,
   };
+};
+
+// 달마다 읽는 날의 위치를 모은다
+export const groupByMonth = (days: ReadingDay[]) => {
+  const months = new Map<number, number[]>();
+  days.forEach(({ date }, i) => {
+    const month = Number(date.split("-")[1]);
+    months.set(month, [...(months.get(month) ?? []), i]);
+  });
+  return [...months].map(([month, indexes]) => ({ month, indexes }));
 };
