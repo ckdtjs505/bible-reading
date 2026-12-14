@@ -45,8 +45,6 @@ export default function Home() {
     <>
       <TodayReading />
 
-      <ApplyBanner />
-
       <Calendar></Calendar>
 
       <TodayRecordBar />
@@ -66,6 +64,7 @@ export default function Home() {
       <MyWordsDialog />
 
       <ScrollButton />
+      <ApplyBanner />
     </>
   );
 }
