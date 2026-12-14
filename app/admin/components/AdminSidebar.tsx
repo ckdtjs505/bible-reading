@@ -28,6 +28,11 @@ const MENU_ITEMS = [
         path: '/admin/schedule',
         year: '2026',
     },
+    {
+        name: '2027 함온성 일정',
+        path: '/admin/schedule',
+        year: '2027',
+    },
 ];
 
 export default function AdminSidebar() {
