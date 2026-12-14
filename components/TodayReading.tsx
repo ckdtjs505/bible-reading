@@ -70,8 +70,8 @@ const TodayReading = () => {
           </button>
         )}
       </div>
-      {/* 날짜를 바꿔도 아래 달력이 움직이지 않게, 말씀과 버튼이 다 있을 때의 높이를 늘 차지한다 */}
-      <div className="mt-4 min-h-[9.75rem]">
+      {/* 날짜를 바꿔도 아래 달력이 움직이지 않게 높이를 맞춘다. 쉬는 날은 처음 열 때만 나오므로 비워 두지 않는다 */}
+      <div className={`mt-4 ${currentPlan ? "min-h-[9.75rem]" : ""}`}>
         <div aria-live="polite">
           {currentPlan ? (
             <>
