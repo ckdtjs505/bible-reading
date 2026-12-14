@@ -65,7 +65,7 @@ const formatPlan = (plan: Plan) =>
     .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim().replaceAll(" ", "\u00a0"))
     .join(", ");
 
-// 평소에는 한 주 일정을 크게 보여주고, 버튼을 누르면 한 달 달력으로 바뀐다
+// 평소에는 한 주 일정을 크게 보여주고, 위쪽 버튼으로 한 달 달력과 오간다
 const Calendar: React.FC = () => {
   const hasHydrated = useStore(useVerses, (state) => state._hasHydrated);
   const { setCurrentPlan } = usePlans();
@@ -103,7 +103,8 @@ const Calendar: React.FC = () => {
     setCurrentPlan(transformToPlan(date, schedules));
   };
 
-  const toggleView = () => {
+  const changeView = (nextIsMonth: boolean) => {
+    if (nextIsMonth === isMonth) return;
     // 한 달에서 고른 날이 보이는 달에 있으면 그 주로 돌아간다
     if (
       isMonth &&
@@ -112,7 +113,7 @@ const Calendar: React.FC = () => {
     ) {
       setAnchorDate(selectedDate);
     }
-    setIsMonth(!isMonth);
+    setIsMonth(nextIsMonth);
   };
 
   const getDayClassName = (date: Date, plan: Plan | null) =>
@@ -134,100 +135,117 @@ const Calendar: React.FC = () => {
 
   return (
     <section className="border-b border-gray-200 px-3 pb-5" aria-label="읽기 일정">
-      {isMonth ? (
-        <RCalendar
-          formatDay={(_, date) => String(date.getDate())}
-          locale="ko-KR"
-          calendarType="gregory"
-          next2Label={null}
-          prev2Label={null}
-          prevLabel="<"
-          nextLabel=">"
-          prevAriaLabel="이전"
-          nextAriaLabel="다음"
-          showNeighboringMonth={false}
-          value={selectedDate}
-          activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
-          onActiveStartDateChange={({ activeStartDate }) =>
-            activeStartDate && setAnchorDate(activeStartDate)
-          }
-          onClickDay={selectDate}
-          tileDisabled={({ date, view }) =>
-            view === "month" && !transformToPlan(date, schedules)
-          }
-          tileClassName={({ date, view }) =>
-            view === "month"
-              ? getDayClassName(date, transformToPlan(date, schedules))
-              : null
-          }
-        />
-      ) : (
-        <>
-          <div className="react-calendar__navigation">
-            <button
-              type="button"
-              aria-label="이전 주"
-              onClick={() => setAnchorDate(addDays(anchorDate, -7))}
-            >
-              &lt;
-            </button>
-            <h2 className="flex flex-1 items-center justify-center" aria-live="polite">
-              {formatMonthDay(weekStart)} –{" "}
-              {weekStart.getMonth() === weekEnd.getMonth()
-                ? `${weekEnd.getDate()}일`
-                : formatMonthDay(weekEnd)}
-            </h2>
-            <button
-              type="button"
-              aria-label="다음 주"
-              onClick={() => setAnchorDate(addDays(anchorDate, 7))}
-            >
-              &gt;
-            </button>
-          </div>
-          {week.some(({ plan }) => plan) ? (
-            <ul>
-              {week.map(({ weekday, date, plan }) => {
-                const key = toDateKey(date);
-                const isSelected = key === selectedKey;
-                const dayClassName = getDayClassName(date, plan);
-                return (
-                  <li key={key}>
-                    <button
-                      type="button"
-                      disabled={!plan}
-                      aria-pressed={isSelected}
-                      aria-current={key === todayKey ? "date" : undefined}
-                      onClick={() => selectDate(date)}
-                      className={`week-row ${dayClassName} ${isSelected ? "selected" : ""} ${key === todayKey ? "today" : ""}`}
-                    >
-                      <span className="day-circle">{date.getDate()}</span>
-                      <span className="week-row__weekday">{weekday}</span>
-                      <span className="week-row__plan">
-                        {plan ? formatPlan(plan) : "쉬는 날"}
-                      </span>
-                      {dayClassName.includes("read") && (
-                        <span className="text-sm text-gray-600">읽음</span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="py-8 text-center text-lg text-gray-600">
-              이 주에는 읽을 말씀이 없어요.
-            </p>
-          )}
-        </>
-      )}
-      <button
-        type="button"
-        onClick={toggleView}
-        className="mt-3 min-h-12 w-full rounded-md border border-gray-300 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+      <div
+        role="group"
+        aria-label="달력 보기 방식"
+        className="mb-2 flex gap-1 rounded-md bg-gray-100 p-1"
       >
-        {isMonth ? "한 주씩 크게 보기" : "한 달 전체 보기"}
-      </button>
+        {[
+          { label: "한 주", value: false },
+          { label: "한 달", value: true },
+        ].map(({ label, value }) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={isMonth === value}
+            onClick={() => changeView(value)}
+            className={`min-h-11 flex-1 rounded text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
+              isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="calendar-body">
+        {isMonth ? (
+          <RCalendar
+            formatDay={(_, date) => String(date.getDate())}
+            locale="ko-KR"
+            calendarType="gregory"
+            next2Label={null}
+            prev2Label={null}
+            prevLabel="<"
+            nextLabel=">"
+            prevAriaLabel="이전"
+            nextAriaLabel="다음"
+            showNeighboringMonth={false}
+            value={selectedDate}
+            activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
+            onActiveStartDateChange={({ activeStartDate }) =>
+              activeStartDate && setAnchorDate(activeStartDate)
+            }
+            onClickDay={selectDate}
+            tileDisabled={({ date, view }) =>
+              view === "month" && !transformToPlan(date, schedules)
+            }
+            tileClassName={({ date, view }) =>
+              view === "month"
+                ? getDayClassName(date, transformToPlan(date, schedules))
+                : null
+            }
+          />
+        ) : (
+          <>
+            <div className="react-calendar__navigation">
+              <button
+                type="button"
+                aria-label="이전 주"
+                onClick={() => setAnchorDate(addDays(anchorDate, -7))}
+              >
+                &lt;
+              </button>
+              <h2 className="flex flex-1 items-center justify-center" aria-live="polite">
+                {formatMonthDay(weekStart)} –{" "}
+                {weekStart.getMonth() === weekEnd.getMonth()
+                  ? `${weekEnd.getDate()}일`
+                  : formatMonthDay(weekEnd)}
+              </h2>
+              <button
+                type="button"
+                aria-label="다음 주"
+                onClick={() => setAnchorDate(addDays(anchorDate, 7))}
+              >
+                &gt;
+              </button>
+            </div>
+            {week.some(({ plan }) => plan) ? (
+              <ul>
+                {week.map(({ weekday, date, plan }) => {
+                  const key = toDateKey(date);
+                  const isSelected = key === selectedKey;
+                  const dayClassName = getDayClassName(date, plan);
+                  return (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        disabled={!plan}
+                        aria-pressed={isSelected}
+                        aria-current={key === todayKey ? "date" : undefined}
+                        onClick={() => selectDate(date)}
+                        className={`week-row ${dayClassName} ${isSelected ? "selected" : ""} ${key === todayKey ? "today" : ""}`}
+                      >
+                        <span className="day-circle">{date.getDate()}</span>
+                        <span className="week-row__weekday">{weekday}</span>
+                        <span className="week-row__plan">
+                          {plan ? formatPlan(plan) : "쉬는 날"}
+                        </span>
+                        {dayClassName.includes("read") && (
+                          <span className="text-sm text-gray-600">읽음</span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="py-8 text-center text-lg text-gray-600">
+                이 주에는 읽을 말씀이 없어요.
+              </p>
+            )}
+          </>
+        )}
+      </div>
     </section>
   );
 };

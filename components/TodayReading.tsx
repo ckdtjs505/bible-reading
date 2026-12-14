@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
 import useStore from "@/stores/useStore";
@@ -69,50 +70,58 @@ const TodayReading = () => {
           </button>
         )}
       </div>
-      <div className="mt-4" aria-live="polite">
-        {currentPlan ? (
-          <>
-            <p className="text-base text-gray-600">
-              {formatPlanDate(currentPlan.date)}
-              {currentPlan.daycount && ` · ${currentPlan.daycount}일차`}
-            </p>
-            {currentPlan.verseRange.map(({ book, start, end }, index) => (
-              <p
-                key={index}
-                className="mt-1 text-[2rem] font-bold leading-tight [word-break:keep-all]"
-              >
-                {cleanBook(book)}{" "}
-                <span className="whitespace-nowrap">{formatRange(start, end)}</span>
+      {/* 날짜를 바꿔도 아래 달력이 움직이지 않게, 말씀과 버튼이 다 있을 때의 높이를 늘 차지한다 */}
+      <div className="mt-4 min-h-[9.75rem]">
+        <div aria-live="polite">
+          {currentPlan ? (
+            <>
+              <p className="text-base text-gray-600">
+                {formatPlanDate(currentPlan.date)}
+                {currentPlan.daycount && ` · ${currentPlan.daycount}일차`}
               </p>
-            ))}
-          </>
-        ) : (
-          <>
-            <p className="text-2xl font-bold leading-snug">읽을 말씀이 없는 날이에요</p>
-            <p className="mt-2 text-base text-gray-600">
-              아래 달력에서 다른 날을 골라 읽을 수 있어요.
-            </p>
-          </>
+              {/* 여러 권인 날은 글자를 줄여, 한 권인 날과 같은 높이에 담는다 */}
+              <p
+                className={`mt-1 min-h-[3.75rem] font-bold leading-tight [word-break:keep-all] ${
+                  currentPlan.verseRange.length > 1 ? "text-2xl" : "text-[2rem]"
+                }`}
+              >
+                {currentPlan.verseRange.map(({ book, start, end }, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && ", "}
+                    {cleanBook(book)}{" "}
+                    <span className="whitespace-nowrap">{formatRange(start, end)}</span>
+                  </Fragment>
+                ))}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-2xl font-bold leading-snug">읽을 말씀이 없는 날이에요</p>
+              <p className="mt-2 text-base text-gray-600">
+                아래 달력에서 다른 날을 골라 읽을 수 있어요.
+              </p>
+            </>
+          )}
+        </div>
+        {hasVerses && (
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={goToVerses}
+              className="min-h-14 flex-[2] rounded-md bg-blue-600 px-4 text-lg font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            >
+              말씀 읽기
+            </button>
+            <button
+              type="button"
+              onClick={listen}
+              className="min-h-14 flex-1 rounded-md bg-blue-50 px-4 text-lg font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            >
+              듣기
+            </button>
+          </div>
         )}
       </div>
-      {hasVerses && (
-        <div className="mt-5 flex gap-2">
-          <button
-            type="button"
-            onClick={goToVerses}
-            className="min-h-14 flex-[2] rounded-md bg-blue-600 px-4 text-lg font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          >
-            말씀 읽기
-          </button>
-          <button
-            type="button"
-            onClick={listen}
-            className="min-h-14 flex-1 rounded-md bg-blue-50 px-4 text-lg font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          >
-            듣기
-          </button>
-        </div>
-      )}
     </section>
   );
 };
