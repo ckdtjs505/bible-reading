@@ -47,7 +47,7 @@ const TodayReading = () => {
   const hasVerses = currentPlan?.verseRange.some(({ start }) => start > 0);
 
   return (
-    <section id="todayReading" className="px-5 pb-6 pt-4">
+    <section id="todayReading" className="px-5 pb-3 pt-2">
       <div className="flex min-h-11 items-center justify-between gap-4">
         <h1 className="shrink-0 text-base font-semibold text-gray-600">함온성</h1>
         {userName !== undefined && (
@@ -71,7 +71,7 @@ const TodayReading = () => {
         )}
       </div>
       {/* 날짜를 바꿔도 아래 달력이 움직이지 않게 높이를 맞춘다. 쉬는 날은 처음 열 때만 나오므로 비워 두지 않는다 */}
-      <div className={`mt-4 ${currentPlan ? "min-h-[9.75rem]" : ""}`}>
+      <div className={`mt-1 ${currentPlan ? "min-h-[7.25rem]" : ""}`}>
         <div aria-live="polite">
           {currentPlan ? (
             <>
@@ -81,8 +81,8 @@ const TodayReading = () => {
               </p>
               {/* 여러 권인 날은 글자를 줄여, 한 권인 날과 같은 높이에 담는다 */}
               <p
-                className={`mt-1 min-h-[3.75rem] font-bold leading-tight [word-break:keep-all] ${
-                  currentPlan.verseRange.length > 1 ? "text-2xl" : "text-[2rem]"
+                className={`min-h-10 font-bold leading-tight [word-break:keep-all] ${
+                  currentPlan.verseRange.length > 1 ? "text-lg" : "text-[1.75rem]"
                 }`}
               >
                 {currentPlan.verseRange.map(({ book, start, end }, index) => (
@@ -104,18 +104,18 @@ const TodayReading = () => {
           )}
         </div>
         {hasVerses && (
-          <div className="mt-3 flex gap-2">
+          <div className="mt-2 flex gap-2">
             <button
               type="button"
               onClick={goToVerses}
-              className="min-h-14 flex-[2] rounded-md bg-blue-600 px-4 text-lg font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="min-h-11 flex-1 rounded-md bg-blue-600 px-4 text-base font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               말씀 읽기
             </button>
             <button
               type="button"
               onClick={listen}
-              className="min-h-14 flex-1 rounded-md bg-blue-50 px-4 text-lg font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="min-h-11 flex-1 rounded-md bg-blue-50 px-4 text-base font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               듣기
             </button>

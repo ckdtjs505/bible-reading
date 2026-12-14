@@ -48,13 +48,13 @@ export default function Home() {
 
       <TodayRecordBar />
 
-      <YoutubeVideo />
-
-      <SummeryImg />
-
       <div id="verses">
         <Verses />
       </div>
+
+      <YoutubeVideo />
+
+      <SummeryImg />
 
       <PrayerJournal />
 
