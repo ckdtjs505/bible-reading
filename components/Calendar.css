@@ -27,15 +27,15 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 9999px;
-  background: #cbd5e1;
+  background: #f1f5f9;
   font-size: 1.1875rem;
   font-weight: 600;
 }
 
-/* 읽을 말씀이 없는 날은 옅게 */
+/* 읽을 말씀이 없는 날은 바탕 없이 숫자만 */
 .no-plan .day-circle,
 .react-calendar__month-view .no-plan abbr {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 .today .day-circle,
