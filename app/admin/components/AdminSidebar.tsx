@@ -15,6 +15,10 @@ const MENU_ITEMS = [
         path: '/admin/status',
     },
     {
+        name: '실시간 기록',
+        path: '/admin/records',
+    },
+    {
         name: '2025 함온성 일정',
         path: '/admin/schedule',
         year: '2025',

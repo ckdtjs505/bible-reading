@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatKstDate, parseRecordInput } from "../lib/readingRecord.ts";
+import { formatKstDate, formatKstTime, parseRecordInput } from "../lib/readingRecord.ts";
 
 const input = { name: " 홍길동 ", year: "2026", index: "5", myMessage: "말씀" };
 
@@ -27,4 +27,9 @@ test("입력: 빈 이름, 문자열이 아닌 값, 지나치게 긴 글은 거�
 test("날짜: 한국 시간 자정을 기준으로 바뀐다", () => {
   assert.equal(formatKstDate(new Date("2026-01-04T14:59:59Z")), "2026. 1. 4");
   assert.equal(formatKstDate(new Date("2026-01-04T15:00:00Z")), "2026. 1. 5");
+});
+
+test("시각: 한국 시간으로 보여준다", () => {
+  assert.equal(formatKstTime(new Date("2026-01-04T15:00:00Z")), "00:00:00");
+  assert.equal(formatKstTime(new Date("2026-01-05T05:05:09Z")), "14:05:09");
 });

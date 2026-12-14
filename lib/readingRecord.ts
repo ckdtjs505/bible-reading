@@ -19,6 +19,10 @@ export const formatKstDate = (date: Date) => {
   return `${kst.getUTCFullYear()}. ${kst.getUTCMonth() + 1}. ${kst.getUTCDate()}`;
 };
 
+// 14:05:09
+export const formatKstTime = (date: Date) =>
+  new Date(date.getTime() + KST_OFFSET).toISOString().slice(11, 19);
+
 // 잘못된 입력이면 null
 export const parseRecordInput = (body: unknown): RecordInput | null => {
   if (!body || typeof body !== "object") return null;
