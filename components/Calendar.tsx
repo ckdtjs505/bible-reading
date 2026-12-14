@@ -73,6 +73,9 @@ const Calendar: React.FC = () => {
   const { completedIndexList } = useUserInfo();
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
   const { isMonth, setIsMonth } = useCalendarView();
+  // 달력 제목을 누르면 연·월을 고르는 화면으로 바뀐다
+  const [monthView, setMonthView] =
+    useState<React.ComponentProps<typeof RCalendar>["view"]>("month");
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   // 지금 펼쳐 놓은 주(또는 달)에 들어 있는 날짜
   const [anchorDate, setAnchorDate] = useState(() => new Date());
@@ -103,6 +106,15 @@ const Calendar: React.FC = () => {
   const selectDate = (date: Date) => {
     setSelectedDate(date);
     setCurrentPlan(transformToPlan(date, schedules));
+  };
+
+  const goToToday = () => {
+    const today = new Date();
+    setAnchorDate(today);
+    setMonthView("month");
+    setSelectedDate(today);
+    // 다른 해를 보고 있어도 올해 일정에서 찾는다
+    setCurrentPlan(transformToPlan(today, todaySchedules ?? []));
   };
 
   const changeView = (nextIsMonth: boolean) => {
@@ -183,6 +195,8 @@ const Calendar: React.FC = () => {
               nextAriaLabel="다음"
               showNeighboringMonth={false}
               value={selectedDate}
+              view={monthView}
+              onViewChange={({ view }) => setMonthView(view)}
               activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
               onActiveStartDateChange={({ activeStartDate }) =>
                 activeStartDate && setAnchorDate(activeStartDate)
@@ -206,10 +220,17 @@ const Calendar: React.FC = () => {
                   </>
                 )}
               </p>
-              <ul className="flex shrink-0 gap-3 text-sm text-gray-600">
-                <li className="flex items-center gap-1">
-                  <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
-                  오늘
+              <ul className="flex shrink-0 gap-1 text-sm text-gray-600">
+                <li>
+                  <button
+                    type="button"
+                    aria-label="오늘로 가기"
+                    onClick={goToToday}
+                    className="flex min-h-10 items-center gap-1 rounded-md px-2 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+                  >
+                    <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
+                    오늘
+                  </button>
                 </li>
                 <li className="flex items-center gap-1">
                   <span className="h-4 w-4 rounded-full bg-[#cbf1f5]" />

@@ -70,7 +70,7 @@ const TodayReading = () => {
           </button>
         )}
       </div>
-      {/* 날짜를 바꿔도 아래 달력이 움직이지 않게 높이를 맞춘다. 쉬는 날은 처음 열 때만 나오므로 비워 두지 않는다 */}
+      {/* 날짜를 바꿔도 아래 달력이 움직이지 않게 높이를 맞춘다. 쉬는 날은 처음 열거나 "오늘"을 누를 때만 나오므로 비워 두지 않는다 */}
       <div className={`mt-1 ${currentPlan ? "min-h-[7.25rem]" : ""}`}>
         <div aria-live="polite">
           {currentPlan ? (
