@@ -133,6 +133,15 @@ const Calendar: React.FC = () => {
     return { weekday, date, plan: transformToPlan(date, schedules) };
   });
 
+  // 한 달 화면 아래에 보여줄 이번 달 진행 상황
+  const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate();
+  const monthPlans = isMonth
+    ? Array.from({ length: daysInMonth }, (_, i) =>
+        transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
+      ).filter((plan) => plan !== null)
+    : [];
+  const monthReadCount = monthPlans.filter(({ index }) => completedIndexList.includes(index)).length;
+
   return (
     <section className="border-b border-gray-200 px-3 pb-5" aria-label="읽기 일정">
       <div
@@ -159,32 +168,54 @@ const Calendar: React.FC = () => {
       </div>
       <div className="calendar-body">
         {isMonth ? (
-          <RCalendar
-            formatDay={(_, date) => String(date.getDate())}
-            locale="ko-KR"
-            calendarType="gregory"
-            next2Label={null}
-            prev2Label={null}
-            prevLabel="<"
-            nextLabel=">"
-            prevAriaLabel="이전"
-            nextAriaLabel="다음"
-            showNeighboringMonth={false}
-            value={selectedDate}
-            activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
-            onActiveStartDateChange={({ activeStartDate }) =>
-              activeStartDate && setAnchorDate(activeStartDate)
-            }
-            onClickDay={selectDate}
-            tileDisabled={({ date, view }) =>
-              view === "month" && !transformToPlan(date, schedules)
-            }
-            tileClassName={({ date, view }) =>
-              view === "month"
-                ? getDayClassName(date, transformToPlan(date, schedules))
-                : null
-            }
-          />
+          <>
+            <RCalendar
+              formatDay={(_, date) => String(date.getDate())}
+              locale="ko-KR"
+              calendarType="gregory"
+              next2Label={null}
+              prev2Label={null}
+              prevLabel="<"
+              nextLabel=">"
+              prevAriaLabel="이전"
+              nextAriaLabel="다음"
+              showNeighboringMonth={false}
+              value={selectedDate}
+              activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
+              onActiveStartDateChange={({ activeStartDate }) =>
+                activeStartDate && setAnchorDate(activeStartDate)
+              }
+              onClickDay={selectDate}
+              tileDisabled={({ date, view }) =>
+                view === "month" && !transformToPlan(date, schedules)
+              }
+              tileClassName={({ date, view }) =>
+                view === "month"
+                  ? getDayClassName(date, transformToPlan(date, schedules))
+                  : null
+              }
+            />
+            <div className="flex min-h-11 items-center justify-between gap-2 px-1 text-base">
+              <p aria-live="polite">
+                {monthPlans.length > 0 && (
+                  <>
+                    {anchorDate.getMonth() + 1}월 읽은 날{" "}
+                    <strong>{monthReadCount}</strong>/{monthPlans.length}일
+                  </>
+                )}
+              </p>
+              <ul className="flex shrink-0 gap-3 text-sm text-gray-600">
+                <li className="flex items-center gap-1">
+                  <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
+                  오늘
+                </li>
+                <li className="flex items-center gap-1">
+                  <span className="h-4 w-4 rounded-full bg-[#cbf1f5]" />
+                  읽음
+                </li>
+              </ul>
+            </div>
+          </>
         ) : (
           <>
             <div className="react-calendar__navigation">

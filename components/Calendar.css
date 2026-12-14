@@ -120,10 +120,22 @@
   text-decoration: none;
 }
 
+/* 4~6줄이 이 높이를 똑같이 나눠 가져, 어느 달이든 한 주 화면과 높이가 같다 */
+.react-calendar__month-view__days {
+  height: 20rem;
+}
+
 .react-calendar__month-view__days .react-calendar__tile {
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0.25rem 0;
+}
+
+.react-calendar__month-view__days .react-calendar__tile abbr {
+  width: min(100% - 4px, 2.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 1.375rem;
 }
 
 .react-calendar__year-view .react-calendar__tile,
