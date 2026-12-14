@@ -158,29 +158,30 @@ const Calendar: React.FC = () => {
 
   return (
     <section className="border-b border-gray-200 px-3 pb-3" aria-label="읽기 일정">
-      <div
-        role="group"
-        aria-label="달력 보기 방식"
-        className="flex gap-1 rounded-md bg-gray-100 p-1"
-      >
-        {[
-          { label: "한 주", value: false },
-          { label: "한 달", value: true },
-        ].map(({ label, value }) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={isMonth === value}
-            onClick={() => changeView(value)}
-            className={`min-h-11 flex-1 rounded text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
-              isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       <div className="calendar-body">
+        {/* 이동 줄 오른쪽 끝에 겹쳐 둔다. 한 달 화면의 이동 줄은 react-calendar가 그려서 안에 넣을 수 없다 */}
+        <div
+          role="group"
+          aria-label="달력 보기 방식"
+          className="calendar-view-switch"
+        >
+          {[
+            { label: "한 주", value: false },
+            { label: "한 달", value: true },
+          ].map(({ label, value }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={isMonth === value}
+              onClick={() => changeView(value)}
+              className={`h-full w-11 rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
+                isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         {isMonth ? (
           <>
             <RCalendar

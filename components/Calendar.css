@@ -1,13 +1,30 @@
 /* 주·달을 오가거나 달을 넘겨도 아래 내용이 움직이지 않게, 한 주 화면 높이(이동 줄 + 7일)를 늘 차지한다 */
 .calendar-body {
+  position: relative;
   min-height: 22rem;
+}
+
+.calendar-view-switch {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  height: 2.75rem;
+  padding: 0.125rem;
+  border-radius: 0.375rem;
+  background: #f3f4f6;
 }
 
 /* 주·달 화면이 함께 쓰는 이동 줄 */
 .react-calendar__navigation {
   display: flex;
   height: 2.75rem;
-  font-size: 1.25rem;
+  padding-right: 6rem; /* 보기 전환 버튼 자리 */
+  font-size: 1.125rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
   font-weight: 600;
 }
 
