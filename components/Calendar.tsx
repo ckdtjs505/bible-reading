@@ -119,6 +119,7 @@ const Calendar: React.FC = () => {
     [
       date.getDay() === 0 && "sunday",
       date.getDay() === 6 && "saturday",
+      plan ? "has-plan" : "no-plan",
       plan && completedIndexList.includes(plan.index) && "read",
     ]
       .filter(Boolean)
@@ -151,6 +152,9 @@ const Calendar: React.FC = () => {
             activeStartDate && setAnchorDate(activeStartDate)
           }
           onClickDay={selectDate}
+          tileDisabled={({ date, view }) =>
+            view === "month" && !transformToPlan(date, schedules)
+          }
           tileClassName={({ date, view }) =>
             view === "month"
               ? getDayClassName(date, transformToPlan(date, schedules))

@@ -31,6 +31,11 @@
   font-weight: 600;
 }
 
+/* 한 달 화면에는 분량 글자가 없어, 읽을 말씀이 있는 날을 테두리로 알린다 */
+.react-calendar__month-view .react-calendar__tile.has-plan abbr {
+  border: 1px solid #9ca3af;
+}
+
 .today .day-circle,
 .react-calendar__month-view .react-calendar__tile--now abbr {
   background: #ffff76;
@@ -59,7 +64,16 @@
   color: blue;
 }
 
-.selected.week-row .day-circle {
+/* 쉬는 날은 요일 색보다 흐린 회색이 이긴다 */
+.no-plan .day-circle,
+.no-plan .week-row__weekday,
+.react-calendar__month-view .react-calendar__tile.no-plan abbr {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.selected.week-row .day-circle,
+.react-calendar__month-view .react-calendar__tile--active.react-calendar__tile abbr {
   color: white;
 }
 
