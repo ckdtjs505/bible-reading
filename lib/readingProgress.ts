@@ -49,3 +49,53 @@ export const buildProgress = (
 
   return { days, members };
 };
+
+export const formatRange = (start: string | number, end: string | number) => {
+  if (!Number(start) || !Number(end)) return "";
+  return Number(start) === Number(end) ? `${start}장` : `${start}-${end}장`;
+};
+
+export const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
+
+// "2026-1-5"와 "2026. 1. 5"를 같은 숫자(20260105)로 바꿔 앞뒤를 비교한다
+export const dateKey = (date: string) => {
+  const [year, month, day] = date.match(/\d+/g)!.map(Number);
+  return year * 10000 + month * 100 + day;
+};
+
+const STOPPED_FROM = 3;
+const STOPPED_TO = 12; // 월~토 두 주
+
+// 오늘은 아직 읽을 수 있으므로 놓친 날로 세지 않는다
+export const buildOverview = (days: ReadingDay[], members: MemberProgress[], today: string) => {
+  const todayKey = dateKey(today);
+  const keys = days.map(({ date }) => dateKey(date));
+  const counts = days.map(() => 0);
+  members.forEach(({ completedDays }) => completedDays.forEach((day) => counts[day]++));
+
+  const pastDays = keys.filter((key) => key < todayKey).length;
+  const withMissed = members.map((member) => {
+    const last = dateKey(member.lastActive);
+    return { ...member, missed: keys.filter((key) => key > last && key < todayKey).length };
+  });
+  const reading = withMissed.filter(({ missed }) => missed < STOPPED_FROM);
+  const todayIndex = keys.indexOf(todayKey);
+
+  return {
+    recentDays: days
+      .map((day, i) => ({ ...day, count: counts[i] }))
+      .filter((_, i) => keys[i] <= todayKey)
+      .slice(-STOPPED_TO)
+      .reverse(),
+    todayCount: todayIndex === -1 ? null : counts[todayIndex],
+    waiting: todayIndex === -1 ? [] : reading.filter((m) => !m.completedDays.includes(todayIndex)).map((m) => m.name),
+    readingCount: reading.length,
+    stopped: withMissed
+      .filter(({ missed }) => missed >= STOPPED_FROM && missed <= STOPPED_TO)
+      .sort((a, b) => a.missed - b.missed || b.completedDays.length - a.completedDays.length),
+    restingCount: withMissed.filter(({ missed }) => missed > STOPPED_TO).length,
+    perfectCount: pastDays
+      ? members.filter((m) => m.completedDays.filter((day) => keys[day] < todayKey).length === pastDays).length
+      : 0,
+  };
+};

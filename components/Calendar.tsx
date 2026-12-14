@@ -3,7 +3,7 @@
 import "./Calendar.css";
 import { Calendar as RCalendar } from "react-calendar";
 import React, { useEffect, useMemo, useState } from "react";
-import { cleanBook, formatRange } from "@/components/TodayReading";
+import { cleanBook, formatRange } from "@/lib/readingProgress";
 import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
 import useVerses from "@/stores/verses";

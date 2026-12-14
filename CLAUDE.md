@@ -24,7 +24,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 1. **읽기 일정과 관리자 계정**
    - `lib/db.ts`가 연결을 `global.mongoose`에 캐시한다. 모든 API 라우트는 먼저 `dbConnect()`를 부른다.
    - 모델은 `models/`(`Schedule`, `Admin`)에 있다. Schedule 필드는 `daycount`, `index`, `year`까지 전부 문자열이다.
-   - `date`는 0을 채우지 않은 형식(`2026-1-5`)이다. `lib/server-utils.ts`의 `getCurrentDaycount`가 "오늘"을 한국 시간(UTC+9) 기준으로 구한다.
+   - `date`는 0을 채우지 않은 형식(`2026-1-5`)이다. `lib/server-utils.ts`의 `getKstToday`가 "오늘"을 한국 시간(UTC+9) 기준으로 구한다.
    - `scripts/migrate-to-db.ts`가 연도별 일정 JSON(`data/<year>.json`)을 MongoDB에 넣는다. 이 JSON은 `convert_plan.js`가 `constants/plan.ts`로 만든다.
 2. **읽기 기록**(`models/ReadingRecord.ts`): 사람별 읽음, 말씀("내 말씀"), 기도
    - `(name, year, index)`마다 하나다. 다시 기록하면 새 글로 바꾸되, 비워 보낸 칸은 이전 글을 지우지 않는다.

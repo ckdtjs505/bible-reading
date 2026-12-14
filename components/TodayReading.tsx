@@ -1,17 +1,11 @@
 "use client";
 
 import { Fragment } from "react";
+import { cleanBook, formatRange } from "@/lib/readingProgress";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
 import useStore from "@/stores/useStore";
 import useUserInfo from "@/stores/userInfo";
-
-export const formatRange = (start: string | number, end: string | number) => {
-  if (!Number(start) || !Number(end)) return "";
-  return Number(start) === Number(end) ? `${start}장` : `${start}-${end}장`;
-};
-
-export const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
 
 // "2026-1-5" → "1월 5일 월요일", 오늘이면 앞에 "오늘"을 붙인다
 const formatPlanDate = (planDate: string) => {
