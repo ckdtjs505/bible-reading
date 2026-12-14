@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
 type ReadingStatus = {
     Timestamp: string;
@@ -19,7 +20,8 @@ interface AdminDashboardClientProps {
     memberStats: { name: string; count: number; lastActive: string }[];
     verseStats: { ref: string; count: number }[];
     keywordStats: { word: string; count: number }[];
-    allLogs: ReadingStatus; // Pass all logs for filtering
+    selectedVerse: string | null;
+    logs: ReadingStatus; // 최근 50건, 구절을 고르면 그 구절의 기록
     errorMsg: string;
 }
 
@@ -72,45 +74,16 @@ export default function AdminDashboardClient({
     memberStats,
     verseStats,
     keywordStats,
-    allLogs,
+    selectedVerse,
+    logs,
     errorMsg
 }: AdminDashboardClientProps) {
-    const [selectedVerse, setSelectedVerse] = useState<string | null>(null);
-
-    // Filter logs based on selected verse
-    const filteredLogs = selectedVerse
-        ? allLogs.filter(log => {
-            if (!log.myMessage) return false;
-
-            // 1. Simple Case: Exact match
-            if (log.myMessage.includes(selectedVerse)) return true;
-
-            // 2. Flexible Match (Handle formatting differences like "1:1" vs "1장 1절")
-            try {
-                // selectedVerse format is strictly "Book Chapter:Verse[-EndVerse]" e.g., "창세기 1:1", "창세기 1:1-5"
-                const parts = selectedVerse.split(' ');
-                if (parts.length < 2) return false;
-
-                const book = parts[0];
-                const ref = parts[1]; // "1:1" or "1:1-5"
-
-                // If book is not in message, skip
-                if (!log.myMessage.includes(book)) return false;
-
-                // Parse ref numbers
-                const [start] = ref.split('-');
-                const [ch, v] = start.split(':');
-
-                // Construct regex: Chapter + separator + Verse
-                // Matches: "1:1", "1 : 1", "1장 1절", "1장1절"
-                // EXCLUDES: "1:17" when searching for "1:1" (by ensuring no digit follows)
-                const pattern = new RegExp(`${ch}\\s*[:장]\\s*${v}(?!\\d)`);
-                return pattern.test(log.myMessage);
-            } catch {
-                return false;
-            }
-        })
-        : allLogs.slice(0, 50); // Default to top 50 recent if no filter
+    const router = useRouter();
+    const [isPending, startTransition] = useTransition();
+    const setSelectedVerse = (verse: string | null) =>
+        startTransition(() =>
+            router.push(verse ? `/admin?verse=${encodeURIComponent(verse)}` : "/admin", { scroll: false }),
+        );
 
     return (
         <div className="p-4 max-w-7xl mx-auto">
@@ -296,11 +269,11 @@ export default function AdminDashboardClient({
                     </h2>
                     {selectedVerse && (
                         <span className="text-sm text-purple-600 font-medium">
-                            총 {filteredLogs.length}건 발견
+                            총 {logs.length}건 발견
                         </span>
                     )}
                 </div>
-                <div className="overflow-x-auto">
+                <div className={`overflow-x-auto ${isPending ? "opacity-50" : ""}`} aria-busy={isPending}>
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
                             <tr>
@@ -312,8 +285,8 @@ export default function AdminDashboardClient({
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {filteredLogs.length > 0 ? (
-                                filteredLogs.map((log, idx) => (
+                            {logs.length > 0 ? (
+                                logs.map((log, idx) => (
                                     <tr key={idx} className="hover:bg-gray-50">
                                         <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-400">
                                             {log.Timestamp}

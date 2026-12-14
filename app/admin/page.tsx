@@ -23,10 +23,25 @@ const STOP_WORDS = new Set([
 
 import AdminDashboardClient from "./dashboard-client";
 
+// verse는 "창세기 1:1" 또는 "창세기 1:1-5"
+const hasVerse = (message: string, verse: string) => {
+    if (message.includes(verse)) return true;
+
+    // "1장 1절"처럼 다르게 적은 것도 찾는다. 1:1을 찾을 때 1:17은 빼야 한다
+    const [book, ref] = verse.split(' ');
+    const [chapter, start] = ref.split('-')[0].split(':');
+    return message.includes(book) && new RegExp(`${chapter}\\s*[:장]\\s*${start}(?!\\d)`).test(message);
+};
+
 // 빌드할 때 굳지 않고 열 때마다 최신 기록을 읽는다
 export const dynamic = 'force-dynamic';
 
-export default async function AdminDashboard() {
+export default async function AdminDashboard({
+    searchParams,
+}: {
+    searchParams: Promise<{ verse?: string | string[] }>;
+}) {
+    const { verse } = await searchParams;
     // 절대 경로를 사용하여 API에서 오늘의 계획 가져오기 (서버 사이드)
     // 프로덕션 환경에서는 배포 URL을 사용. 현재는 DB에 직접 연결하거나 내부 호출 사용.
     // 하지만, 서버 컴포넌트이므로 직접 DB를 사용하여 현재 일차를 가져올 수 있음.
@@ -43,7 +58,8 @@ export default async function AdminDashboard() {
     let memberStats: { name: string; count: number; lastActive: string }[] = [];
     let verseStats: { ref: string; count: number }[] = [];
     let keywordStats: { word: string; count: number }[] = [];
-    let allLogs: ReadingStatus = [];
+    let selectedVerse: string | null = null;
+    let logs: ReadingStatus = [];
     let totalSubmissions = 0;
     let uniqueMembersCount = 0;
 
@@ -64,7 +80,6 @@ export default async function AdminDashboard() {
 
         // 로그 정렬 복사본 생성 (최신순)
         const sortedDb = [...db].reverse();
-        allLogs = sortedDb;
 
         db.forEach(entry => {
             const day = Number(entry.daycnt);
@@ -168,6 +183,13 @@ export default async function AdminDashboard() {
             .sort((a, b) => b.count - a.count)
             .slice(0, 10); // 상위 10개 키워드
 
+        // 전체 기록(36MB)을 보내면 응답이 끊겨 화면이 깨지므로 보여줄 것만 보낸다
+        if (typeof verse === 'string' && verseCountMap.has(verse)) selectedVerse = verse;
+        const picked = selectedVerse;
+        logs = picked
+            ? sortedDb.filter(({ myMessage }) => hasVerse(myMessage, picked))
+            : sortedDb.slice(0, 50);
+
         totalSubmissions = db.length;
         uniqueMembersCount = memberStats.length;
 
@@ -185,7 +207,8 @@ export default async function AdminDashboard() {
             memberStats={memberStats}
             verseStats={verseStats}
             keywordStats={keywordStats}
-            allLogs={allLogs}
+            selectedVerse={selectedVerse}
+            logs={logs}
             errorMsg={errorMsg}
         />
     );
