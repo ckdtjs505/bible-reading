@@ -64,12 +64,12 @@ const formatPlanDate = (date: string) => {
 
 const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
 
-// 좁은 칸에서 "고린도전/서"처럼 잘리지 않게 뜻 단위로 나눈다: 고린도/전서, 요한/계시록
+// 다섯 글자까지는 한 줄에 들어간다. 더 긴 이름만 뜻 단위로 나눈다: 데살로니가/전서
 const splitBook = (book: string) => {
   const name = cleanBook(book);
-  return name.length < 5
+  return name.length < 6
     ? [name]
-    : name.split(/(?=전서$|후서$|계시록$|애가$)/);
+    : name.split(/(?=전서$|후서$|애가$)/);
 };
 
 // 한 칸에 네 글자까지는 큰 글씨로, 그보다 긴 줄만 조금 작게
@@ -173,9 +173,7 @@ const Calendar: React.FC = () => {
     <div className="flex justify-center flex-col font-bold">
       <RCalendar
         formatDay={(_, date) => {
-          return date
-            .toLocaleString("ko-KR", { day: "2-digit" })
-            .replace("일", "");
+          return String(date.getDate());
         }}
         locale="ko-KR"
         calendarType="gregory"
