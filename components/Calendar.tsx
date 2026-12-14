@@ -143,11 +143,11 @@ const Calendar: React.FC = () => {
   const monthReadCount = monthPlans.filter(({ index }) => completedIndexList.includes(index)).length;
 
   return (
-    <section className="border-b border-gray-200 px-3 pb-5" aria-label="읽기 일정">
+    <section className="border-b border-gray-200 px-3 pb-3" aria-label="읽기 일정">
       <div
         role="group"
         aria-label="달력 보기 방식"
-        className="mb-2 flex gap-1 rounded-md bg-gray-100 p-1"
+        className="flex gap-1 rounded-md bg-gray-100 p-1"
       >
         {[
           { label: "한 주", value: false },
@@ -195,7 +195,7 @@ const Calendar: React.FC = () => {
                   : null
               }
             />
-            <div className="flex min-h-11 items-center justify-between gap-2 px-1 text-base">
+            <div className="flex min-h-10 items-center justify-between gap-2 px-1 text-base">
               <p aria-live="polite">
                 {monthPlans.length > 0 && (
                   <>
