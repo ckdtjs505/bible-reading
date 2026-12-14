@@ -168,7 +168,7 @@ const Verses = () => {
         {/* 재생/중지 버튼 그룹 */}
         <div id="tts" className="flex">
           <button
-            className="btn cursor-pointer min-h-11 w-12 border border-blue-400 bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition rounded-md"
+            className="btn cursor-pointer min-h-11 px-3 border border-blue-400 bg-blue-50 text-base font-bold text-blue-700 flex items-center justify-center hover:bg-blue-100 transition rounded-md"
             onClick={() => {
               if (tts.isPlaying) {
                 tts.stop();
@@ -224,7 +224,7 @@ const Verses = () => {
             title={tts.isPlaying ? "듣기 중지" : "말씀 듣기"}
             aria-label={tts.isPlaying ? "듣기 중지" : "말씀 듣기"}
           >
-            {tts.isPlaying ? "⏹️" : "🔊"}
+            {tts.isPlaying ? "⏹️ 중지" : "🔊 듣기"}
           </button>
         </div>
       </div>
