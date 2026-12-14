@@ -108,27 +108,6 @@
 }
 
 /* 한 달 */
-/* 읽은 날은 숫자를 가리지 않게 동그라미 귀퉁이에 작은 체크를 붙인다 */
-.react-calendar__tile.read abbr {
-  position: relative;
-}
-
-.react-calendar__tile.read abbr::after {
-  content: "✓";
-  position: absolute;
-  right: -0.25rem;
-  bottom: -0.125rem;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 9999px;
-  background: #047857;
-  color: white;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1rem;
-  text-align: center;
-}
-
 .react-calendar__month-view__weekdays {
   padding-bottom: 0.25rem;
   color: #4b5563;
