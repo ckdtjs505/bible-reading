@@ -4,17 +4,16 @@ import "./Calendar.css";
 import { Calendar as RCalendar } from "react-calendar";
 import React, { useEffect, useMemo, useState } from "react";
 import { cleanBook, formatRange } from "@/lib/readingProgress";
+import { dateNum, firstReadDate, toDateKey, transformToPlan } from "@/lib/planDays";
 import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
 import useVerses from "@/stores/verses";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
 import { useSchedules } from "@/hooks/useSchedules";
-import { Plan, ScheduleItem } from "@/type/biblePlan";
-
-// 일정의 date와 같은 모양(0을 채우지 않음): 2026-1-5
-const toDateKey = (date: Date) =>
-  `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+import { useCatchUp } from "@/hooks/useCatchUp";
+import { track } from "@/lib/analytics";
+import { Plan } from "@/type/biblePlan";
 
 const addDays = (date: Date, days: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
@@ -23,42 +22,6 @@ const formatMonthDay = (date: Date) =>
   `${date.getMonth() + 1}월 ${date.getDate()}일`;
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-const transformToPlan = (date: Date, schedules: ScheduleItem[]): Plan | null => {
-  const dailyItems = schedules.filter((item) => item.date === toDateKey(date));
-
-  if (dailyItems.length === 0) return null;
-
-  return dailyItems.reduce<Plan>(
-    (acc, val) => {
-      return {
-        index: val.index,
-        daycount: val.daycount,
-        date: val.date,
-        lang: val.lang,
-        verseRange: [
-          ...acc.verseRange,
-          {
-            book: val.book,
-            start: Number(val.start),
-            end: Number(val.end),
-          },
-        ],
-        img: val.img,
-        videoId: val.videoId,
-      };
-    },
-    {
-      index: "-1",
-      daycount: "",
-      date: "",
-      lang: "",
-      verseRange: [],
-      img: "",
-      videoId: "",
-    }
-  );
-};
 
 // 줄이 바뀌어도 책 이름과 장은 떨어지지 않게 붙임 공백을 쓴다
 const formatPlan = (plan: Plan) =>
@@ -69,7 +32,12 @@ const formatPlan = (plan: Plan) =>
 // 한 달 달력과 한 주 일정을 아래쪽 버튼으로 오간다
 const Calendar: React.FC = () => {
   const hasHydrated = useStore(useVerses, (state) => state._hasHydrated);
-  const { setCurrentPlan } = usePlans();
+  const { currentPlan, setCurrentPlan, startCatchUp } = usePlans();
+  // 밀린 날이 있으면 "오늘" 옆에 이어 읽기 버튼을 둔다. 누르면 달력 자리에 이어 읽을 말씀 목록이 나온다
+  const missed = useCatchUp()?.missed ?? [];
+  const [showMissed, setShowMissed] = useState(false);
+  // 다 읽으면 목록과 버튼이 함께 사라지고 달력으로 돌아간다
+  const isShowingMissed = showMissed && missed.length > 0;
   const { completedIndexList } = useUserInfo();
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
   const { isMonth, setIsMonth } = useCalendarView();
@@ -103,9 +71,31 @@ const Calendar: React.FC = () => {
     setCurrentPlan(transformToPlan(new Date(), todaySchedules));
   }, [hasHydrated, todaySchedules, setCurrentPlan]);
 
+  // 카드나 기록 뒤 버튼이 다른 날을 열면 달력도 그날로 옮긴다
+  const currentDate = currentPlan?.date;
+  useEffect(() => {
+    if (!currentDate) return;
+    const [year, month, day] = currentDate.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    setSelectedDate(date);
+    setAnchorDate(date);
+    setMonthView("month");
+  }, [currentDate]);
+
   const selectDate = (date: Date) => {
     setSelectedDate(date);
     setCurrentPlan(transformToPlan(date, schedules));
+  };
+
+  const toggleMissed = () => {
+    if (!isShowingMissed) track({ name: "catch_up_clicked", from: "calendar" });
+    setShowMissed(!isShowingMissed);
+  };
+
+  // 목록에서 고르면 이어 읽기로 열어, 기록 뒤 '다음 말씀 읽기'가 나오게 한다
+  const readMissed = (plan: Plan, date: Date) => {
+    setSelectedDate(date);
+    startCatchUp(plan);
   };
 
   const goToToday = () => {
@@ -118,6 +108,7 @@ const Calendar: React.FC = () => {
   };
 
   const changeView = (nextIsMonth: boolean) => {
+    setShowMissed(false);
     if (nextIsMonth === isMonth) return;
     // 한 달에서 고른 날이 보이는 달에 있으면 그 주로 돌아간다
     if (
@@ -147,17 +138,48 @@ const Calendar: React.FC = () => {
     return { weekday, date, plan: transformToPlan(date, schedules) };
   });
 
-  // 달력 아래에 보여줄 이번 달 진행 상황
+  // 달력 아래에 보여줄 이번 달 진행 상황. 중간에 들어온 사람은 처음 읽은 날부터 센다
+  const firstRead = firstReadDate(schedules, completedIndexList);
   const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate();
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
     transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
-  ).filter((plan) => plan !== null);
+  ).filter((plan): plan is Plan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
   const monthReadCount = monthPlans.filter(({ date, index }) => completedIndexList.includes(readKey(date, index))).length;
 
   return (
     <section className="border-b border-gray-200 px-3 pb-3" aria-label="읽기 일정">
       <div className="calendar-body">
-        {isMonth ? (
+        {isShowingMissed ? (
+          <>
+            <div className="react-calendar__navigation">
+              <h2 className="flex flex-1 items-center justify-center">이어 읽을 말씀</h2>
+            </div>
+            {/* 한 주 화면 높이를 넘으면 목록 안에서 스크롤해, 아래 말씀이 밀리지 않는다 */}
+            <ul className="max-h-[19.25rem] overflow-y-auto">
+              {missed.map((plan) => {
+                const [year, month, day] = plan.date.split("-").map(Number);
+                const date = new Date(year, month - 1, day);
+                const isSelected = plan.date === currentPlan?.date;
+                return (
+                  <li key={plan.date}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => readMissed(plan, date)}
+                      className={`week-row ${getDayClassName(date, plan)} ${isSelected ? "selected" : ""}`}
+                    >
+                      <span className="shrink-0 whitespace-nowrap font-semibold">
+                        {month}월 {day}일
+                      </span>
+                      <span className="week-row__weekday">{WEEKDAYS[date.getDay()]}</span>
+                      <span className="week-row__plan">{formatPlan(plan)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : isMonth ? (
           <RCalendar
             formatDay={(_, date) => String(date.getDate())}
             locale="ko-KR"
@@ -272,6 +294,20 @@ const Calendar: React.FC = () => {
           <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
           오늘
         </button>
+        {missed.length > 0 && (
+          <button
+            type="button"
+            aria-pressed={isShowingMissed}
+            onClick={toggleMissed}
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-1.5 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+          >
+            {/* "오늘" 점과 짝을 맞춘 원. 목록을 열면 채운다 */}
+            <span
+              className={`h-4 w-4 rounded-full border-2 border-[#006edc] ${isShowingMissed ? "bg-[#006edc]" : ""}`}
+            />
+            이어 읽기
+          </button>
+        )}
         <div
           role="group"
           aria-label="달력 보기 방식"
@@ -284,10 +320,10 @@ const Calendar: React.FC = () => {
             <button
               key={label}
               type="button"
-              aria-pressed={isMonth === value}
+              aria-pressed={!isShowingMissed && isMonth === value}
               onClick={() => changeView(value)}
               className={`h-full w-11 rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
-                isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
+                !isShowingMissed && isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
               }`}
             >
               {label}

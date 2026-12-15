@@ -1,0 +1,75 @@
+import type { Plan, ScheduleItem } from "@/type/biblePlan";
+
+const KST_OFFSET = 9 * 60 * 60 * 1000;
+
+// 일정의 date와 같은 모양(0을 채우지 않음): 2026-1-5
+export const toDateKey = (date: Date) =>
+  `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+// 기기 시간대와 상관없이 한국 시간 기준 오늘
+export const kstDateKey = (now: Date) => {
+  const kst = new Date(now.getTime() + KST_OFFSET);
+  return `${kst.getUTCFullYear()}-${kst.getUTCMonth() + 1}-${kst.getUTCDate()}`;
+};
+
+// "2026-1-5"끼리 앞뒤를 비교할 수 있는 수: 20260105
+export const dateNum = (key: string) => {
+  const [year, month, day] = key.split("-").map(Number);
+  return year * 10000 + month * 100 + day;
+};
+
+// 분량 번호는 해마다 1부터 다시 시작하므로 읽음 표시는 해와 함께 기억한다
+export const readKey = (date: string, index: string) => `${date.split("-")[0]}-${index}`;
+
+const addItem = (plan: Plan | undefined, item: ScheduleItem): Plan => ({
+  index: item.index,
+  daycount: item.daycount,
+  date: item.date,
+  lang: item.lang,
+  verseRange: [
+    ...(plan?.verseRange ?? []),
+    { book: item.book, start: Number(item.start), end: Number(item.end) },
+  ],
+  img: item.img,
+  videoId: item.videoId,
+});
+
+// 여러 권을 읽는 날은 일정이 여러 줄이라 날짜마다 하나로 묶는다(번호 등은 마지막 줄 값)
+export const planOnKey = (key: string, schedules: ScheduleItem[]): Plan | null =>
+  schedules.filter((item) => item.date === key).reduce<Plan | null>((plan, item) => addItem(plan ?? undefined, item), null);
+
+export const transformToPlan = (date: Date, schedules: ScheduleItem[]) => planOnKey(toDateKey(date), schedules);
+
+// 날짜 순으로 정렬한 하루 분량 목록
+const plansByDate = (schedules: ScheduleItem[]) => {
+  const map = new Map<string, Plan>();
+  for (const item of schedules) map.set(item.date, addItem(map.get(item.date), item));
+  return [...map.values()].sort((a, b) => dateNum(a.date) - dateNum(b.date));
+};
+
+const isRead = (plan: Plan, completed: Set<string>) => completed.has(readKey(plan.date, plan.index));
+
+// 처음 읽은 본문의 날짜. 중간에 들어온 사람은 그 앞을 밀린 날로 세지 않는다
+export const firstReadDate = (schedules: ScheduleItem[], completedKeys: string[]) => {
+  const completed = new Set(completedKeys);
+  return plansByDate(schedules).find((plan) => isRead(plan, completed))?.date ?? null;
+};
+
+// 첫 기록일부터 어제까지 본문이 있는데 안 읽은 날(날짜 순)과 오늘 분량
+export const findCatchUp = (schedules: ScheduleItem[], completedKeys: string[], todayKey: string) => {
+  const completed = new Set(completedKeys);
+  const plans = plansByDate(schedules);
+  const today = dateNum(todayKey);
+  const todayPlan = plans.find((plan) => dateNum(plan.date) === today) ?? null;
+  const first = plans.find((plan) => isRead(plan, completed));
+  const missed = first
+    ? plans.filter(
+        (plan) => dateNum(plan.date) >= dateNum(first.date) && dateNum(plan.date) < today && !isRead(plan, completed),
+      )
+    : [];
+  return { missed, todayPlan, todayRead: todayPlan ? isRead(todayPlan, completed) : false };
+};
+
+// 방금 읽은 날 다음의 밀린 날, 없으면 남은 것 중 가장 이른 날
+export const nextMissed = (missed: Plan[], currentDate: string) =>
+  missed.find((plan) => dateNum(plan.date) > dateNum(currentDate)) ?? missed[0] ?? null;

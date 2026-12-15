@@ -12,6 +12,8 @@ import useDialogStore from "@/stores/dialogStore";
 
 import { bookKeyNumber } from "@/constants/bibleNumber";
 import { track } from "@/lib/analytics";
+import { nextMissed } from "@/lib/planDays";
+import { formatMonthDay, openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 
 type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "saveFailed" | "noName";
 
@@ -39,7 +41,8 @@ const copyText = async (text: string) => {
 };
 
 const PrayerJournal = () => {
-  const { currentPlan } = usePlans();
+  const { currentPlan, isCatchingUp, setCurrentPlan, startCatchUp } = usePlans();
+  const catchUp = useCatchUp();
   const { messages } = useReceivedMessages();
   const { openDialog } = useDialogStore();
 
@@ -203,7 +206,12 @@ const PrayerJournal = () => {
   };
   const isError = saveStatus === "saveFailed" || saveStatus === "noName";
   // 기록이 끝나면 다음에 누를 버튼은 '카톡으로 보내기' 하나만 진하게 둔다
-  const showShare = canShare && (saveStatus === "done" || saveStatus === "copyFailed");
+  const isSaved = saveStatus === "done" || saveStatus === "copyFailed";
+  const showShare = canShare && isSaved;
+
+  // 기록 뒤: 이어 읽는 중이면 다음 갈 곳을 고르게 하고, 아니면 밀린 날이 있을 때 이어 읽기를 권한다
+  const afterRecord = isSaved && currentPlan && catchUp ? catchUp : null;
+  const nextPlan = afterRecord && currentPlan ? nextMissed(afterRecord.missed, currentPlan.date) : null;
 
   return (
     <div className="border-t border-gray-200">
@@ -387,6 +395,45 @@ const PrayerJournal = () => {
             >
               카톡으로 보내기
             </button>
+          )}
+          {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
+            <div className="mt-4 rounded-md bg-gray-50 p-4">
+              <p className="text-base [word-break:keep-all]">지난 말씀도 이어 읽을까요?</p>
+              <button
+                type="button"
+                onClick={() => {
+                  track({ name: "catch_up_clicked", from: "after_record" });
+                  openPlanAndScroll(() => startCatchUp(afterRecord.missed[0]));
+                }}
+                className="mt-2 min-h-11 w-full rounded-md border border-blue-600 bg-white px-4 py-2 text-base font-semibold text-blue-700 [word-break:keep-all] hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                이어서 읽기 · <span className="whitespace-nowrap">{formatMonthDay(afterRecord.missed[0].date)}부터</span>
+              </button>
+            </div>
+          )}
+          {afterRecord && isCatchingUp && (
+            <div className="mt-3 flex flex-col gap-2">
+              {nextPlan && (
+                <button
+                  type="button"
+                  onClick={() => openPlanAndScroll(() => startCatchUp(nextPlan))}
+                  className="min-h-14 w-full rounded-md border border-blue-600 bg-white px-4 text-lg font-bold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                  다음 말씀 읽기
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  afterRecord.todayPlan
+                    ? openPlanAndScroll(() => setCurrentPlan(afterRecord.todayPlan))
+                    : (setCurrentPlan(null), window.scrollTo({ top: 0, behavior: "smooth" }))
+                }
+                className="min-h-11 w-full rounded-md px-4 text-base font-semibold text-gray-700 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+              >
+                오늘로 가기
+              </button>
+            </div>
           )}
         </div>
       )}
