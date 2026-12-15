@@ -4,7 +4,7 @@ import { usePlans } from "@/stores/plan";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 import { useEffect, useState } from "react";
 
-// 화면 오른쪽 아래에 작은 토스트처럼 떠서 기록 영역(기도일기)으로 데려다준다.
+// 화면 오른쪽 아래에 작은 토스트처럼 떠서 기록 영역(기도일기)으로 데려다준다. 기록한 날에만 뜬다.
 // 본문을 덜 가리도록 작게 두고, 맨 위 오늘 말씀이나 기록 영역이 보이면 아래로 미끄러지며 숨는다.
 const TodayRecordBar = () => {
   const { currentPlan } = usePlans();
@@ -25,9 +25,9 @@ const TodayRecordBar = () => {
     return () => observer.disconnect();
   }, [currentPlan?.index]);
 
-  if (!currentPlan) return null;
-
-  const isDone = completedIndexList.includes(readKey(currentPlan.date, currentPlan.index));
+  // 처음 읽을 때는 띄우지 않고, 그날 기록을 남긴 뒤에만 기록으로 데려다준다
+  if (!currentPlan || !completedIndexList.includes(readKey(currentPlan.date, currentPlan.index)))
+    return null;
 
   return (
     <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30">
@@ -44,15 +44,9 @@ const TodayRecordBar = () => {
           isShown
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "translate-y-6 opacity-0"
-        } ${
-          isDone
-            ? "bg-[#cbf1f5] text-[#171717]"
-            : "bg-blue-600 text-white hover:bg-blue-700"
-        }`}
+        } bg-[#cbf1f5] text-[#171717]`}
       >
-        {isDone
-          ? `✓ ${currentPlan.daycount}일차 기록함`
-          : `${currentPlan.daycount}일차 기록 ↓`}
+        ✓ {currentPlan.daycount}일차 기록함
       </button>
     </div>
   );
