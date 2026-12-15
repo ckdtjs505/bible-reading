@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import ApplyBanner, { APPLY_END } from "@/components/ApplyBanner";
 import { cleanBook, formatRange } from "@/lib/readingProgress";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
@@ -72,6 +73,8 @@ const TodayReading = () => {
               ))}
             </p>
           </>
+        ) : new Date() < APPLY_END ? (
+          <ApplyBanner />
         ) : (
           <>
             {/* 말씀이 있는 날과 높이가 같다 */}

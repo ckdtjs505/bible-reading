@@ -1,6 +1,5 @@
 "use client";
 
-import ApplyBanner from "@/components/ApplyBanner";
 import Calendar from "@/components/Calendar";
 import LoginDialog from "@/components/LoginDialog";
 import MyWordsDialog from "@/components/MyWordsDialog";
@@ -64,7 +63,6 @@ export default function Home() {
       <MyWordsDialog />
 
       <ScrollButton />
-      <ApplyBanner />
     </>
   );
 }
