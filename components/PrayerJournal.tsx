@@ -3,7 +3,7 @@
 import { getReadIndexes, saveRecord } from "@/lib/records-api";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
 import { getLocalStorage, setLocalStorage } from "@/utils/localstorage";
 import { useRouter } from "next/navigation";
@@ -82,9 +82,12 @@ const PrayerJournal = () => {
         let isStale = false;
         const fetchData = async () => {
           try {
-            const year = new Date().getFullYear().toString();
-            const indexes = await getReadIndexes(userName || "", year);
-            if (!isStale) setCompletedIndexList(indexes);
+            // 달력을 넘겨 보는 작년·내년 기록도 함께 불러온다
+            const thisYear = new Date().getFullYear();
+            const years = [thisYear - 1, thisYear, thisYear + 1].map(String);
+            const lists = await Promise.all(years.map((year) => getReadIndexes(userName || "", year)));
+            if (!isStale)
+              setCompletedIndexList(lists.flatMap((indexes, i) => indexes.map((index) => readKey(years[i], index))));
           } catch (err) {
             console.log(err);
           }
@@ -165,7 +168,7 @@ const PrayerJournal = () => {
       setSaveStatus("saveFailed");
       return;
     }
-    addCompletedIndexList(currentPlan.index);
+    addCompletedIndexList(readKey(currentPlan.date, currentPlan.index));
     setSaveStatus(copied.status === "fulfilled" ? "done" : "copyFailed");
   };
 

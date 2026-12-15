@@ -1,7 +1,7 @@
 "use client";
 
 import { usePlans } from "@/stores/plan";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfo, { readKey } from "@/stores/userInfo";
 import { useEffect, useState } from "react";
 
 // 화면 오른쪽 아래에 작은 토스트처럼 떠서 기록 영역(기도일기)으로 데려다준다.
@@ -27,7 +27,7 @@ const TodayRecordBar = () => {
 
   if (!currentPlan) return null;
 
-  const isDone = completedIndexList.includes(currentPlan.index);
+  const isDone = completedIndexList.includes(readKey(currentPlan.date, currentPlan.index));
 
   return (
     <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30">

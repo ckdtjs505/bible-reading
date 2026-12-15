@@ -7,7 +7,7 @@ import { cleanBook, formatRange } from "@/lib/readingProgress";
 import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
 import useVerses from "@/stores/verses";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
 import { useSchedules } from "@/hooks/useSchedules";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
@@ -135,7 +135,7 @@ const Calendar: React.FC = () => {
       date.getDay() === 0 && "sunday",
       date.getDay() === 6 && "saturday",
       !plan && "no-plan",
-      plan && completedIndexList.includes(plan.index) && "read",
+      plan && completedIndexList.includes(readKey(plan.date, plan.index)) && "read",
     ]
       .filter(Boolean)
       .join(" ");
@@ -152,7 +152,7 @@ const Calendar: React.FC = () => {
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
     transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
   ).filter((plan) => plan !== null);
-  const monthReadCount = monthPlans.filter(({ index }) => completedIndexList.includes(index)).length;
+  const monthReadCount = monthPlans.filter(({ date, index }) => completedIndexList.includes(readKey(date, index))).length;
 
   return (
     <section className="border-b border-gray-200 px-3 pb-3" aria-label="읽기 일정">
