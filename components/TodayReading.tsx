@@ -35,7 +35,7 @@ const TodayReading = () => {
           <button
             type="button"
             onClick={() => openDialog("login")}
-            className="flex min-h-11 min-w-0 items-center rounded-md px-2 text-base hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+            className="ph-no-capture flex min-h-11 min-w-0 items-center rounded-md px-2 text-base hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
           >
             {userName ? (
               <>

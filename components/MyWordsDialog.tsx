@@ -58,7 +58,7 @@ const MyWordsDialog: React.FC = () => {
               📜 내게 주신 말씀 모아보기
             </DialogTitle>
             
-            <div className="flex-1 overflow-y-auto pr-2 pb-4">
+            <div className="ph-no-capture flex-1 overflow-y-auto pr-2 pb-4">
               <div className="flex flex-col gap-6">
                 {!userName ? (
                    <div className="text-center text-gray-500 py-8">이름을 먼저 입력해주세요!</div>

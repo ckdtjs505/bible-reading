@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hahmlet } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "@/components/QueryProvider";
+import AnalyticsProvider from "@/components/AnalyticsProvider";
 // Hahmlet
 const hahmlet = Hahmlet({
   subsets: ["latin"],
@@ -31,7 +32,9 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${hahmlet.className} antialiased`}>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <AnalyticsProvider>{children}</AnalyticsProvider>
+        </QueryProvider>
       </body>
     </html>
   );

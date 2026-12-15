@@ -14,6 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `package-lock.json`과 `pnpm-lock.yaml`이 둘 다 커밋돼 있다.
 
 `.env.local`에 `MONGODB_URI`가 있어야 한다.
+`NEXT_PUBLIC_POSTHOG_KEY`가 있으면 익명 사용 통계를 PostHog(EU)로 보내고, 없으면 보내지 않는다.
 
 MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)로 맞춘다. 떨어뜨리면 관리자 화면이 시간 초과로 죽는다.
 
@@ -45,5 +46,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
   - `middleware.ts`는 `admin_session` 쿠키가 있는지만 본다.
   - `/api/admin/login`이 `Admin` 컬렉션과 bcrypt로 비교한 뒤 그 쿠키를 심는다.
   - `/api/admin/*` 라우트는 미들웨어 matcher(`/admin/:path*`)에 걸리지 않고, `/api/admin/schedule`은 쿠키를 직접 확인하지도 않는다.
+
+- **사용 통계**: `components/AnalyticsProvider.tsx`가 PostHog를 띄워 클릭과 페이지 이동을 자동으로 모은다. 핵심 순간은 `lib/analytics.ts`의 `track`으로 보낸다(`name_entered`, `record_saved`, `share_clicked`). 이름과 기도·말씀 내용은 보내지 않는다. 그 글이 보이는 영역에는 `ph-no-capture`를 붙인다.
 
 UI 문구와 코드 주석은 한국어로 쓴다.

@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import useDialogStore from "@/stores/dialogStore";
 
 import { bookKeyNumber } from "@/constants/bibleNumber";
+import { track } from "@/lib/analytics";
 
 type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "saveFailed" | "noName";
 
@@ -169,10 +170,12 @@ const PrayerJournal = () => {
       return;
     }
     addCompletedIndexList(readKey(currentPlan.date, currentPlan.index));
+    track({ name: "record_saved" });
     setSaveStatus(copied.status === "fulfilled" ? "done" : "copyFailed");
   };
 
   const handleRetryCopy = async () => {
+    track({ name: "share_clicked", method: "copy" });
     try {
       await copyText(lastCopyData);
       setSaveStatus("done");
@@ -183,6 +186,7 @@ const PrayerJournal = () => {
 
   // 공유창에서 카톡 단톡방을 바로 고르면 붙여넣기를 건너뛸 수 있다. 취소해도 이미 복사돼 있으니 오류는 넘긴다
   const handleShare = async () => {
+    track({ name: "share_clicked", method: "share" });
     try {
       await navigator.share({ text: lastCopyData });
     } catch {}
@@ -251,7 +255,7 @@ const PrayerJournal = () => {
       </section>
 
       {currentPlan && (
-        <div id="userContent" className="border-t border-gray-200 px-4 py-5">
+        <div id="userContent" className="ph-no-capture border-t border-gray-200 px-4 py-5">
           {/* 카톡에 붙여넣을 글과 같은 모양으로 미리 보여준다 */}
           <div
             id="submitdata"

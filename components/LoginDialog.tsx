@@ -4,6 +4,7 @@ import useStore from "@/stores/useStore";
 import { FormEvent, useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import useDialogStore from "@/stores/dialogStore";
+import { track } from "@/lib/analytics";
 
 const LoginDialog: React.FC = () => {
   const { isOpen, dialogType, closeDialog } = useDialogStore();
@@ -29,6 +30,7 @@ const LoginDialog: React.FC = () => {
       return;
     }
     setUserName(name);
+    track({ name: "name_entered" });
     closeDialog();
   };
 
@@ -83,6 +85,7 @@ const LoginDialog: React.FC = () => {
               >
                 닫기
               </button>
+              <p className="mt-3 text-center text-sm text-gray-500">서비스 개선을 위해 익명 사용 통계를 모읍니다</p>
             </form>
           </DialogPanel>
         </div>
