@@ -9,7 +9,8 @@ export default function AnalyticsProvider({ children }: { children: React.ReactN
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
     if (!key || posthog.__loaded) return;
     posthog.init(key, {
-      api_host: "https://eu.i.posthog.com",
+      // Vercel 연동이 넣어 주는 호스트를 따른다(프로젝트 지역과 맞아야 키가 통한다)
+      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
       person_profiles: "identified_only",
       autocapture: true,
       capture_pageview: true,
