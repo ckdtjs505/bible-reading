@@ -181,11 +181,19 @@ const PrayerJournal = () => {
     }
   };
 
+  // 공유창에서 카톡 단톡방을 바로 고르면 붙여넣기를 건너뛸 수 있다. 취소해도 이미 복사돼 있으니 오류는 넘긴다
+  const handleShare = async () => {
+    try {
+      await navigator.share({ text: lastCopyData });
+    } catch {}
+  };
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+
   const day = formatDay(Number(currentPlan?.daycount || 0));
   const statusMessage: Record<Exclude<SaveStatus, "idle">, string> = {
     saving: "기록하는 중이에요…",
-    done: `✓ 제 ${day}일차 기록 완료! 복사된 글을 카톡 단톡방에 붙여넣어 주세요.`,
-    copyFailed: `✓ 제 ${day}일차 기록은 완료됐어요. 글 복사가 안 돼서, 아래 '다시 복사하기'를 눌러 주세요.`,
+    done: `✓ 제 ${day}일차 기록 완료! 복사된 글을 카톡 단톡방에 붙여넣어 주세요.${canShare ? " '카톡으로 보내기'를 누르면 단톡방을 바로 고를 수 있어요." : ""}`,
+    copyFailed: `✓ 제 ${day}일차 기록은 완료됐어요. 글 복사가 안 돼서, 아래 ${canShare ? "'카톡으로 보내기'나 " : ""}'다시 복사하기'를 눌러 주세요.`,
     saveFailed: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.",
     noName: "이름을 먼저 입력해 주세요.",
   };
@@ -348,6 +356,15 @@ const PrayerJournal = () => {
                 }`}
               >
                 {statusMessage[saveStatus]}
+                {canShare && (saveStatus === "done" || saveStatus === "copyFailed") && (
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="mt-3 block min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+                  >
+                    카톡으로 보내기
+                  </button>
+                )}
                 {saveStatus === "copyFailed" && (
                   <button
                     type="button"
