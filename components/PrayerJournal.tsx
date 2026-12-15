@@ -288,7 +288,18 @@ const PrayerJournal = () => {
             </div>
 
             <div>
-              <div>📖 오늘 내게 주신 말씀</div>
+              {/* 담는 곳 옆에서 모아보기를 연다. 위 '이름 바꾸기'와 같은 모양 */}
+              <div className="flex flex-wrap items-center gap-x-3">
+                <span>📖 오늘 내게 주신 말씀</span>
+                <button
+                  id="openMyWords"
+                  type="button"
+                  onClick={() => openDialog("myWords")}
+                  className="min-h-11 px-1 text-sm text-gray-600 underline underline-offset-4 hover:text-gray-900"
+                >
+                  모아보기
+                </button>
+              </div>
               <div id="myMessage">
                 {sortedMessageEntries.length === 0 && (
                   <div className="text-sm text-gray-600">
@@ -342,16 +353,6 @@ const PrayerJournal = () => {
               aria-busy={saveStatus === "saving"}
             >
               {saveStatus === "saving" ? "기록하는 중…" : "기록하고 복사하기"}
-            </button>
-            <button
-              id="openMyWords"
-              className="min-h-11 w-full rounded-md border border-blue-600 bg-white px-4 text-base font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              type="button"
-              onClick={() => {
-                openDialog("myWords");
-              }}
-            >
-              📜 말씀 모아보기
             </button>
           </div>
           <div role="status" aria-live="polite">
