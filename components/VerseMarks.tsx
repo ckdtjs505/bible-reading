@@ -14,6 +14,7 @@ const VerseMarks = () => {
   const { currentPlan } = usePlans();
   const messages = useReceivedMessages((state) => state.messages);
   const [marks, setMarks] = useState<VerseMark[]>([]);
+  const [isReading, setIsReading] = useState(false);
   const picked = currentPlan ? messages[currentPlan.date] : undefined;
 
   useEffect(() => {
@@ -39,10 +40,26 @@ const VerseMarks = () => {
     };
   }, [picked]);
 
+  // 달력이나 기록을 볼 때는 거슬리지 않게, 화면 한가운데에 본문이 있을 때만 보인다
+  useEffect(() => {
+    const verses = document.getElementById("verses");
+    if (!verses) return;
+    const observer = new IntersectionObserver(([entry]) => setIsReading(entry.isIntersecting), {
+      rootMargin: "-50% 0px",
+    });
+    observer.observe(verses);
+    return () => observer.disconnect();
+  }, []);
+
   if (marks.length === 0) return null;
 
   return (
-    <nav aria-label="담은 구절 위치" className="ph-no-capture pointer-events-none fixed inset-y-0 right-0 z-20 w-6">
+    <nav
+      aria-label="담은 구절 위치"
+      className={`ph-no-capture pointer-events-none fixed inset-y-0 right-0 z-20 w-6 transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${
+        isReading ? "visible opacity-100" : "invisible opacity-0"
+      }`}
+    >
       {marks.map(({ id, label, ratio }) => (
         <button
           key={id}
