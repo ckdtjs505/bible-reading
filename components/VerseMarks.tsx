@@ -50,9 +50,9 @@ const VerseMarks = () => {
           aria-label={`담은 구절 ${label}로 가기`}
           onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" })}
           style={{ top: `${ratio * 100}%` }}
-          className="pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="group pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <span className="h-2.5 w-3 rounded-l-sm border border-r-0 border-muted bg-[var(--app-mark)]" />
+          <span className="h-[22px] w-[5px] rounded-full bg-[var(--app-mark-pin)] transition-[width] group-hover:w-2 group-active:w-2 motion-reduce:transition-none" />
         </button>
       ))}
     </nav>
