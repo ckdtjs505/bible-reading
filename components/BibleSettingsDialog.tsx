@@ -210,7 +210,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     <div className="mt-1 grid grid-cols-2 gap-2">
                       {fonts.map(({ id, name, font: { style } }) => (
                         // 칸마다 그 글꼴로 보여 준다
-                        <label key={id} style={{ fontFamily: style.fontFamily }} className={`${choice(draft.font === id)} text-base`}>
+                        <label key={id} style={{ fontFamily: style.fontFamily }} className={`${choice(draft.font === id)} text-sm`}>
                           <input
                             type="radio"
                             name="font"
@@ -227,30 +227,23 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
 
                   <fieldset>
                     <legend className="text-muted">본문에 함께 보기</legend>
-                    {[
-                      {
-                        id: "sharedCheckBox",
-                        label: "👥 함께 머문 사람 수",
-                        key: "showShared" as const,
-                      },
-                      {
-                        id: "footprintsCheckBox",
-                        label: "👣 지난해 내 발자국",
-                        key: "showFootprints" as const,
-                      },
-                    ].map(({ id, label, key }) => (
-                      // 줄 전체를 눌러도 체크되도록 label로 감싼다
-                      <label key={id} htmlFor={id} className="mt-1 flex min-h-11 cursor-pointer items-center gap-3">
-                        <input
-                          type="checkbox"
-                          id={id}
-                          className="size-5 shrink-0 accent-primary"
-                          checked={draft[key]}
-                          onChange={() => change({ [key]: !draft[key] })}
-                        />
-                        {label}
-                      </label>
-                    ))}
+                    {/* 테마·글꼴과 같은 칸 모양. 둘 다 따로 켜고 끄는 칸이라 checkbox다 */}
+                    <div className="mt-1 grid grid-cols-2 gap-2">
+                      {[
+                        { label: "👥 함께 머문 사람", key: "showShared" as const },
+                        { label: "👣 지난해 발자국", key: "showFootprints" as const },
+                      ].map(({ label, key }) => (
+                        <label key={key} className={`${choice(draft[key])} text-sm`}>
+                          <input
+                            type="checkbox"
+                            checked={draft[key]}
+                            onChange={() => change({ [key]: !draft[key] })}
+                            className="sr-only"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
                   </fieldset>
                 </div>
               </>
