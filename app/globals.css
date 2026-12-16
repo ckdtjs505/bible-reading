@@ -36,15 +36,6 @@
 [data-font="notoSerif"] { --bible-font: var(--font-noto-serif); }
 [data-font="notoSans"] { --bible-font: var(--font-noto-sans); }
 
-/* 창이 뜰 때 스크롤바가 사라지며 본문 폭이 바뀌면 화면이 밀린다. 스크롤바 자리를 늘 비워 둔다 */
-html {
-  scrollbar-gutter: stable;
-}
-/* 창 뒤의 어두운 막은 그 자리를 덮지 못해 띠가 남는다. 막(검정 50%)과 같은 색으로 칠한다 */
-html:has([role="dialog"]) {
-  background: color-mix(in srgb, var(--color-background), black);
-}
-
 .bible-text {
   font-family: var(--bible-font), serif;
 }
@@ -53,7 +44,6 @@ body {
   font-family: var(--font-hahmlet), serif;
   color: var(--color-foreground);
   background: var(--color-background);
-  min-height: 100vh; /* 짧은 화면에서도 위 html 색이 아래로 비치지 않게 */
 }
 
 :root {
