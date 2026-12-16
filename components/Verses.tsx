@@ -148,12 +148,11 @@ const Verses = () => {
     return null; // 안내는 맨 위 TodayReading이 한다
   }
 
-  return (
-    <div className="p-4 text-2xl">
-      {/* 번역본·글자 크기처럼 한 번 정하면 잘 안 바꾸는 설정은 성경 설정 창에 모은다 */}
-      <div className="mb-2 flex items-center justify-end gap-1.5 text-base">
+  // 번역본·글자 크기처럼 한 번 정하면 잘 안 바꾸는 설정은 성경 설정 창에 모은다. 첫 책 제목 줄 오른쪽에 둔다
+  const controls = (
+      <div className="flex shrink-0 items-center gap-1.5 text-base font-normal">
         <button
-          className="min-h-11 min-w-11 rounded-md border border-muted transition hover:bg-surface-muted"
+          className="min-h-11 min-w-11 rounded-md opacity-60 transition hover:bg-surface-muted hover:opacity-100"
           onClick={() => setShowSettings(true)}
           title="성경 설정"
           aria-label="성경 설정"
@@ -224,7 +223,10 @@ const Verses = () => {
           </button>
         </div>
       </div>
+  );
 
+  return (
+    <div className="p-4 text-2xl">
       <div className={`bible-text ${fontLevel}`}>
         {isLoading ? (
           <div className="flex justify-center items-center h-40">
@@ -234,7 +236,10 @@ const Verses = () => {
           content.map(({ book, verses }, idx) => {
             return (
               <div key={idx}>
-                <div className="font-bold"> {book.replaceAll('\\n', '')}</div>
+                <div className="flex items-center justify-between gap-2 font-bold">
+                  <span>{book.replaceAll('\\n', '')}</span>
+                  {idx === 0 && controls}
+                </div>
                 {verses?.map(({ chapter, verse, message }, index) => {
                   const verseKey = `${book}-${chapter}-${verse}`;
                   const bounds = verseIndexMap.get(verseKey);
