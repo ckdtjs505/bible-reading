@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { deleteRecord } from "./actions";
 
 const REFRESH_MS = 10_000;
 
@@ -18,12 +19,25 @@ type Row = {
   prayForUser: string;
 };
 
-const HEADERS = ["번호", "기록한 때", "이름", "일차", "말씀", "한줄기도", "앞사람을 위한 기도"];
+const HEADERS = ["번호", "기록한 때", "이름", "일차", "말씀", "한줄기도", "앞사람을 위한 기도", "삭제"];
 const CELL = "border-b border-r border-gray-300 px-3 py-2 align-top";
 
 export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[]; total: number; checkedAt: string }) {
   const router = useRouter();
   const [isWide, setIsWide] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const remove = (row: Row) => {
+    if (!confirm(`${row.name}님의 ${row.daycount}일차 기록을 지울까요? 되돌릴 수 없습니다.`)) return;
+    setDeletingId(row.id);
+    startTransition(async () => {
+      const result = await deleteRecord(row.id);
+      if (!result.ok) alert(result.message);
+      router.refresh();
+      setDeletingId(null);
+    });
+  };
 
   // 화면을 보고 있을 때만 새 기록을 확인한다
   useEffect(() => {
@@ -81,6 +95,17 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
                     <div className={`min-w-40 whitespace-pre-line ${isWide ? "" : "line-clamp-2"}`}>{value}</div>
                   </td>
                 ))}
+                <td className={`${CELL} text-center`}>
+                  <button
+                    type="button"
+                    onClick={() => remove(row)}
+                    disabled={deletingId === row.id}
+                    aria-label={`${row.name} ${row.daycount}일차 기록 삭제`}
+                    className="min-h-11 whitespace-nowrap rounded px-3 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {deletingId === row.id ? "지우는 중" : "삭제"}
+                  </button>
+                </td>
               </tr>
             ))}
             {rows.length === 0 && (
