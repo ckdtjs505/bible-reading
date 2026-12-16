@@ -75,7 +75,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
   const sizeButton =
     "min-h-11 w-12 border border-border text-center text-base transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40";
   const choice = (selected: boolean) =>
-    `flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-md border-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+    `flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-md border-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
       selected ? "border-primary font-bold" : "border-border"
     }`;
 
@@ -91,7 +91,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
             {draft && (
               <>
                 {/* 아래에서 고르는 값이 바로 보이도록 위에 붙여 둔다. 고른 테마·글꼴을 이 상자에만 입힌다.
-                    높이는 고정: 글자 크기를 연달아 누를 때 아래 버튼이 밀려 잘못 눌리지 않게. 넘치는 글은 상자 안에서 스크롤 */}
+                    높이는 고정: 글자 크기를 연달아 누를 때 아래 버튼이 밀려 잘못 눌리지 않게. 넘치는 글은 스크롤 없이 잘라 낸다 */}
                 <section
                   aria-label="미리보기"
                   className="sticky top-0 z-10 -mx-5 mt-2 border-b border-border bg-surface px-5 pb-3 pt-2"
@@ -102,7 +102,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     data-theme={draft.theme}
                     data-scheme={schemeOf(draft.theme)}
                     data-font={draft.font}
-                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,12rem)] overflow-y-auto rounded-md border border-border bg-background p-3 text-foreground`}
+                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-28 overflow-hidden rounded-md border border-border bg-background p-3 text-foreground`}
                   >
                     {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 함께 머문 사람 수. 숫자와 날짜는 보기용 */}
                     <div className="font-bold">창세기</div>
@@ -133,49 +133,52 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                   </div>
                 </section>
 
-                <div className="mt-4 space-y-4 text-sm">
-                  <div>
-                    <label htmlFor="bibleType" className="text-muted">
-                      번역본
-                    </label>
-                    {/* 글자가 16px보다 작으면 아이폰이 누를 때 화면을 확대한다 */}
-                    <select
-                      id="bibleType"
-                      className="mt-1 block min-h-11 w-full cursor-pointer rounded-md border border-muted bg-surface px-2 text-base disabled:cursor-not-allowed disabled:opacity-50"
-                      value={draft.bible}
-                      disabled={bibleLocked}
-                      onChange={(e) => change({ bible: e.target.value as Bible })}
-                    >
-                      <option value="revised">개역개정</option>
-                      <option value="woorimal">우리말 성경</option>
-                      <option value="newHangul">새한글 성경</option>
-                    </select>
-                    {bibleLocked && <p className="mt-1 text-xs text-muted">듣기를 멈추면 바꿀 수 있어요.</p>}
-                  </div>
+                <div className="mt-3 space-y-3 text-sm">
+                  {/* 창이 한 화면에 들어가도록 번역본과 글자 크기를 한 줄에 둔다 */}
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor="bibleType" className="text-muted">
+                        번역본
+                      </label>
+                      {/* 글자가 16px보다 작으면 아이폰이 누를 때 화면을 확대한다 */}
+                      <select
+                        id="bibleType"
+                        className="mt-1 block min-h-11 w-full cursor-pointer rounded-md border border-muted bg-surface px-2 text-base disabled:cursor-not-allowed disabled:opacity-50"
+                        value={draft.bible}
+                        disabled={bibleLocked}
+                        onChange={(e) => change({ bible: e.target.value as Bible })}
+                      >
+                        <option value="revised">개역개정</option>
+                        <option value="woorimal">우리말 성경</option>
+                        <option value="newHangul">새한글 성경</option>
+                      </select>
+                      {bibleLocked && <p className="mt-1 text-xs text-muted">듣기를 멈추면 바꿀 수 있어요.</p>}
+                    </div>
 
-                  <div>
-                    <p id="fontSizeTitle" className="text-muted">
-                      글자 크기
-                    </p>
-                    <div role="group" aria-labelledby="fontSizeTitle" className="mt-1 flex">
-                      <button
-                        id="smaller"
-                        aria-label="글자 작게"
-                        className={`${sizeButton} rounded-l-md`}
-                        disabled={draft.level <= 0}
-                        onClick={() => change({ level: draft.level - 1 })}
-                      >
-                        가−
-                      </button>
-                      <button
-                        id="larger"
-                        aria-label="글자 크게"
-                        className={`${sizeButton} -ml-px rounded-r-md`}
-                        disabled={draft.level >= MAX_FONT_LEVEL}
-                        onClick={() => change({ level: draft.level + 1 })}
-                      >
-                        가+
-                      </button>
+                    <div>
+                      <p id="fontSizeTitle" className="text-muted">
+                        글자 크기
+                      </p>
+                      <div role="group" aria-labelledby="fontSizeTitle" className="mt-1 flex">
+                        <button
+                          id="smaller"
+                          aria-label="글자 작게"
+                          className={`${sizeButton} rounded-l-md`}
+                          disabled={draft.level <= 0}
+                          onClick={() => change({ level: draft.level - 1 })}
+                        >
+                          가−
+                        </button>
+                        <button
+                          id="larger"
+                          aria-label="글자 크게"
+                          className={`${sizeButton} -ml-px rounded-r-md`}
+                          disabled={draft.level >= MAX_FONT_LEVEL}
+                          onClick={() => change({ level: draft.level + 1 })}
+                        >
+                          가+
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -228,16 +231,14 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                       {
                         id: "sharedCheckBox",
                         label: "👥 함께 머문 사람 수",
-                        hint: "담은 구절 아래에 몇 명이 머물렀는지",
                         key: "showShared" as const,
                       },
                       {
                         id: "footprintsCheckBox",
                         label: "👣 지난해 내 발자국",
-                        hint: "지난해에 담았던 구절에 점선과 그때 날짜",
                         key: "showFootprints" as const,
                       },
-                    ].map(({ id, label, hint, key }) => (
+                    ].map(({ id, label, key }) => (
                       // 줄 전체를 눌러도 체크되도록 label로 감싼다
                       <label key={id} htmlFor={id} className="mt-1 flex min-h-11 cursor-pointer items-center gap-3">
                         <input
@@ -247,10 +248,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                           checked={draft[key]}
                           onChange={() => change({ [key]: !draft[key] })}
                         />
-                        <span>
-                          {label}
-                          <span className="block text-xs text-muted">{hint}</span>
-                        </span>
+                        {label}
                       </label>
                     ))}
                   </fieldset>
