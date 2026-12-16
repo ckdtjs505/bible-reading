@@ -1,68 +1,35 @@
-"use client";
+import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
+import Home from "@/components/Home";
+import dbConnect from "@/lib/db";
+import { kstDateKey, planOnKey } from "@/lib/planDays";
+import { planShareCard, shareCard } from "@/lib/shareCard";
+import Schedule from "@/models/Schedule";
+import type { ScheduleItem } from "@/type/biblePlan";
 
-import Calendar from "@/components/Calendar";
-import LoginDialog from "@/components/LoginDialog";
-import MyWordsDialog from "@/components/MyWordsDialog";
-import PrayerJournal from "@/components/PrayerJournal";
-import ScrollButton from "@/components/ScrollUpButton";
-import SummeryImg from "@/components/summeryImg";
-import TodayReading from "@/components/TodayReading";
-import Verses from "@/components/Verses";
-import VerseMarks from "@/components/VerseMarks";
-import { YoutubeVideo } from "@/components/YoutubeVideo";
-import { useSchedules } from "@/hooks/useSchedules";
+// 미리 만들어 두면 카드의 날짜가 배포한 날에 멈춘다
+export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const currentYear = new Date().getFullYear().toString();
-  const { isLoading } = useSchedules(currentYear);
+// 날짜마다 따로 기억해 자정에 바로 바뀐다. 관리자가 고친 일정은 한 시간 안에 반영된다
+const getPlan = unstable_cache(
+  async (date: string) => {
+    await dbConnect();
+    return planOnKey(date, await Schedule.find({ date }).sort({ index: 1 }).lean<ScheduleItem[]>());
+  },
+  ["share-card-plan"],
+  { revalidate: 3600 },
+);
 
-  if (isLoading) {
-    return (
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface">
-        {/* Bible Icon SVG */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-24 h-24 text-primary mb-6 animate-bounce"
-        >
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          <line x1="12" y1="6" x2="12" y2="14" />
-          <line x1="9" y1="9" x2="15" y2="9" />
-        </svg>
-        <div className="text-xl font-bold text-foreground">함온성 일정을 불러오는 중입니다...</div>
-      </div>
-    );
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    return { openGraph: planShareCard(await getPlan(kstDateKey(new Date()))) };
+  } catch (error) {
+    // 카드를 못 만들어도 화면은 떠야 한다
+    console.error("Failed to build share card:", error);
+    return { openGraph: shareCard };
   }
+}
 
-  return (
-    <>
-      <TodayReading />
-
-      <Calendar></Calendar>
-
-      {/* 영상과 요약 그림은 오늘 본문에 대한 설명이라 본문보다 먼저 둔다 */}
-      <YoutubeVideo />
-
-      <SummeryImg />
-
-      <div id="verses">
-        <Verses />
-      </div>
-
-      <VerseMarks />
-
-      <PrayerJournal />
-
-      <LoginDialog />
-      <MyWordsDialog />
-
-      <ScrollButton />
-    </>
-  );
+export default function Page() {
+  return <Home />;
 }

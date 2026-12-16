@@ -4,22 +4,14 @@ import "sonia-ui/themes.css";
 import "./globals.css";
 import QueryProvider from "@/components/QueryProvider";
 import AnalyticsProvider from "@/components/AnalyticsProvider";
+import { shareCard } from "@/lib/shareCard";
 import { DEFAULT_FONT, fonts } from "./fonts";
 import { DEFAULT_THEME, themes } from "./themes";
 
 export const metadata: Metadata = {
   title: "함온성",
   description: "함께하는 온라인 성경통독",
-  openGraph: {
-    title: "함온성",
-    description: "함께하는 온라인 성경통독",
-    type: "website",
-    images: [
-      {
-        url: "https://bible-reading-nu.vercel.app/mainlogo.png",
-      },
-    ],
-  },
+  openGraph: shareCard,
 };
 
 export default function RootLayout({

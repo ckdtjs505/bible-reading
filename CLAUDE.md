@@ -41,7 +41,8 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
   - 서버 데이터는 TanStack Query(`components/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.
   - UI와 사용자 상태는 `stores/`의 Zustand 스토어에 둔다.
   - persist 스토어는 SSR 불일치를 피하려고 `stores/useStore.ts` 헬퍼나 `_hasHydrated` 플래그를 쓴다.
-- **홈 화면**(`app/page.tsx`)은 클라이언트 페이지 하나로, 달력·영상·요약 이미지·본문·기도 일지·다이얼로그를 이어 붙인다.
+- **홈 화면**(`components/Home.tsx`)은 클라이언트 컴포넌트 하나로, 달력·영상·요약 이미지·본문·기도 일지·다이얼로그를 이어 붙인다.
+  - `app/page.tsx`는 서버에서 공유 카드(OG)에 그날 말씀을 넣는다(`lib/shareCard.ts`). 카드 날짜가 멈추지 않게 요청마다 그린다.
 - **관리자**(`/admin`, 일정 편집):
   - `/api/admin/login`이 `Admin` 컬렉션과 bcrypt로 비교한 뒤 무작위 토큰을 `admin_session` 쿠키에 심고 Admin 문서의 `sessionTokens`에 남긴다(기기별 최근 5개, 하루 뒤 만료).
   - `/api/admin/schedule`은 `lib/adminAuth.ts`의 `isAdmin`으로 그 토큰을 DB와 맞춰 본다.
