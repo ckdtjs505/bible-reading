@@ -183,7 +183,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     <legend className="text-muted">테마 (화면 전체)</legend>
                     <div className="mt-1 grid grid-cols-3 gap-2">
                       {themes.map(({ id, name }) => (
-                        // 칸마다 그 테마를 입혀 보여 준다. 고른 칸은 굵은 테두리와 글자로도 알린다(색만으로 구분하지 않게)
+                        // 칸마다 그 테마를 입혀 보여 준다. 고른 칸은 파란 테두리와 굵은 글자로 알린다
                         <label key={id} data-theme={id} className={`${choice(draft.theme === id)} bg-background text-sm text-foreground`}>
                           <input
                             type="radio"
@@ -197,7 +197,6 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                             <span className="size-3 rounded-full bg-primary" aria-hidden />
                             {name}
                           </span>
-                          {draft.theme === id && <span className="text-xs">✓ 선택</span>}
                         </label>
                       ))}
                     </div>
@@ -218,7 +217,6 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                             className="sr-only"
                           />
                           {name}
-                          {draft.font === id && <span className="text-xs">✓ 선택</span>}
                         </label>
                       ))}
                     </div>
