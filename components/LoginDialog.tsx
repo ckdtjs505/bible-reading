@@ -43,13 +43,20 @@ const LoginDialog: React.FC = () => {
     >
       <div className="fixed inset-0 z-50 w-screen overflow-y-auto bg-black bg-opacity-50">
         <div className="flex min-h-full items-center justify-center p-4">
-          <DialogPanel className="w-full max-w-md rounded-xl border bg-surface p-6">
-            <DialogTitle className="text-xl font-bold [word-break:keep-all]">
+          <DialogPanel className="relative w-full max-w-md rounded-xl border bg-surface p-6">
+            <DialogTitle className="pr-10 text-xl font-bold [word-break:keep-all]">
               누구 이름으로 기록할까요?
             </DialogTitle>
-            <p className="mt-2 text-base text-muted [word-break:keep-all]">
-              읽음과 기도를 공동체 현황에 남길 때 쓰는 이름이에요.
-            </p>
+            <button
+              type="button"
+              onClick={closeDialog}
+              aria-label="닫기"
+              className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-md text-muted hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
             <form onSubmit={enter} className="mt-4">
               <label htmlFor="userNameInput" className="text-base text-muted">
                 이름
@@ -81,14 +88,6 @@ const LoginDialog: React.FC = () => {
               >
                 이 이름으로 하기
               </button>
-              <button
-                type="button"
-                onClick={closeDialog}
-                className="mt-2 min-h-11 w-full rounded-md px-4 text-base text-muted hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                닫기
-              </button>
-              <p className="mt-3 text-center text-sm text-muted">서비스 개선을 위해 익명 사용 통계를 모읍니다</p>
             </form>
           </DialogPanel>
         </div>
