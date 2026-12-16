@@ -14,7 +14,7 @@ export const Ribbon = () => (
   <svg
     aria-hidden="true"
     viewBox="0 0 16 12"
-    className="h-3 w-4 origin-right transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+    className="h-[9px] w-3 origin-right transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
   >
     <path d="M17 .5H.5L5 6 .5 11.5H17" fill="var(--app-mark)" stroke="rgb(0 0 0 / 0.35)" strokeLinejoin="round" />
   </svg>
