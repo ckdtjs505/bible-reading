@@ -73,9 +73,9 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
   const change = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
 
   const sizeButton =
-    "min-h-11 w-14 border border-border text-center text-lg transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40";
+    "min-h-11 w-12 border border-border text-center text-base transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40";
   const choice = (selected: boolean) =>
-    `flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-md border-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+    `flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-md border-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
       selected ? "border-primary font-bold" : "border-border"
     }`;
 
@@ -85,8 +85,8 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
       {/* 뒤를 가리는 막은 어느 테마든 검게 */}
       <div className="fixed inset-0 z-50 w-screen overflow-y-auto bg-black bg-opacity-50">
         <div className="flex min-h-full items-center justify-center p-4">
-          <DialogPanel className="w-full max-w-md rounded-xl border bg-surface p-6 text-foreground">
-            <DialogTitle className="text-xl font-bold">성경 설정</DialogTitle>
+          <DialogPanel className="w-full max-w-md rounded-xl border bg-surface p-5 text-foreground">
+            <DialogTitle className="text-lg font-bold">성경 설정</DialogTitle>
 
             {draft && (
               <>
@@ -94,9 +94,9 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     높이는 고정: 글자 크기를 연달아 누를 때 아래 버튼이 밀려 잘못 눌리지 않게. 넘치는 글은 상자 안에서 스크롤 */}
                 <section
                   aria-label="미리보기"
-                  className="sticky top-0 z-10 -mx-6 mt-3 border-b border-border bg-surface px-6 pb-3 pt-2"
+                  className="sticky top-0 z-10 -mx-5 mt-2 border-b border-border bg-surface px-5 pb-3 pt-2"
                 >
-                  <p className="text-sm text-muted">미리보기 · 적용을 눌러야 바뀌어요</p>
+                  <p className="text-xs text-muted">미리보기 · 적용을 눌러야 바뀌어요</p>
                   <div
                     aria-hidden
                     data-theme={draft.theme}
@@ -133,7 +133,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                   </div>
                 </section>
 
-                <div className="mt-5 space-y-5 text-base">
+                <div className="mt-4 space-y-4 text-sm">
                   <div>
                     <label htmlFor="bibleType" className="text-muted">
                       번역본
@@ -141,7 +141,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     {/* 글자가 16px보다 작으면 아이폰이 누를 때 화면을 확대한다 */}
                     <select
                       id="bibleType"
-                      className="mt-1 block min-h-12 w-full cursor-pointer rounded-md border border-muted bg-surface px-2 text-lg disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-1 block min-h-11 w-full cursor-pointer rounded-md border border-muted bg-surface px-2 text-base disabled:cursor-not-allowed disabled:opacity-50"
                       value={draft.bible}
                       disabled={bibleLocked}
                       onChange={(e) => change({ bible: e.target.value as Bible })}
@@ -150,7 +150,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                       <option value="woorimal">우리말 성경</option>
                       <option value="newHangul">새한글 성경</option>
                     </select>
-                    {bibleLocked && <p className="mt-1 text-sm text-muted">듣기를 멈추면 바꿀 수 있어요.</p>}
+                    {bibleLocked && <p className="mt-1 text-xs text-muted">듣기를 멈추면 바꿀 수 있어요.</p>}
                   </div>
 
                   <div>
@@ -184,7 +184,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     <div className="mt-1 grid grid-cols-3 gap-2">
                       {themes.map(({ id, name }) => (
                         // 칸마다 그 테마를 입혀 보여 준다. 고른 칸은 굵은 테두리와 글자로도 알린다(색만으로 구분하지 않게)
-                        <label key={id} data-theme={id} className={`${choice(draft.theme === id)} bg-background text-base text-foreground`}>
+                        <label key={id} data-theme={id} className={`${choice(draft.theme === id)} bg-background text-sm text-foreground`}>
                           <input
                             type="radio"
                             name="theme"
@@ -197,7 +197,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                             <span className="size-3 rounded-full bg-primary" aria-hidden />
                             {name}
                           </span>
-                          {draft.theme === id && <span className="text-sm">✓ 선택</span>}
+                          {draft.theme === id && <span className="text-xs">✓ 선택</span>}
                         </label>
                       ))}
                     </div>
@@ -208,7 +208,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     <div className="mt-1 grid grid-cols-2 gap-2">
                       {fonts.map(({ id, name, font: { style } }) => (
                         // 칸마다 그 글꼴로 보여 준다
-                        <label key={id} style={{ fontFamily: style.fontFamily }} className={`${choice(draft.font === id)} text-lg`}>
+                        <label key={id} style={{ fontFamily: style.fontFamily }} className={`${choice(draft.font === id)} text-base`}>
                           <input
                             type="radio"
                             name="font"
@@ -218,7 +218,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                             className="sr-only"
                           />
                           {name}
-                          {draft.font === id && <span className="text-sm">✓ 선택</span>}
+                          {draft.font === id && <span className="text-xs">✓ 선택</span>}
                         </label>
                       ))}
                     </div>
@@ -251,7 +251,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                         />
                         <span>
                           {label}
-                          <span className="block text-sm text-muted">{hint}</span>
+                          <span className="block text-xs text-muted">{hint}</span>
                         </span>
                       </label>
                     ))}
@@ -260,11 +260,11 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
               </>
             )}
 
-            <div className="mt-6 flex gap-2">
+            <div className="mt-5 flex gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-12 flex-1 rounded-md border border-muted px-4 text-lg transition hover:bg-surface-muted"
+                className="min-h-11 flex-1 rounded-md border border-muted px-4 text-base transition hover:bg-surface-muted"
               >
                 취소
               </button>
@@ -274,7 +274,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                   if (draft) applyDraft(draft, bibleLocked);
                   onClose();
                 }}
-                className="min-h-12 flex-[2] rounded-md bg-primary px-4 text-lg font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 flex-[2] rounded-md bg-primary px-4 text-base font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 적용
               </button>
