@@ -207,7 +207,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
 
                   <fieldset>
                     <legend className="text-muted">본문 글꼴</legend>
-                    <div className="mt-1 grid grid-cols-2 gap-2">
+                    <div className="mt-1 grid grid-cols-3 gap-2">
                       {fonts.map(({ id, name, font: { style } }) => (
                         // 칸마다 그 글꼴로 보여 준다
                         <label key={id} style={{ fontFamily: style.fontFamily }} className={`${choice(draft.font === id)} text-sm`}>
