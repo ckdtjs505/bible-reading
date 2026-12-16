@@ -129,6 +129,13 @@ components:
 - **조용한 회색 바탕**: 비활성 칸, hover 바탕.
 - **가는 선 회색**: 글자 크기 버튼 테두리, 입력칸 테두리.
 
+### 테마 (sonia-ui)
+바탕·글자·강조 같은 일반 색은 [sonia-ui](https://github.com/ckdtjs505/sonia-ui) 테마가 정한다. `<html data-theme>` 하나로 화면 전체가 바뀌고, 성경 설정에서 고른다.
+- 말씀 읽기에 맞는 셋만 쓴다(`app/themes.ts`): 함온성(기본, 흰 바탕과 파랑), 세피아, 다크. 함온성 테마는 sonia-ui에 있다. 값을 바꾸려면 이 앱에서 덮지 말고 sonia-ui를 고친다.
+- 코드에서는 역할 이름으로만 쓴다: `bg-background` `bg-surface` `bg-surface-muted` `text-foreground` `text-muted` `border-border` `bg-primary` `text-on-primary` `bg-primary-soft`.
+- 위의 오늘 노랑, 읽음 민트, 주일 빨강, 토요일 파랑, 말씀 표시 노랑, 오류 빨강만 이 앱이 따로 정한다(`app/globals.css`의 `--app-*`). 어두운 테마(`data-scheme="dark"`)에서는 값만 바뀐다.
+- `dark:` 변형을 쓰지 않는다. 테마가 해결한다.
+
 ### Named Rules
 **The Calendar Speaks Rule.** 노랑·민트·선택 파랑은 달력 상태 전용이다. 다른 요소의 장식이나 강조에 빌려 쓰지 않는다.
 
@@ -138,6 +145,7 @@ components:
 
 **Display Font:** Hahmlet (with serif)
 **Body Font:** Hahmlet (with serif)
+**성경 본문 글꼴:** 성경 설정에서 고른다(`app/fonts.ts`): 함렛(기본), 고운바탕, 나눔명조, 본명조, 본고딕. `.bible-text`에만 들어가고 나머지 화면은 늘 함렛이다. 기본 글꼴만 미리 받는다.
 
 **Character:** 한 가족의 가변 세리프 하나로 제목부터 본문까지 쓴다. 성경 본문다운 차분함이 있고, 굵기만으로 위계를 나눈다.
 

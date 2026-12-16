@@ -1,22 +1,25 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useDailyVerse } from "@/hooks/useDailyVerse";
-import { MAX_FONT_LEVEL, useFontLevel } from "@/stores/font";
+import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
 import useStore from "@/stores/useStore";
-import useVerses, { type Bible } from "@/stores/verses";
+import useVerses from "@/stores/verses";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "@/components/TTSPlayer";
+import BibleSettingsDialog from "@/components/BibleSettingsDialog";
+import useUserInfo from "@/stores/userInfo";
+import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
+import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
 
 const Verses = () => {
   const fontLevel = useStore(useFontLevel, (state) => state.fontLevel);
-  const level = useStore(useFontLevel, (state) => state.level) || 0;
   const bible = useStore(useVerses, (state) => state.bible);
-  const { setBible } = useVerses();
-  const { setFontLevel } = useFontLevel();
+  const [showSettings, setShowSettings] = useState(false);
   const { currentPlan } = usePlans();
 
   const { data: content = [], isLoading } = useDailyVerse(
@@ -58,6 +61,48 @@ const Verses = () => {
 
   const messages = useStore(useReceivedMessages, (state) => state.messages);
   const { addMessage, removeMessage } = useReceivedMessages();
+
+  // 서버에 저장한 내 말씀. 못 불러오면 하이라이트·발자국만 빠지고 본문은 그대로 보인다
+  const userName = useStore(useUserInfo, (state) => state.userName) || "";
+  const messagesHydrated = useReceivedMessages((state) => state._hasHydrated);
+  const { data: myWords } = useQuery({
+    queryKey: ["myWords", userName],
+    queryFn: () => fetchMyWords(userName),
+    enabled: !!userName,
+  });
+  const planYear = currentPlan?.date.split("-")[0] ?? "";
+  // 저장된 설정을 읽기 전에는 켜진 것으로 본다
+  const showShared = useStore(useVerses, (state) => state.showShared) !== false;
+  const showFootprints = useStore(useVerses, (state) => state.showFootprints) !== false;
+
+  // 올해 그날 담아 저장한 구절을 하이라이트로 가져온다. 이 기기에서 그날을 이미 만졌으면 그대로 둔다
+  useEffect(() => {
+    if (!currentPlan || !myWords || !messagesHydrated) return;
+    if (useReceivedMessages.getState().messages[currentPlan.date]) return;
+    for (const { book, chapter, verse, content } of dayRecordVerses(myWords, planYear, currentPlan.index)) {
+      addMessage(currentPlan.date, { book, chapter, verse, content });
+    }
+  }, [currentPlan, planYear, myWords, messagesHydrated, addMessage]);
+
+  // 지난해 담았던 구절은 발자국으로
+  const footprints = useMemo(
+    () =>
+      findFootprints(
+        showFootprints ? (myWords ?? []) : [],
+        content.flatMap(({ book, verses }) => (verses ?? []).map(({ chapter, verse }) => ({ book, chapter, verse }))),
+        planYear,
+      ),
+    [myWords, content, planYear, showFootprints],
+  );
+
+  // 함께 머문 말씀: 그날 분량의 절마다 담은 사람 수. 내가 담은 절 아래에 보여 준다
+  const { data: sharedVerses } = useQuery({
+    queryKey: ["sharedVerse", planYear, currentPlan?.index],
+    queryFn: () => fetchSharedVerses(planYear, currentPlan!.index),
+    enabled: showShared && !!currentPlan && currentPlan.index !== "-1",
+    staleTime: 5 * 60 * 1000,
+  });
+  const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [toVerseKey(v), v.count]));
 
   const handleToggleMessage = ({
     book,
@@ -105,48 +150,19 @@ const Verses = () => {
 
   return (
     <div className="p-4 text-2xl">
-      {/* 휴대폰에서도 한 줄에 들어가게 번역본은 목록으로 접는다 */}
+      {/* 번역본·글자 크기처럼 한 번 정하면 잘 안 바꾸는 설정은 성경 설정 창에 모은다 */}
       <div className="mb-2 flex items-center gap-1.5 text-base">
-        {/* 글자가 16px보다 작으면 아이폰이 누를 때 화면을 확대한다 */}
-        <select
-          id="bibleType"
-          aria-label="성경 번역본"
-          className="mr-auto min-h-11 min-w-0 cursor-pointer rounded-md border border-gray-300 bg-white px-1 disabled:cursor-not-allowed disabled:opacity-50"
-          value={bible || "revised"}
-          disabled={tts.isPlaying}
-          onChange={(e) => setBible(e.target.value as Bible)}
+        <button
+          className="mr-auto min-h-11 rounded-md border border-muted px-3 transition hover:bg-surface-muted"
+          onClick={() => setShowSettings(true)}
         >
-          <option value="revised">개역개정</option>
-          <option value="woorimal">우리말 성경</option>
-          <option value="newHangul">새한글 성경</option>
-        </select>
-
-        {/* 글꼴 크기 버튼 그룹 */}
-        <div id="fontSize" className="flex shrink-0">
-          <button
-            id="smaller"
-            aria-label="글자 작게"
-            className="min-h-11 w-11 rounded-l-md border border-gray-300 text-center transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300"
-            disabled={level <= 0}
-            onClick={() => setFontLevel(level - 1)}
-          >
-            가−
-          </button>
-          <button
-            id="larger"
-            aria-label="글자 크게"
-            className="-ml-px min-h-11 w-11 rounded-r-md border border-gray-300 text-center transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300"
-            disabled={level >= MAX_FONT_LEVEL}
-            onClick={() => setFontLevel(level + 1)}
-          >
-            가+
-          </button>
-        </div>
+          ⚙️ 성경 설정
+        </button>
 
         {/* 재생/중지 버튼 그룹 */}
         <div id="tts" className="flex shrink-0">
           <button
-            className="btn cursor-pointer min-h-11 px-3 border border-blue-400 bg-blue-50 text-base font-bold text-blue-700 flex items-center justify-center hover:bg-blue-100 transition rounded-md"
+            className="btn cursor-pointer min-h-11 px-3 border border-primary bg-primary-soft text-base font-bold text-primary flex items-center justify-center hover:opacity-80 transition rounded-md"
             onClick={() => {
               if (tts.isPlaying) {
                 tts.stop();
@@ -207,10 +223,10 @@ const Verses = () => {
         </div>
       </div>
 
-      <div className={fontLevel}>
+      <div className={`bible-text ${fontLevel}`}>
         {isLoading ? (
           <div className="flex justify-center items-center h-40">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900"></div>
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-current"></div>
           </div>
         ) : (
           content.map(({ book, verses }, idx) => {
@@ -225,15 +241,20 @@ const Verses = () => {
                     bounds &&
                     tts.charIndex >= bounds.start &&
                     tts.charIndex < bounds.end;
+                  const isSelected = messages?.[currentPlan.date]?.some(
+                    (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
+                  );
+                  const footprint = footprints.get(verseKey);
+                  const sharedCount = shared.get(verseKey);
 
                   return (
                     <div key={index}>
-                      <div>
+                      <div className="relative">
                         <span
                           id={`verse-${verseKey}`}
                           className={`
-                            ${messages?.[currentPlan.date]?.some((msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse) ? "select" : ""}
-                            ${isReading ? "underline decoration-blue-500 decoration-2 underline-offset-4 bg-blue-50 transition-colors" : ""}
+                            ${isSelected ? "select" : ""}
+                            ${isReading ? "underline decoration-primary decoration-2 underline-offset-4 bg-primary-soft transition-colors" : footprint ? "underline decoration-dotted decoration-primary decoration-2 underline-offset-[0.3em]" : ""}
                           `}
                           onClick={() =>
                             handleToggleMessage({
@@ -246,6 +267,19 @@ const Verses = () => {
                         >
                           {chapter}:{verse} {message}
                         </span>
+                        {footprint && (isSelected || footprint.label) && (
+                          <p role="status" className="ph-no-capture mt-1 text-[0.7em] leading-snug text-primary">
+                            {isSelected
+                              ? `${footprint.year}년 ${footprint.month}월에도, 오늘도 같은 말씀을 담으셨어요.`
+                              : `${footprint.year}년 ${footprint.month}월의 나도 여기 머물렀어요`}
+                          </p>
+                        )}
+                        {isSelected && sharedCount && (
+                          // 절 사이 빈 줄 자리에 겹쳐 놓아 누를 때 아래 절이 밀리지 않게 한다
+                          <p role="status" className="absolute left-0 top-full mt-0.5 text-[length:min(0.7em,1.25rem)] leading-snug text-muted">
+                            {sharedCount}명이 이 말씀에 머물렀어요
+                          </p>
+                        )}
                       </div>
                       <br />
                     </div>
@@ -256,6 +290,8 @@ const Verses = () => {
           })
         )}
       </div>
+
+      <BibleSettingsDialog open={showSettings} onClose={() => setShowSettings(false)} bibleLocked={tts.isPlaying} />
 
       {showTTS && (
         <TTSPlayer tts={tts} onClose={() => setShowTTS(false)} />

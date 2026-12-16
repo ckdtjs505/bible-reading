@@ -18,7 +18,7 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface">
         {/* Bible Icon SVG */}
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -28,14 +28,14 @@ export default function Home() {
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-24 h-24 text-blue-600 mb-6 animate-bounce"
+          className="w-24 h-24 text-primary mb-6 animate-bounce"
         >
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           <line x1="12" y1="6" x2="12" y2="14" />
           <line x1="9" y1="9" x2="15" y2="9" />
         </svg>
-        <div className="text-xl font-bold text-gray-700">함온성 일정을 불러오는 중입니다...</div>
+        <div className="text-xl font-bold text-foreground">함온성 일정을 불러오는 중입니다...</div>
       </div>
     );
   }

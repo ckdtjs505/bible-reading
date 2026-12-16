@@ -36,11 +36,11 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[90%] max-w-sm bg-white border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl p-5 z-50 transition-all duration-300">
+    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[90%] max-w-sm bg-surface border border-border shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl p-5 z-50 transition-all duration-300">
       
       {/* Progress Bar & Time */}
       <div className="mb-4">
-        <div className="flex justify-between items-center text-xs font-medium text-gray-500 mb-2 px-1">
+        <div className="flex justify-between items-center text-xs font-medium text-muted mb-2 px-1">
           <span>{formatTime(currentTime)}</span>
           <span>{formatTime(totalTime)}</span>
         </div>
@@ -53,24 +53,24 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
           onChange={handleSeekChange}
           onMouseUp={handleSeekEnd}
           onTouchEnd={handleSeekEnd}
-          className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500 focus:outline-none"
+          className="w-full h-1.5 bg-surface-muted rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none"
           style={{
-            background: `linear-gradient(to right, #3b82f6 ${localProgress !== null ? localProgress : progress}%, #e5e7eb ${localProgress !== null ? localProgress : progress}%)`
+            background: `linear-gradient(to right, var(--color-primary) ${localProgress !== null ? localProgress : progress}%, var(--color-surface-muted) ${localProgress !== null ? localProgress : progress}%)`
           }}
         />
       </div>
 
       <div className="flex items-center justify-between">
         {/* Speed Control */}
-        <div className="flex bg-gray-50 rounded-xl p-1">
+        <div className="flex bg-surface-muted rounded-xl p-1">
           {[1.0, 1.2, 1.5].map((speed) => (
             <button
               key={speed}
               onClick={() => changeRate(speed)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
                 rate === speed 
-                  ? "bg-white text-blue-600 shadow-sm" 
-                  : "text-gray-500 hover:text-gray-900"
+                  ? "bg-surface text-primary shadow-sm" 
+                  : "text-muted hover:text-foreground"
               }`}
             >
               x{speed}
@@ -83,7 +83,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
           {(!isPlaying || isPaused) ? (
             <button 
               onClick={resume} 
-              className="p-3 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+              className="p-3 rounded-full bg-primary-soft text-primary hover:opacity-90 transition-colors"
               title="재생"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
@@ -93,7 +93,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
           ) : (
             <button 
               onClick={pause} 
-              className="p-3 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+              className="p-3 rounded-full bg-primary-soft text-primary hover:opacity-90 transition-colors"
               title="일시정지"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
@@ -104,7 +104,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
 
           <button 
             onClick={() => { stop(); onClose(); }}
-            className="p-3 rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+            className="p-3 rounded-full bg-surface-muted text-muted hover:bg-surface-muted hover:text-muted transition-colors"
             title="정지 및 닫기"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">

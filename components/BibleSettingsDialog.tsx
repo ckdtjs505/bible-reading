@@ -1,0 +1,289 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { DEFAULT_THEME, themes } from "@/app/themes";
+import { DEFAULT_FONT, fonts } from "@/app/fonts";
+import { MAX_FONT_LEVEL, fontLevels, useFontLevel } from "@/stores/font";
+import useVerses, { type Bible } from "@/stores/verses";
+
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  // 듣는 중에는 번역본을 바꾸지 못한다
+  bibleLocked: boolean;
+};
+
+// 미리보기 본문(창세기 1:1, 1:3). 본문 상수는 커서 클라이언트에서 불러오지 않고 두 절만 옮겨 둔다
+const PREVIEW: Record<Bible, [string, string]> = {
+  revised: ["태초에 하나님이 천지를 창조하시니라", "하나님이 이르시되 빛이 있으라 하시니 빛이 있었고"],
+  woorimal: ["하나님께서 태초에 하늘과 땅을 창조하셨습니다.", "하나님께서 말씀하시기를 “빛이 있으라” 하시니 빛이 생겼습니다."],
+  newHangul: ["처음에 하나님이 하늘과 땅을 창조하셨다.", "하나님이 말씀하셨다. “빛이 생기기를!” 그러자 빛이 생겼다."],
+};
+
+type Draft = {
+  bible: Bible;
+  level: number;
+  theme: string;
+  font: string;
+  showShared: boolean;
+  showFootprints: boolean;
+};
+
+const schemeOf = (id: string) => themes.find((t) => t.id === id)?.scheme ?? "light";
+
+// 지금 설정을 읽는다. 테마·글꼴은 layout의 스크립트가 <html>에 붙여 둔 값이다
+const readCurrent = (): Draft => {
+  const { bible, showShared, showFootprints } = useVerses.getState();
+  const { dataset } = document.documentElement;
+  return {
+    bible,
+    level: useFontLevel.getState().level,
+    theme: dataset.theme ?? DEFAULT_THEME,
+    font: dataset.font ?? DEFAULT_FONT,
+    showShared: showShared !== false,
+    showFootprints: showFootprints !== false,
+  };
+};
+
+// 고른 값을 화면에 반영한다. 테마 저장 키는 sonia-ui와 같은 "theme"
+const applyDraft = (draft: Draft, bibleLocked: boolean) => {
+  const { dataset } = document.documentElement;
+  dataset.theme = draft.theme;
+  dataset.scheme = schemeOf(draft.theme);
+  dataset.font = draft.font;
+  try {
+    localStorage.setItem("theme", draft.theme);
+    localStorage.setItem("font", draft.font);
+  } catch {}
+  useFontLevel.getState().setFontLevel(draft.level);
+  useVerses.setState({
+    showShared: draft.showShared,
+    showFootprints: draft.showFootprints,
+    ...(bibleLocked ? {} : { bible: draft.bible }),
+  });
+};
+
+// 한 번 정하면 잘 안 바꾸는 성경 보기 설정. 바꾼 값은 미리보기에만 보이다가 "적용"을 눌러야 화면에 들어간다.
+// 기도 칸처럼 복사 글에 들어가는 설정은 여기 두지 않는다
+const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
+  const [draft, setDraft] = useState<Draft | null>(null);
+  useEffect(() => {
+    setDraft(open ? readCurrent() : null);
+  }, [open]);
+  const change = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+
+  const sizeButton =
+    "min-h-11 w-14 border border-border text-center text-lg transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40";
+  const choice = (selected: boolean) =>
+    `flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-md border-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+      selected ? "border-primary font-bold" : "border-border"
+    }`;
+
+  return (
+    // 바깥을 누르거나 Esc를 누르면 취소와 같다
+    <Dialog open={open} as="div" onClose={onClose} className="relative z-50 focus:outline-none">
+      {/* 뒤를 가리는 막은 어느 테마든 검게 */}
+      <div className="fixed inset-0 z-50 w-screen overflow-y-auto bg-black bg-opacity-50">
+        <div className="flex min-h-full items-center justify-center p-4">
+          <DialogPanel className="w-full max-w-md rounded-xl border bg-surface p-6 text-foreground">
+            <DialogTitle className="text-xl font-bold">성경 설정</DialogTitle>
+
+            {draft && (
+              <>
+                {/* 아래에서 고르는 값이 바로 보이도록 위에 붙여 둔다. 고른 테마·글꼴을 이 상자에만 입힌다.
+                    높이는 고정: 글자 크기를 연달아 누를 때 아래 버튼이 밀려 잘못 눌리지 않게. 넘치는 글은 상자 안에서 스크롤 */}
+                <section
+                  aria-label="미리보기"
+                  className="sticky top-0 z-10 -mx-6 mt-3 border-b border-border bg-surface px-6 pb-3 pt-2"
+                >
+                  <p className="text-sm text-muted">미리보기 · 적용을 눌러야 바뀌어요</p>
+                  <div
+                    aria-hidden
+                    data-theme={draft.theme}
+                    data-scheme={schemeOf(draft.theme)}
+                    data-font={draft.font}
+                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,12rem)] overflow-y-auto rounded-md border border-border bg-background p-3 text-foreground`}
+                  >
+                    {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 함께 머문 사람 수. 숫자와 날짜는 보기용 */}
+                    <div className="font-bold">창세기</div>
+                    <p>
+                      <span
+                        className={
+                          draft.showFootprints
+                            ? "underline decoration-dotted decoration-primary decoration-2 underline-offset-[0.3em]"
+                            : ""
+                        }
+                      >
+                        1:1 {PREVIEW[draft.bible][0]}
+                      </span>
+                    </p>
+                    {draft.showFootprints && (
+                      <p className="mt-1 text-[0.7em] leading-snug text-primary">
+                        {new Date().getFullYear() - 1}년 12월의 나도 여기 머물렀어요
+                      </p>
+                    )}
+                    <p className="mt-2">
+                      <span className="select">1:3 {PREVIEW[draft.bible][1]}</span>
+                    </p>
+                    {draft.showShared && (
+                      <p className="mt-0.5 text-[length:min(0.7em,1.25rem)] leading-snug text-muted">
+                        12명이 이 말씀에 머물렀어요
+                      </p>
+                    )}
+                  </div>
+                </section>
+
+                <div className="mt-5 space-y-5 text-base">
+                  <div>
+                    <label htmlFor="bibleType" className="text-muted">
+                      번역본
+                    </label>
+                    {/* 글자가 16px보다 작으면 아이폰이 누를 때 화면을 확대한다 */}
+                    <select
+                      id="bibleType"
+                      className="mt-1 block min-h-12 w-full cursor-pointer rounded-md border border-muted bg-surface px-2 text-lg disabled:cursor-not-allowed disabled:opacity-50"
+                      value={draft.bible}
+                      disabled={bibleLocked}
+                      onChange={(e) => change({ bible: e.target.value as Bible })}
+                    >
+                      <option value="revised">개역개정</option>
+                      <option value="woorimal">우리말 성경</option>
+                      <option value="newHangul">새한글 성경</option>
+                    </select>
+                    {bibleLocked && <p className="mt-1 text-sm text-muted">듣기를 멈추면 바꿀 수 있어요.</p>}
+                  </div>
+
+                  <div>
+                    <p id="fontSizeTitle" className="text-muted">
+                      글자 크기
+                    </p>
+                    <div role="group" aria-labelledby="fontSizeTitle" className="mt-1 flex">
+                      <button
+                        id="smaller"
+                        aria-label="글자 작게"
+                        className={`${sizeButton} rounded-l-md`}
+                        disabled={draft.level <= 0}
+                        onClick={() => change({ level: draft.level - 1 })}
+                      >
+                        가−
+                      </button>
+                      <button
+                        id="larger"
+                        aria-label="글자 크게"
+                        className={`${sizeButton} -ml-px rounded-r-md`}
+                        disabled={draft.level >= MAX_FONT_LEVEL}
+                        onClick={() => change({ level: draft.level + 1 })}
+                      >
+                        가+
+                      </button>
+                    </div>
+                  </div>
+
+                  <fieldset>
+                    <legend className="text-muted">테마 (화면 전체)</legend>
+                    <div className="mt-1 grid grid-cols-3 gap-2">
+                      {themes.map(({ id, name }) => (
+                        // 칸마다 그 테마를 입혀 보여 준다. 고른 칸은 굵은 테두리와 글자로도 알린다(색만으로 구분하지 않게)
+                        <label key={id} data-theme={id} className={`${choice(draft.theme === id)} bg-background text-base text-foreground`}>
+                          <input
+                            type="radio"
+                            name="theme"
+                            value={id}
+                            checked={draft.theme === id}
+                            onChange={() => change({ theme: id })}
+                            className="sr-only"
+                          />
+                          <span className="flex items-center gap-1.5">
+                            <span className="size-3 rounded-full bg-primary" aria-hidden />
+                            {name}
+                          </span>
+                          {draft.theme === id && <span className="text-sm">✓ 선택</span>}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend className="text-muted">본문 글꼴</legend>
+                    <div className="mt-1 grid grid-cols-2 gap-2">
+                      {fonts.map(({ id, name, font: { style } }) => (
+                        // 칸마다 그 글꼴로 보여 준다
+                        <label key={id} style={{ fontFamily: style.fontFamily }} className={`${choice(draft.font === id)} text-lg`}>
+                          <input
+                            type="radio"
+                            name="font"
+                            value={id}
+                            checked={draft.font === id}
+                            onChange={() => change({ font: id })}
+                            className="sr-only"
+                          />
+                          {name}
+                          {draft.font === id && <span className="text-sm">✓ 선택</span>}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend className="text-muted">본문에 함께 보기</legend>
+                    {[
+                      {
+                        id: "sharedCheckBox",
+                        label: "👥 함께 머문 사람 수",
+                        hint: "담은 구절 아래에 몇 명이 머물렀는지",
+                        key: "showShared" as const,
+                      },
+                      {
+                        id: "footprintsCheckBox",
+                        label: "👣 지난해 내 발자국",
+                        hint: "지난해에 담았던 구절에 점선과 그때 날짜",
+                        key: "showFootprints" as const,
+                      },
+                    ].map(({ id, label, hint, key }) => (
+                      // 줄 전체를 눌러도 체크되도록 label로 감싼다
+                      <label key={id} htmlFor={id} className="mt-1 flex min-h-11 cursor-pointer items-center gap-3">
+                        <input
+                          type="checkbox"
+                          id={id}
+                          className="size-5 shrink-0 accent-primary"
+                          checked={draft[key]}
+                          onChange={() => change({ [key]: !draft[key] })}
+                        />
+                        <span>
+                          {label}
+                          <span className="block text-sm text-muted">{hint}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                </div>
+              </>
+            )}
+
+            <div className="mt-6 flex gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-12 flex-1 rounded-md border border-muted px-4 text-lg transition hover:bg-surface-muted"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (draft) applyDraft(draft, bibleLocked);
+                  onClose();
+                }}
+                className="min-h-12 flex-[2] rounded-md bg-primary px-4 text-lg font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                적용
+              </button>
+            </div>
+          </DialogPanel>
+        </div>
+      </div>
+    </Dialog>
+  );
+};
+
+export default BibleSettingsDialog;

@@ -214,10 +214,10 @@ const PrayerJournal = () => {
   const nextPlan = afterRecord && currentPlan ? nextMissed(afterRecord.missed, currentPlan.date) : null;
 
   return (
-    <div className="border-t border-gray-200">
+    <div className="border-t border-border">
       {/* 한 번 정하면 거의 안 바꾸는 설정이라 작고 조용하게, 두 항목을 한 줄에 */}
       <section className="px-4 pt-3 pb-1" aria-labelledby="journalSettingTitle">
-        <h2 id="journalSettingTitle" className="text-sm text-gray-600">
+        <h2 id="journalSettingTitle" className="text-sm text-muted">
           ✔️ 함온성 설정 (네모박스를 클릭하면 활성화됩니다)
         </h2>
         <div className="flex flex-wrap gap-x-5">
@@ -247,12 +247,12 @@ const PrayerJournal = () => {
             <label
               key={id}
               htmlFor={id}
-              className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-800"
+              className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground"
             >
               <input
                 type="checkbox"
                 id={id}
-                className="size-5 accent-blue-600"
+                className="size-5 accent-primary"
                 checked={checked}
                 onChange={toggle}
               />
@@ -263,11 +263,11 @@ const PrayerJournal = () => {
       </section>
 
       {currentPlan && (
-        <div id="userContent" className="ph-no-capture border-t border-gray-200 px-4 py-5">
+        <div id="userContent" className="ph-no-capture border-t border-border px-4 py-5">
           {/* 카톡에 붙여넣을 글과 같은 모양으로 미리 보여준다 */}
           <div
             id="submitdata"
-            className="space-y-5 rounded-md bg-gray-50 p-4 text-base leading-relaxed"
+            className="space-y-5 rounded-md bg-surface-muted p-4 text-base leading-relaxed"
           >
             {isShowPlayForUserCheckBox && (
               <div id="prayForUser">
@@ -280,7 +280,7 @@ const PrayerJournal = () => {
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                     setPrayForUser(e.target.value)
                   }
-                  className="mt-1 block h-20 w-full rounded-md border border-gray-300 bg-white p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                  className="mt-1 block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 ></textarea>
               </div>
             )}
@@ -293,7 +293,7 @@ const PrayerJournal = () => {
                 id="changeName"
                 type="button"
                 onClick={() => openDialog("login")}
-                className="min-h-11 px-1 text-sm text-gray-600 underline underline-offset-4 hover:text-gray-900"
+                className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
               >
                 이름 바꾸기
               </button>
@@ -307,14 +307,14 @@ const PrayerJournal = () => {
                   id="openMyWords"
                   type="button"
                   onClick={() => openDialog("myWords")}
-                  className="min-h-11 px-1 text-sm text-gray-600 underline underline-offset-4 hover:text-gray-900"
+                  className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
                 >
                   모아보기
                 </button>
               </div>
               <div id="myMessage">
                 {sortedMessageEntries.length === 0 && (
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-muted">
                     (선택) 본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
                   </div>
                 )}
@@ -342,7 +342,7 @@ const PrayerJournal = () => {
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                     setPray(e.target.value)
                   }
-                  className="mt-1 block h-20 w-full rounded-md border border-gray-300 bg-white p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                  className="mt-1 block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 ></textarea>
               </div>
             )}
@@ -356,9 +356,9 @@ const PrayerJournal = () => {
               id="saveButton"
               className={`min-h-14 w-full rounded-md px-4 text-lg font-bold ${
                 showShare
-                  ? "border border-blue-600 bg-white text-blue-700 hover:bg-blue-50"
-                  : "bg-blue-600 text-white hover:bg-blue-700"
-              } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-70`}
+                  ? "border border-primary bg-surface text-primary hover:bg-primary-soft"
+                  : "bg-primary text-on-primary hover:opacity-90"
+              } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70`}
               type="button"
               onClick={handleSaveButton}
               disabled={saveStatus === "saving"}
@@ -371,7 +371,7 @@ const PrayerJournal = () => {
             {saveStatus !== "idle" && (
               <div
                 className={`mt-3 rounded-md p-4 text-base font-semibold ${
-                  isError ? "bg-red-50 text-red-700" : "bg-[#cbf1f5] text-[#171717]"
+                  isError ? "bg-danger-soft text-danger" : "bg-read text-on-signal"
                 }`}
               >
                 {statusMessage[saveStatus]}
@@ -379,7 +379,7 @@ const PrayerJournal = () => {
                   <button
                     type="button"
                     onClick={handleRetryCopy}
-                    className="mt-3 block min-h-11 w-full rounded-md bg-white px-4 text-base font-semibold text-[#171717] ring-1 ring-gray-300"
+                    className="mt-3 block min-h-11 w-full rounded-md bg-surface px-4 text-base font-semibold text-foreground ring-1 ring-muted"
                   >
                     다시 복사하기
                   </button>
@@ -391,13 +391,13 @@ const PrayerJournal = () => {
             <button
               type="button"
               onClick={handleShare}
-              className="mt-3 block min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+              className="mt-3 block min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               카톡으로 보내기
             </button>
           )}
           {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
-            <div className="mt-4 rounded-md bg-gray-50 p-4">
+            <div className="mt-4 rounded-md bg-surface-muted p-4">
               <p className="text-base [word-break:keep-all]">지난 말씀도 이어 읽을까요?</p>
               <button
                 type="button"
@@ -405,7 +405,7 @@ const PrayerJournal = () => {
                   track({ name: "catch_up_clicked", from: "after_record" });
                   openPlanAndScroll(() => startCatchUp(afterRecord.missed[0]));
                 }}
-                className="mt-2 min-h-11 w-full rounded-md border border-blue-600 bg-white px-4 py-2 text-base font-semibold text-blue-700 [word-break:keep-all] hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="mt-2 min-h-11 w-full rounded-md border border-primary bg-surface px-4 py-2 text-base font-semibold text-primary [word-break:keep-all] hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 이어서 읽기 · <span className="whitespace-nowrap">{formatMonthDay(afterRecord.missed[0].date)}부터</span>
               </button>
@@ -417,7 +417,7 @@ const PrayerJournal = () => {
                 <button
                   type="button"
                   onClick={() => openPlanAndScroll(() => startCatchUp(nextPlan))}
-                  className="min-h-14 w-full rounded-md border border-blue-600 bg-white px-4 text-lg font-bold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  className="min-h-14 w-full rounded-md border border-primary bg-surface px-4 text-lg font-bold text-primary hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   다음 말씀 읽기
                 </button>
@@ -429,7 +429,7 @@ const PrayerJournal = () => {
                     ? openPlanAndScroll(() => setCurrentPlan(afterRecord.todayPlan))
                     : (setCurrentPlan(null), window.scrollTo({ top: 0, behavior: "smooth" }))
                 }
-                className="min-h-11 w-full rounded-md px-4 text-base font-semibold text-gray-700 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+                className="min-h-11 w-full rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
                 오늘로 가기
               </button>

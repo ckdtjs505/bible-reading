@@ -40,11 +40,11 @@ const TodayRecordBar = () => {
             .getElementById("userContent")
             ?.scrollIntoView({ behavior: "smooth", block: "start" })
         }
-        className={`min-h-11 rounded-full px-4 text-sm font-bold shadow-lg transition-[transform,opacity,background-color] duration-300 ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:scale-95 ${
+        className={`min-h-11 rounded-full px-4 text-sm font-bold shadow-lg transition-[transform,opacity,background-color] duration-300 ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 ${
           isShown
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "translate-y-6 opacity-0"
-        } bg-[#cbf1f5] text-[#171717]`}
+        } bg-read text-on-signal`}
       >
         ✓ {currentPlan.daycount}일차 기록함
       </button>

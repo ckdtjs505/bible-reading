@@ -1,4 +1,5 @@
 import type { RecordInput } from "@/lib/readingRecord";
+import type { SharedVerse } from "@/lib/footprints";
 
 export const getReadIndexes = async (userName: string, year: string): Promise<string[]> => {
   const params = new URLSearchParams({ userName, year });
@@ -14,4 +15,22 @@ export const saveRecord = async (record: RecordInput) => {
     body: JSON.stringify(record),
   });
   if (!res.ok) throw new Error("기록을 저장하지 못했습니다.");
+};
+
+export type MyWord = { year: string; index: string; daycnt: string; Timestamp: string; myMessage: string };
+
+// 모아보기와 본문(그날 하이라이트·발자국)이 같은 캐시(["myWords", 이름])를 함께 쓴다
+export const fetchMyWords = async (userName: string): Promise<MyWord[]> => {
+  const res = await fetch(`/api/mywords?userName=${encodeURIComponent(userName)}`);
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || "데이터를 불러오는 데 실패했습니다.");
+  return json.data;
+};
+
+
+// 그날 분량의 절마다 담은 사람 수
+export const fetchSharedVerses = async (year: string, index: string): Promise<SharedVerse[]> => {
+  const res = await fetch(`/api/sharedVerse?${new URLSearchParams({ year, index })}`);
+  if (!res.ok) throw new Error("함께 머문 말씀을 불러오지 못했습니다.");
+  return (await res.json()).verses;
 };

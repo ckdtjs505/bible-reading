@@ -30,23 +30,23 @@ const TodayReading = () => {
   return (
     <section id="todayReading" className="px-5 pb-3 pt-2">
       <div className="flex min-h-11 items-center justify-between gap-4">
-        <h1 className="shrink-0 text-base font-semibold text-gray-600">함온성</h1>
+        <h1 className="shrink-0 text-base font-semibold text-muted">함온성</h1>
         {userName !== undefined && (
           <button
             type="button"
             onClick={() => openDialog("login")}
-            className="ph-no-capture flex min-h-11 min-w-0 items-center rounded-md px-2 text-base hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+            className="ph-no-capture flex min-h-11 min-w-0 items-center rounded-md px-2 text-base hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             {userName ? (
               <>
                 <span className="truncate font-bold">{userName}</span>
                 <span className="shrink-0">&nbsp;님</span>
-                <span className="ml-2 shrink-0 text-sm text-gray-600 underline underline-offset-4">
+                <span className="ml-2 shrink-0 text-sm text-muted underline underline-offset-4">
                   바꾸기
                 </span>
               </>
             ) : (
-              <span className="font-bold text-blue-700">이름 입력하기</span>
+              <span className="font-bold text-primary">이름 입력하기</span>
             )}
           </button>
         )}
@@ -54,7 +54,7 @@ const TodayReading = () => {
       <div className="mt-1" aria-live="polite">
         {currentPlan ? (
           <>
-            <p className="text-base text-gray-600">
+            <p className="text-base text-muted">
               {formatPlanDate(currentPlan.date)}
               {currentPlan.daycount && ` · ${currentPlan.daycount}일차`}
             </p>
@@ -79,7 +79,7 @@ const TodayReading = () => {
           <>
             {/* 말씀이 있는 날과 높이가 같다 */}
             <p className="text-xl font-bold leading-10">읽을 말씀이 없는 날이에요</p>
-            <p className="text-base text-gray-600">달력에서 다른 날을 골라 보세요.</p>
+            <p className="text-base text-muted">달력에서 다른 날을 골라 보세요.</p>
           </>
         )}
       </div>

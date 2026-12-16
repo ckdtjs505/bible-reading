@@ -137,7 +137,7 @@ const ReadingStatus = () => {
         />
         <button
           onClick={handleClick}
-          className="inline-flex items-center gap-2 min-h-11 rounded-md bg-blue-600 px-4 text-base font-semibold text-white shadow-inner"
+          className="inline-flex items-center gap-2 min-h-11 rounded-md bg-primary px-4 text-base font-semibold text-on-primary shadow-inner"
         >
           불러오기
         </button>
@@ -147,9 +147,9 @@ const ReadingStatus = () => {
         주명성
       </div>
 
-      <div className="border-black m-2">
+      <div className="border-foreground m-2">
         <div
-          className="whitespace-pre border border-black w-52 m-auto text-left rounded-md p-2"
+          className="whitespace-pre border border-foreground w-52 m-auto text-left rounded-md p-2"
           ref={status}
         >
           <div>🏆구약 {currentReadPlanWeek}주차 매일 점검표🏆</div>
@@ -176,7 +176,7 @@ const ReadingStatus = () => {
         </div>
         <button
           onClick={handleCopyClick}
-          className="inline-flex items-center gap-2 min-h-11 rounded-md bg-blue-600 px-4 text-base font-semibold text-white shadow-inner"
+          className="inline-flex items-center gap-2 min-h-11 rounded-md bg-primary px-4 text-base font-semibold text-on-primary shadow-inner"
         >
           복사 하기
         </button>

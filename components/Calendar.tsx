@@ -147,7 +147,7 @@ const Calendar: React.FC = () => {
   const monthReadCount = monthPlans.filter(({ date, index }) => completedIndexList.includes(readKey(date, index))).length;
 
   return (
-    <section className="border-b border-gray-200 px-3 pb-3" aria-label="읽기 일정">
+    <section className="border-b border-border px-3 pb-3" aria-label="읽기 일정">
       <div className="calendar-body">
         {isShowingMissed ? (
           <>
@@ -254,7 +254,7 @@ const Calendar: React.FC = () => {
                           {plan ? formatPlan(plan) : "쉬는 날"}
                         </span>
                         {dayClassName.includes("read") && (
-                          <span className="text-sm text-gray-600">읽음</span>
+                          <span className="text-sm text-muted">읽음</span>
                         )}
                       </button>
                     </li>
@@ -262,7 +262,7 @@ const Calendar: React.FC = () => {
                 })}
               </ul>
             ) : (
-              <p className="py-8 text-center text-lg text-gray-600">
+              <p className="py-8 text-center text-lg text-muted">
                 이 주에는 읽을 말씀이 없어요.
               </p>
             )}
@@ -275,7 +275,7 @@ const Calendar: React.FC = () => {
           {monthPlans.length > 0 && (
             <>
               {/* 달력의 읽은 날과 같은 색이라 색 설명을 겸한다 */}
-              <span className="h-4 w-4 shrink-0 rounded-full bg-[#cbf1f5]" />
+              <span className="h-4 w-4 shrink-0 rounded-full bg-read" />
               <span>
                 {anchorDate.getMonth() + 1}월 읽은 날{" "}
                 <span className="whitespace-nowrap">
@@ -289,9 +289,9 @@ const Calendar: React.FC = () => {
           type="button"
           aria-label="오늘로 가기"
           onClick={goToToday}
-          className="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-1.5 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+          className="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-1.5 underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <span className="h-4 w-4 rounded-full bg-[#ffff76]" />
+          <span className="h-4 w-4 rounded-full bg-today" />
           오늘
         </button>
         {missed.length > 0 && (
@@ -299,11 +299,11 @@ const Calendar: React.FC = () => {
             type="button"
             aria-pressed={isShowingMissed}
             onClick={toggleMissed}
-            className="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-1.5 underline underline-offset-4 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-1.5 underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             {/* "오늘" 점과 짝을 맞춘 원. 목록을 열면 채운다 */}
             <span
-              className={`h-4 w-4 rounded-full border-2 border-[#006edc] ${isShowingMissed ? "bg-[#006edc]" : ""}`}
+              className={`h-4 w-4 rounded-full border-2 border-primary ${isShowingMissed ? "bg-primary" : ""}`}
             />
             이어 읽기
           </button>
@@ -311,7 +311,7 @@ const Calendar: React.FC = () => {
         <div
           role="group"
           aria-label="달력 보기 방식"
-          className="flex h-11 shrink-0 rounded-md bg-gray-100 p-0.5"
+          className="flex h-11 shrink-0 rounded-md bg-surface-muted p-0.5"
         >
           {[
             { label: "한 주", value: false },
@@ -322,8 +322,8 @@ const Calendar: React.FC = () => {
               type="button"
               aria-pressed={!isShowingMissed && isMonth === value}
               onClick={() => changeView(value)}
-              className={`h-full w-11 rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 ${
-                !isShowingMissed && isMonth === value ? "bg-white text-blue-700" : "text-gray-600"
+              className={`h-full w-11 rounded text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                !isShowingMissed && isMonth === value ? "bg-surface text-primary" : "text-muted"
               }`}
             >
               {label}

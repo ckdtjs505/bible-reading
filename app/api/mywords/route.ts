@@ -19,10 +19,12 @@ export async function GET(request: Request) {
 
     // 말씀을 담은 기록만 최신순으로
     const records = await ReadingRecord.find({ name: userName, myMessage: { $nin: ["", null] } })
-      .select("daycount recordedAt myMessage")
+      .select("year index daycount recordedAt myMessage")
       .sort({ recordedAt: -1, _id: -1 })
       .lean();
-    const userWords = records.map(({ daycount, recordedAt, myMessage }) => ({
+    const userWords = records.map(({ year, index, daycount, recordedAt, myMessage }) => ({
+      year,
+      index,
       daycnt: daycount,
       Timestamp: formatKstDate(recordedAt),
       myMessage,

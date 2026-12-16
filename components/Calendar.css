@@ -18,7 +18,7 @@
 .react-calendar button:focus-visible,
 .react-calendar__navigation button:focus-visible,
 .week-row:focus-visible {
-  outline: 2px solid #006edc;
+  outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
 
@@ -32,7 +32,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 9999px;
-  background: #f1f5f9;
+  background: var(--color-surface-muted);
   font-size: 1.1875rem;
   font-weight: 600;
 }
@@ -45,34 +45,42 @@
 
 .today .day-circle,
 .react-calendar__month-view .react-calendar__tile--now abbr {
-  background: #ffff76;
+  background: var(--app-today);
 }
 
 .read .day-circle,
 .react-calendar__month-view .react-calendar__tile.read abbr {
-  background: #cbf1f5;
+  background: var(--app-read);
 }
 
 .selected .day-circle,
 .react-calendar__month-view .react-calendar__tile--active.react-calendar__tile abbr {
-  background: #006edc;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .sunday .day-circle,
 .sunday .week-row__weekday,
 .react-calendar__tile.sunday {
-  color: #d10000;
+  color: var(--app-sunday);
 }
 
 .saturday .day-circle,
 .saturday .week-row__weekday,
 .react-calendar__tile.saturday {
-  color: blue;
+  color: var(--app-saturday);
+}
+
+/* 어두운 테마에서도 오늘·읽음 동그라미는 밝으므로 그 위 숫자는 어둡게 */
+[data-scheme="dark"] .today:not(.selected) .day-circle,
+[data-scheme="dark"] .read:not(.selected) .day-circle,
+[data-scheme="dark"] .react-calendar__month-view .react-calendar__tile--now:not(.react-calendar__tile--active) abbr,
+[data-scheme="dark"] .react-calendar__month-view .react-calendar__tile.read:not(.react-calendar__tile--active) abbr {
+  color: var(--app-on-signal);
 }
 
 .selected.week-row .day-circle {
-  color: white;
+  color: var(--color-on-primary);
 }
 
 /* 한 주 */
@@ -88,7 +96,7 @@
 }
 
 .week-row.selected {
-  background: #eff6ff;
+  background: var(--color-primary-soft);
 }
 
 .week-row__weekday {
@@ -103,7 +111,7 @@
 }
 
 .week-row:disabled .week-row__plan {
-  color: #6b7280;
+  color: var(--color-muted);
   font-size: 1.0625rem;
   font-weight: 400;
 }
@@ -111,7 +119,7 @@
 /* 한 달 */
 .react-calendar__month-view__weekdays {
   padding-bottom: 0.25rem;
-  color: #4b5563;
+  color: var(--color-muted);
   font-size: 0.875rem;
   text-align: center;
 }
@@ -146,5 +154,5 @@
 }
 
 .react-calendar__tile--hasActive {
-  background: #eff6ff;
+  background: var(--color-primary-soft);
 }

@@ -2,15 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* 바탕·글자·강조 같은 일반 색은 sonia-ui 테마(<html data-theme>)가 정한다. app/layout.tsx에서 가져온다.
+   아래는 이 앱에만 있는 "뜻이 있는 색"이다. 밝은 테마와 어두운 테마(data-scheme)에서 값만 다르다. */
+/* [data-scheme="light"]: 어두운 화면 안의 밝은 미리보기 상자(성경 설정)도 밝은 값을 쓰게 */
+:root,
+[data-scheme="light"] {
+  --app-today: #ffff76; /* 달력 오늘 */
+  --app-read: #cbf1f5; /* 달력 읽음 */
+  --app-on-signal: #171717; /* 오늘·읽음 동그라미 위 글자: 동그라미가 늘 밝으므로 늘 어둡게 */
+  --app-sunday: #d10000;
+  --app-saturday: #0000ff;
+  --app-mark: #ffff00; /* 담은 구절 형광펜 */
+  --app-danger: #b91c1c;
+  --app-danger-soft: #fef2f2;
 }
 
+[data-scheme="dark"] {
+  color-scheme: dark; /* 체크박스·목록 같은 기본 입력도 어둡게 */
+  --app-today: #e8d85a;
+  --app-read: #8fd3db;
+  --app-sunday: #ff7b72;
+  --app-saturday: #8ab4ff;
+  --app-mark: #e6cf3a; /* 어두운 바탕에서 덜 눈부시게 */
+  --app-danger: #ff8a80;
+  --app-danger-soft: rgba(255, 138, 128, 0.12);
+}
+
+/* 성경 본문 글꼴은 <html data-font>로 고른다(성경 설정). 나머지 화면은 늘 함렛. 변수는 app/fonts.ts가 <html>에 붙인다 */
+:root,
+[data-font="hahmlet"] { --bible-font: var(--font-hahmlet); } /* 미리보기 상자가 기본 글꼴로 되돌아갈 때도 */
+[data-font="gowunBatang"] { --bible-font: var(--font-gowun-batang); }
+[data-font="nanumMyeongjo"] { --bible-font: var(--font-nanum-myeongjo); }
+[data-font="notoSerif"] { --bible-font: var(--font-noto-serif); }
+[data-font="notoSans"] { --bible-font: var(--font-noto-sans); }
+
+.bible-text {
+  font-family: var(--bible-font), serif;
+}
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  font-family: var(--font-hahmlet), serif;
+  color: var(--color-foreground);
+  background: var(--color-background);
 }
 
 :root {
@@ -37,7 +70,7 @@ body {
 }
 
 .skeleton {
-  background-color: #e0e0e0;
+  background-color: var(--color-surface-muted);
   border-radius: 4px;
   margin: 8px 0;
 }
@@ -50,13 +83,13 @@ body {
 
 @keyframes loading {
   0% {
-    background-color: #e0e0e0;
+    background-color: var(--color-surface-muted);
   }
   50% {
-    background-color: #c0c0c0;
+    background-color: var(--color-border);
   }
   100% {
-    background-color: #e0e0e0;
+    background-color: var(--color-surface-muted);
   }
 }
 
@@ -65,5 +98,6 @@ body {
 }
 
 .select {
-  background-color: yellow;
+  background-color: var(--app-mark);
+  color: var(--app-on-signal);
 }

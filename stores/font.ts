@@ -7,7 +7,7 @@ type FontLevel = {
   setFontLevel: (level: number) => void;
 };
 
-const fontLevels = [
+export const fontLevels = [
   "text-xs",
   "text-sm",
   "text-base",

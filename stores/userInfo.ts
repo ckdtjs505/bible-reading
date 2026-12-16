@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { useReceivedMessages } from "@/stores/todayMessage";
 
 type userInfoParam = {
   userName: string;
@@ -17,13 +18,16 @@ export { readKey } from "@/lib/planDays";
 
 const useUserInfo = create<userInfoParam>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       userName: "",
       setUserName: (userName: string) => {
+        const prev = get().userName;
+        if (prev === userName) return;
+        // 이름이 바뀌면 앞사람의 담은 구절도 비운다. 남겨 두면 새 이름의 기록으로 저장될 수 있다.
+        // 처음 이름을 넣을 때는 이름 없이 담아 둔 구절을 살린다
+        if (prev) useReceivedMessages.setState({ messages: {} });
         // 이름이 바뀌면 앞사람의 읽음 표시를 바로 비운다
-        set((state) =>
-          state.userName === userName ? state : { userName, completedIndexList: [], recordsLoaded: false },
-        );
+        set({ userName, completedIndexList: [], recordsLoaded: false });
       },
       completedIndexList: [],
       setCompletedIndexList: (indices: string[]) => {
