@@ -371,10 +371,10 @@ const PrayerJournal = () => {
           <div className="mt-5 flex flex-col gap-2">
             <button
               id="saveButton"
-              className={`min-h-14 w-full rounded-md px-4 text-lg font-bold ${
-                showShare
-                  ? "border border-primary bg-surface text-primary hover:bg-primary-soft"
-                  : "bg-primary text-on-primary hover:opacity-90"
+              className={`w-full rounded-md px-4 font-bold ${
+                isSaved
+                  ? "min-h-11 border border-primary bg-surface text-base text-primary hover:bg-primary-soft"
+                  : "min-h-14 bg-primary text-lg text-on-primary hover:opacity-90"
               } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70`}
               type="button"
               onClick={handleSaveButton}
@@ -384,11 +384,12 @@ const PrayerJournal = () => {
               {saveStatus === "saving" ? "기록하는 중…" : "기록하고 복사하기"}
             </button>
           </div>
-          <div ref={resultRef} className="scroll-mb-6">
+          {/* 기록 뒤에 나오는 것은 모두 이 안에 둔다. 기록하면 이 영역 전체가 보이게 스크롤한다 */}
+          <div ref={resultRef} className="mt-2 flex scroll-mb-6 flex-col gap-2">
             <div role="status" aria-live="polite">
               {saveStatus !== "idle" && saveStatus !== "noMessage" && (
                 <div
-                  className={`mt-3 rounded-md p-4 text-base font-semibold ${
+                  className={`rounded-md p-3 text-base font-semibold ${
                     isError ? "bg-danger-soft text-danger" : "bg-read text-on-signal"
                   }`}
                 >
@@ -409,51 +410,48 @@ const PrayerJournal = () => {
               <button
                 type="button"
                 onClick={handleShare}
-                className="mt-3 block min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                className="min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 카톡으로 보내기
               </button>
             )}
-          </div>
-          {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
-            <div className="mt-4 rounded-md bg-surface-muted p-4">
-              <p className="text-base [word-break:keep-all]">지난 말씀도 이어 읽을까요?</p>
+            {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
                   track({ name: "catch_up_clicked", from: "after_record" });
                   openPlanAndScroll(() => startCatchUp(afterRecord.missed[0]));
                 }}
-                className="mt-2 min-h-11 w-full rounded-md border border-primary bg-surface px-4 py-2 text-base font-semibold text-primary [word-break:keep-all] hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 flex-1 rounded-md border border-primary bg-surface px-4 text-base font-semibold text-primary [word-break:keep-all] hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                이어서 읽기 · <span className="whitespace-nowrap">{formatMonthDay(afterRecord.missed[0].date)}부터</span>
+                지난 말씀 이어서 읽기 · <span className="whitespace-nowrap">{formatMonthDay(afterRecord.missed[0].date)}부터</span>
               </button>
-            </div>
-          )}
-          {afterRecord && isCatchingUp && (
-            <div className="mt-3 flex flex-col gap-2">
-              {nextPlan && (
+            )}
+            {afterRecord && isCatchingUp && (
+              <div className="flex gap-2">
+                {nextPlan && (
+                  <button
+                    type="button"
+                    onClick={() => openPlanAndScroll(() => startCatchUp(nextPlan))}
+                    className="min-h-11 flex-1 rounded-md border border-primary bg-surface px-4 text-base font-semibold text-primary [word-break:keep-all] hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    다음 말씀 읽기
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => openPlanAndScroll(() => startCatchUp(nextPlan))}
-                  className="min-h-14 w-full rounded-md border border-primary bg-surface px-4 text-lg font-bold text-primary hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  onClick={() =>
+                    afterRecord.todayPlan
+                      ? openPlanAndScroll(() => setCurrentPlan(afterRecord.todayPlan))
+                      : (setCurrentPlan(null), window.scrollTo({ top: 0, behavior: "smooth" }))
+                  }
+                  className="min-h-11 flex-1 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                  다음 말씀 읽기
+                  오늘로 가기
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() =>
-                  afterRecord.todayPlan
-                    ? openPlanAndScroll(() => setCurrentPlan(afterRecord.todayPlan))
-                    : (setCurrentPlan(null), window.scrollTo({ top: 0, behavior: "smooth" }))
-                }
-                className="min-h-11 w-full rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                오늘로 가기
-              </button>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
