@@ -5,7 +5,6 @@ import LoginDialog from "@/components/LoginDialog";
 import MyWordsDialog from "@/components/MyWordsDialog";
 import PrayerJournal from "@/components/PrayerJournal";
 import ScrollButton from "@/components/ScrollUpButton";
-import TodayRecordBar from "@/components/TodayRecordBar";
 import SummeryImg from "@/components/summeryImg";
 import TodayReading from "@/components/TodayReading";
 import Verses from "@/components/Verses";
@@ -46,8 +45,6 @@ export default function Home() {
       <TodayReading />
 
       <Calendar></Calendar>
-
-      <TodayRecordBar />
 
       {/* 영상과 요약 그림은 오늘 본문에 대한 설명이라 본문보다 먼저 둔다 */}
       <YoutubeVideo />
