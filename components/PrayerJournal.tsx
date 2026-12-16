@@ -15,7 +15,7 @@ import { track } from "@/lib/analytics";
 import { nextMissed } from "@/lib/planDays";
 import { formatMonthDay, openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 
-type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "saveFailed" | "noName";
+type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "saveFailed" | "noName" | "noMessage";
 
 // 카카오톡 인앱 브라우저 등 Clipboard API가 막힌 곳을 위해 execCommand로 한 번 더 시도한다
 const copyText = async (text: string) => {
@@ -139,6 +139,11 @@ const PrayerJournal = () => {
         return `${book}\n${verses}`;
       })
       .join("\n\n") || "";
+    // 말씀 없이 '완료'만 단톡방에 올라가지 않게, 구절을 하나 이상 담아야 기록한다
+    if (!myMessage) {
+      setSaveStatus("noMessage");
+      return;
+    }
     const copyData =
       (isShowPlayForUserCheckBox
         ? `💝앞사람을  위한 기도 \n${prayForUser}\n\n`
@@ -153,7 +158,6 @@ const PrayerJournal = () => {
 
     // 복사는 사용자 클릭 직후에 시작해야 브라우저가 허용하므로 기록 요청보다 먼저 시작한다
     const copying = copyText(copyData);
-    // 구절을 담지 않아도 읽음은 기록한다
     const saving = saveRecord({
       name: userName,
       pray: pray,
@@ -200,8 +204,9 @@ const PrayerJournal = () => {
     copyFailed: `✓ 제 ${day}일차 기록은 완료됐어요. 글 복사가 안 돼서, 아래 ${canShare ? "'카톡으로 보내기'나 " : ""}'다시 복사하기'를 눌러 주세요.`,
     saveFailed: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.",
     noName: "이름을 먼저 입력해 주세요.",
+    noMessage: "본문에서 마음에 닿은 구절을 하나 이상 눌러 담아 주세요.",
   };
-  const isError = saveStatus === "saveFailed" || saveStatus === "noName";
+  const isError = saveStatus === "saveFailed" || saveStatus === "noName" || saveStatus === "noMessage";
   // 기록이 끝나면 다음에 누를 버튼은 '카톡으로 보내기' 하나만 진하게 둔다
   const isSaved = saveStatus === "done" || saveStatus === "copyFailed";
   const showShare = canShare && isSaved;
@@ -312,7 +317,7 @@ const PrayerJournal = () => {
               <div id="myMessage">
                 {sortedMessageEntries.length === 0 && (
                   <div className="text-sm text-muted">
-                    (선택) 본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
+                    본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
                   </div>
                 )}
                 {sortedMessageEntries.map(([book, msgs], index) => (
