@@ -47,6 +47,9 @@ const LoginDialog: React.FC = () => {
             <DialogTitle className="text-xl font-bold [word-break:keep-all]">
               누구 이름으로 기록할까요?
             </DialogTitle>
+            <p className="mt-2 text-base text-muted [word-break:keep-all]">
+              읽음과 기도를 공동체 현황에 남길 때 쓰는 이름이에요.
+            </p>
             <form onSubmit={enter} className="mt-4">
               <label htmlFor="userNameInput" className="text-base text-muted">
                 이름
