@@ -5,8 +5,20 @@ import { verseKey } from "@/lib/footprints";
 import { groupMarks, type VerseMark } from "@/lib/verseMarks";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
+import useVerses from "@/stores/verses";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
+
+// 책장 옆으로 나온 책갈피. 형광펜과 같은 색이고, 흰 바탕에 묻히지 않게 옅은 윤곽을 두른다
+export const Ribbon = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 12"
+    className="h-3 w-4 origin-right transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+  >
+    <path d="M17 .5H.5L5 6 .5 11.5H17" fill="var(--app-mark)" stroke="rgb(0 0 0 / 0.35)" strokeLinejoin="round" />
+  </svg>
+);
 
 // 화면 오른쪽 끝(스크롤바 자리)에 담은 구절의 위치를 표시한다. 누르면 그 구절로 간다.
 // 휴대폰 스크롤바에는 표시를 넣을 수 없어 따로 겹쳐 그린다
@@ -15,6 +27,7 @@ const VerseMarks = () => {
   const messages = useReceivedMessages((state) => state.messages);
   const [marks, setMarks] = useState<VerseMark[]>([]);
   const [isReading, setIsReading] = useState(false);
+  const showMarks = useVerses((state) => state.showMarks);
   const picked = currentPlan ? messages[currentPlan.date] : undefined;
 
   useEffect(() => {
@@ -51,7 +64,7 @@ const VerseMarks = () => {
     return () => observer.disconnect();
   }, []);
 
-  if (marks.length === 0) return null;
+  if (!showMarks || marks.length === 0) return null;
 
   return (
     <nav
@@ -69,14 +82,7 @@ const VerseMarks = () => {
           style={{ top: `${ratio * 100}%` }}
           className="group pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
-          {/* 책장 옆으로 나온 책갈피. 형광펜과 같은 색이고, 흰 바탕에 묻히지 않게 옅은 윤곽을 두른다 */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 12"
-            className="h-3 w-4 origin-right transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
-          >
-            <path d="M17 .5H.5L5 6 .5 11.5H17" fill="var(--app-mark)" stroke="rgb(0 0 0 / 0.35)" strokeLinejoin="round" />
-          </svg>
+          <Ribbon />
         </button>
       ))}
     </nav>

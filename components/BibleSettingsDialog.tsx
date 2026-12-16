@@ -5,6 +5,7 @@ import { DEFAULT_THEME, themes } from "@/app/themes";
 import { DEFAULT_FONT, fonts } from "@/app/fonts";
 import { MAX_FONT_LEVEL, fontLevels, useFontLevel } from "@/stores/font";
 import useVerses, { type Bible } from "@/stores/verses";
+import { Ribbon } from "@/components/VerseMarks";
 
 type Props = {
   open: boolean;
@@ -27,13 +28,14 @@ type Draft = {
   font: string;
   showShared: boolean;
   showFootprints: boolean;
+  showMarks: boolean;
 };
 
 const schemeOf = (id: string) => themes.find((t) => t.id === id)?.scheme ?? "light";
 
 // 지금 설정을 읽는다. 테마·글꼴은 layout의 스크립트가 <html>에 붙여 둔 값이다
 const readCurrent = (): Draft => {
-  const { bible, showShared, showFootprints } = useVerses.getState();
+  const { bible, showShared, showFootprints, showMarks } = useVerses.getState();
   const { dataset } = document.documentElement;
   return {
     bible,
@@ -42,6 +44,7 @@ const readCurrent = (): Draft => {
     font: dataset.font ?? DEFAULT_FONT,
     showShared: showShared !== false,
     showFootprints: showFootprints !== false,
+    showMarks: showMarks !== false,
   };
 };
 
@@ -59,6 +62,7 @@ const applyDraft = (draft: Draft, bibleLocked: boolean) => {
   useVerses.setState({
     showShared: draft.showShared,
     showFootprints: draft.showFootprints,
+    showMarks: draft.showMarks,
     ...(bibleLocked ? {} : { bible: draft.bible }),
   });
 };
@@ -102,9 +106,9 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     data-theme={draft.theme}
                     data-scheme={schemeOf(draft.theme)}
                     data-font={draft.font}
-                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,11rem)] overflow-hidden rounded-md border border-border bg-background p-3 text-foreground`}
+                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,11rem)] overflow-hidden rounded-md border border-border bg-background py-3 pl-3 pr-5 text-foreground`}
                   >
-                    {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 함께 머문 사람 수. 숫자와 날짜는 보기용 */}
+                    {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 책갈피, 함께 머문 사람 수. 숫자와 날짜는 보기용 */}
                     <div className="font-bold">창세기</div>
                     <p>
                       <span
@@ -122,7 +126,12 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                         {new Date().getFullYear() - 1}년 12월의 나도 여기 머물렀어요
                       </p>
                     )}
-                    <p className="mt-2">
+                    <p className="relative mt-2">
+                      {draft.showMarks && (
+                        <span className="absolute -right-5 top-2">
+                          <Ribbon />
+                        </span>
+                      )}
                       <span className="select">1:3 {PREVIEW[draft.bible][1]}</span>
                     </p>
                     {draft.showShared && (
@@ -227,13 +236,14 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
 
                   <fieldset>
                     <legend className="text-muted">본문에 함께 보기</legend>
-                    {/* 테마·글꼴과 같은 칸 모양. 둘 다 따로 켜고 끄는 칸이라 checkbox다 */}
-                    <div className="mt-1 grid grid-cols-2 gap-2">
+                    {/* 테마·글꼴과 같은 칸 모양. 셋 다 따로 켜고 끄는 칸이라 checkbox다 */}
+                    <div className="mt-1 grid grid-cols-3 gap-2">
                       {[
                         { label: "👥 함께 머문 사람", key: "showShared" as const },
                         { label: "👣 지난해 발자국", key: "showFootprints" as const },
+                        { label: "🔖 책갈피", key: "showMarks" as const },
                       ].map(({ label, key }) => (
-                        <label key={key} className={`${choice(draft[key])} text-sm`}>
+                        <label key={key} className={`${choice(draft[key])} px-1 text-center text-sm [word-break:keep-all]`}>
                           <input
                             type="checkbox"
                             checked={draft[key]}
