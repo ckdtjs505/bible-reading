@@ -52,7 +52,8 @@ const VerseMarks = () => {
           style={{ top: `${ratio * 100}%` }}
           className="group pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <span className="h-[22px] w-[5px] rounded-full bg-[var(--app-mark-pin)] transition-[width] group-hover:w-2 group-active:w-2 motion-reduce:transition-none" />
+          {/* 형광펜과 같은 색. 흰 바탕에 묻히지 않게 옅은 윤곽을 두른다 */}
+          <span className="h-[22px] w-[5px] rounded-full bg-[var(--app-mark)] shadow-[0_0_0_1px_rgb(0_0_0/0.25)] transition-[width] group-hover:w-2 group-active:w-2 motion-reduce:transition-none" />
         </button>
       ))}
     </nav>

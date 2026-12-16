@@ -13,7 +13,6 @@
   --app-sunday: #d10000;
   --app-saturday: #0000ff;
   --app-mark: #ffff00; /* 담은 구절 형광펜 */
-  --app-mark-pin: #e0a100; /* 화면 끝의 담은 구절 위치. 형광펜 색은 흰 바탕에서 안 보여 더 진하게 */
   --app-danger: #b91c1c;
   --app-danger-soft: #fef2f2;
 }
