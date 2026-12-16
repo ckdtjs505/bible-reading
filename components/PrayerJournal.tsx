@@ -191,7 +191,7 @@ const PrayerJournal = () => {
     if (saved.status === "rejected") {
       setSaveStatus("idle");
       setToast({
-        text: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하기'를 다시 눌러 주세요.",
+        text: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.",
         stays: true,
       });
       return;
@@ -371,7 +371,10 @@ const PrayerJournal = () => {
               </div>
             )}
 
-            <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p>
+              제 <span id="day">{day}</span>일차 완료했습니다.
+            </p>
+            <div className="relative text-center">
               {/* 자리를 차지하지 않게 버튼 위에 겹쳐 띄운다 */}
               <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2">
                 {toast && (
@@ -380,18 +383,15 @@ const PrayerJournal = () => {
                   </p>
                 )}
               </div>
-              <p>
-                제 <span id="day">{day}</span>일차 완료했습니다.
-              </p>
               <button
                 id="saveButton"
-                className="ml-auto min-h-12 min-w-24 rounded-md bg-primary px-4 text-base font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
+                className="min-h-12 min-w-48 rounded-md bg-primary px-6 text-lg font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
                 type="button"
                 onClick={handleSaveButton}
                 disabled={saveStatus === "saving"}
                 aria-busy={saveStatus === "saving"}
               >
-                {saveStatus === "saving" ? "기록 중…" : "기록하기"}
+                {saveStatus === "saving" ? "기록하는 중…" : "기록하고 복사하기"}
               </button>
             </div>
           </div>
