@@ -50,10 +50,16 @@ const VerseMarks = () => {
           aria-label={`담은 구절 ${label}로 가기`}
           onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" })}
           style={{ top: `${ratio * 100}%` }}
-          className="group pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="group pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
-          {/* 형광펜과 같은 색. 흰 바탕에 묻히지 않게 옅은 윤곽을 두른다 */}
-          <span className="h-[22px] w-[5px] rounded-full bg-[var(--app-mark)] shadow-[0_0_0_1px_rgb(0_0_0/0.25)] transition-[width] group-hover:w-2 group-active:w-2 motion-reduce:transition-none" />
+          {/* 책장 옆으로 나온 책갈피. 형광펜과 같은 색이고, 흰 바탕에 묻히지 않게 옅은 윤곽을 두른다 */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 12"
+            className="h-3 w-4 origin-right transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+          >
+            <path d="M17 .5H.5L5 6 .5 11.5H17" fill="var(--app-mark)" stroke="rgb(0 0 0 / 0.35)" strokeLinejoin="round" />
+          </svg>
         </button>
       ))}
     </nav>
