@@ -7,7 +7,7 @@ import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
 import { getLocalStorage, setLocalStorage } from "@/utils/localstorage";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useDialogStore from "@/stores/dialogStore";
 
 import { bookKeyNumber } from "@/constants/bibleNumber";
@@ -58,6 +58,16 @@ const PrayerJournal = () => {
   const [pray, setPray] = useState("");
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastCopyData, setLastCopyData] = useState("");
+  const resultRef = useRef<HTMLDivElement>(null);
+  const myMessageRef = useRef<HTMLDivElement>(null);
+
+  // 안내가 화면 밖에 뜰 수 있어 보이는 자리로 데려간다. 빠진 말씀은 그 칸으로, 기록 결과는 버튼 아래로
+  const scrollToNotice = (ref: typeof resultRef) =>
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  useEffect(() => {
+    if (saveStatus === "noMessage") scrollToNotice(myMessageRef);
+    else if (saveStatus !== "idle" && saveStatus !== "saving") scrollToNotice(resultRef);
+  }, [saveStatus]);
 
   // 다른 날을 보거나 이름을 바꾸면 이전 기록 결과 안내는 지운다
   useEffect(() => {
@@ -142,6 +152,7 @@ const PrayerJournal = () => {
     // 말씀 없이 '완료'만 단톡방에 올라가지 않게, 구절을 하나 이상 담아야 기록한다
     if (!myMessage) {
       setSaveStatus("noMessage");
+      scrollToNotice(myMessageRef); // 같은 안내가 이미 떠 있으면 위 effect가 다시 돌지 않는다
       return;
     }
     const copyData =
@@ -198,15 +209,14 @@ const PrayerJournal = () => {
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const day = formatDay(Number(currentPlan?.daycount || 0));
-  const statusMessage: Record<Exclude<SaveStatus, "idle">, string> = {
+  const statusMessage: Record<Exclude<SaveStatus, "idle" | "noMessage">, string> = {
     saving: "기록하는 중이에요…",
     done: `✓ 제 ${day}일차 기록 완료! ${canShare ? "글이 복사됐어요." : "복사된 글을 카톡 단톡방에 붙여넣어 주세요."}`,
     copyFailed: `✓ 제 ${day}일차 기록은 완료됐어요. 글 복사가 안 돼서, 아래 ${canShare ? "'카톡으로 보내기'나 " : ""}'다시 복사하기'를 눌러 주세요.`,
     saveFailed: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.",
     noName: "이름을 먼저 입력해 주세요.",
-    noMessage: "본문에서 마음에 닿은 구절을 하나 이상 눌러 담아 주세요.",
   };
-  const isError = saveStatus === "saveFailed" || saveStatus === "noName" || saveStatus === "noMessage";
+  const isError = saveStatus === "saveFailed" || saveStatus === "noName";
   // 기록이 끝나면 다음에 누를 버튼은 '카톡으로 보내기' 하나만 진하게 둔다
   const isSaved = saveStatus === "done" || saveStatus === "copyFailed";
   const showShare = canShare && isSaved;
@@ -301,7 +311,7 @@ const PrayerJournal = () => {
               </button>
             </div>
 
-            <div>
+            <div ref={myMessageRef} className="scroll-my-6">
               {/* 담는 곳 옆에서 모아보기를 연다. 위 '이름 바꾸기'와 같은 모양 */}
               <div className="flex flex-wrap items-center gap-x-3">
                 <span>📖 오늘 내게 주신 말씀</span>
@@ -315,11 +325,16 @@ const PrayerJournal = () => {
                 </button>
               </div>
               <div id="myMessage">
-                {sortedMessageEntries.length === 0 && (
-                  <div className="text-sm text-muted">
-                    본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
-                  </div>
-                )}
+                {sortedMessageEntries.length === 0 &&
+                  (saveStatus === "noMessage" ? (
+                    <div role="alert" className="rounded-md bg-danger-soft p-4 text-base font-semibold text-danger">
+                      아직 기록되지 않았어요. 본문에서 마음에 닿은 구절을 하나 이상 눌러 담아 주세요.
+                    </div>
+                  ) : (
+                    <div className="text-sm text-muted">
+                      본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
+                    </div>
+                  ))}
                 {sortedMessageEntries.map(([book, msgs], index) => (
                   <div key={index} className="mt-3 first:mt-0">
                     <div>{book}</div>
@@ -369,35 +384,37 @@ const PrayerJournal = () => {
               {saveStatus === "saving" ? "기록하는 중…" : "기록하고 복사하기"}
             </button>
           </div>
-          <div role="status" aria-live="polite">
-            {saveStatus !== "idle" && (
-              <div
-                className={`mt-3 rounded-md p-4 text-base font-semibold ${
-                  isError ? "bg-danger-soft text-danger" : "bg-read text-on-signal"
-                }`}
+          <div ref={resultRef} className="scroll-mb-6">
+            <div role="status" aria-live="polite">
+              {saveStatus !== "idle" && saveStatus !== "noMessage" && (
+                <div
+                  className={`mt-3 rounded-md p-4 text-base font-semibold ${
+                    isError ? "bg-danger-soft text-danger" : "bg-read text-on-signal"
+                  }`}
+                >
+                  {statusMessage[saveStatus]}
+                  {saveStatus === "copyFailed" && (
+                    <button
+                      type="button"
+                      onClick={handleRetryCopy}
+                      className="mt-3 block min-h-11 w-full rounded-md bg-surface px-4 text-base font-semibold text-foreground ring-1 ring-muted"
+                    >
+                      다시 복사하기
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            {showShare && (
+              <button
+                type="button"
+                onClick={handleShare}
+                className="mt-3 block min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
-                {statusMessage[saveStatus]}
-                {saveStatus === "copyFailed" && (
-                  <button
-                    type="button"
-                    onClick={handleRetryCopy}
-                    className="mt-3 block min-h-11 w-full rounded-md bg-surface px-4 text-base font-semibold text-foreground ring-1 ring-muted"
-                  >
-                    다시 복사하기
-                  </button>
-                )}
-              </div>
+                카톡으로 보내기
+              </button>
             )}
           </div>
-          {showShare && (
-            <button
-              type="button"
-              onClick={handleShare}
-              className="mt-3 block min-h-14 w-full rounded-md bg-[#FEE500] px-4 text-lg font-bold text-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              카톡으로 보내기
-            </button>
-          )}
           {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
             <div className="mt-4 rounded-md bg-surface-muted p-4">
               <p className="text-base [word-break:keep-all]">지난 말씀도 이어 읽을까요?</p>
