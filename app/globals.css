@@ -36,6 +36,11 @@
 [data-font="notoSerif"] { --bible-font: var(--font-noto-serif); }
 [data-font="notoSans"] { --bible-font: var(--font-noto-sans); }
 
+/* 창이 뜰 때 스크롤바가 사라지며 본문 폭이 바뀌면 화면이 밀린다. 스크롤바 자리를 늘 비워 둔다 */
+html {
+  scrollbar-gutter: stable;
+}
+
 .bible-text {
   font-family: var(--bible-font), serif;
 }
