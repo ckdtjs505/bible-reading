@@ -152,12 +152,11 @@ const Verses = () => {
   const controls = (
       <div className="flex shrink-0 items-center gap-1.5 text-base font-normal">
         <button
-          className="min-h-11 min-w-11 rounded-md opacity-60 transition hover:bg-surface-muted hover:opacity-100"
+          className="min-h-11 rounded-md bg-surface-muted px-3 text-muted transition hover:opacity-80"
           onClick={() => setShowSettings(true)}
-          title="성경 설정"
           aria-label="성경 설정"
         >
-          ⚙️
+          ⚙️ 설정
         </button>
 
         {/* 재생/중지 버튼 그룹 */}
