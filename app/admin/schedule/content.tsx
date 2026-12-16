@@ -34,7 +34,11 @@ export default function ScheduleContent() {
     useEffect(() => {
         setIsLoading(true);
         fetch(`/api/admin/schedule?year=${year}`)
-            .then((res) => res.json())
+            .then((res) => {
+                // 로그인이 풀렸으면 빈 표를 보여 주지 말고 다시 로그인하게 한다
+                if (res.status === 401) window.location.href = '/admin/login';
+                return res.json();
+            })
             .then((data) => {
                 setSchedule(Array.isArray(data) ? data : []);
                 setIsLoading(false);

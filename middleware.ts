@@ -24,12 +24,10 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/admin/login', request.url))
     }
 
-    // 5. 로그인한 사람은 절대 들어오지 못하게 막는 안전장치
-    if (isPublicAdminPath && isAuthenticated) {
-        return NextResponse.redirect(new URL('/admin', request.url))
-    }
+    // 쿠키가 있어도 로그인 화면은 막지 않는다: 쿠키가 만료됐거나 가짜면 다시 로그인할 길이 있어야 한다
+    // (쿠키 값이 맞는지는 /api/admin/* 에서 DB로 확인한다)
 
-    // 6. 정상적인 요청이면 다음 미들웨어로 전달
+    // 5. 정상적인 요청이면 다음 미들웨어로 전달
     return NextResponse.next()
 }
 

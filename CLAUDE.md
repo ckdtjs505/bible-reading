@@ -43,9 +43,9 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
   - persist 스토어는 SSR 불일치를 피하려고 `stores/useStore.ts` 헬퍼나 `_hasHydrated` 플래그를 쓴다.
 - **홈 화면**(`app/page.tsx`)은 클라이언트 페이지 하나로, 달력·영상·요약 이미지·본문·기도 일지·다이얼로그를 이어 붙인다.
 - **관리자**(`/admin`, 일정 편집):
-  - `middleware.ts`는 `admin_session` 쿠키가 있는지만 본다.
-  - `/api/admin/login`이 `Admin` 컬렉션과 bcrypt로 비교한 뒤 그 쿠키를 심는다.
-  - `/api/admin/*` 라우트는 미들웨어 matcher(`/admin/:path*`)에 걸리지 않고, `/api/admin/schedule`은 쿠키를 직접 확인하지도 않는다.
+  - `/api/admin/login`이 `Admin` 컬렉션과 bcrypt로 비교한 뒤 무작위 토큰을 `admin_session` 쿠키에 심고 Admin 문서의 `sessionTokens`에 남긴다(기기별 최근 5개, 하루 뒤 만료).
+  - `/api/admin/schedule`은 `lib/adminAuth.ts`의 `isAdmin`으로 그 토큰을 DB와 맞춰 본다.
+  - `middleware.ts`는 쿠키가 있는지만 본다. 그래서 `/admin` 화면(서버 컴포넌트가 DB를 직접 읽는다)은 아무 값의 쿠키로도 열린다.
 
 - **사용 통계**: `components/AnalyticsProvider.tsx`가 PostHog를 띄워 클릭과 페이지 이동을 자동으로 모은다. 핵심 순간은 `lib/analytics.ts`의 `track`으로 보낸다(`name_entered`, `record_saved`, `share_clicked`). 이름과 기도·말씀 내용은 보내지 않는다. 그 글이 보이는 영역에는 `ph-no-capture`를 붙인다.
 

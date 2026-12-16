@@ -1,10 +1,15 @@
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin, ADMIN_COOKIE } from '@/lib/adminAuth';
 import dbConnect from '@/lib/db';
 import Schedule from '@/models/Schedule';
 
-export async function GET(request: Request) {
+const unauthorized = () =>
+    NextResponse.json({ success: false, message: '다시 로그인해 주세요.' }, { status: 401 });
+
+export async function GET(request: NextRequest) {
     try {
+        if (!(await isAdmin(request.cookies.get(ADMIN_COOKIE)?.value))) return unauthorized();
         await dbConnect();
         const { searchParams } = new URL(request.url);
 
@@ -22,8 +27,9 @@ export async function GET(request: Request) {
     }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
     try {
+        if (!(await isAdmin(request.cookies.get(ADMIN_COOKIE)?.value))) return unauthorized();
         await dbConnect();
         const body = await request.json();
         const { year, data } = body;
