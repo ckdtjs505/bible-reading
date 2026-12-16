@@ -249,11 +249,11 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
               </>
             )}
 
-            <div className="mt-5 flex gap-2">
+            <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-11 flex-1 rounded-md border border-muted px-4 text-base transition hover:bg-surface-muted"
+                className="min-h-10 flex-1 rounded-md border border-muted px-4 text-sm transition hover:bg-surface-muted"
               >
                 취소
               </button>
@@ -263,7 +263,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                   if (draft) applyDraft(draft, bibleLocked);
                   onClose();
                 }}
-                className="min-h-11 flex-[2] rounded-md bg-primary px-4 text-base font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-10 flex-[2] rounded-md bg-primary px-4 text-sm font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 적용
               </button>
