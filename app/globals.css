@@ -81,6 +81,12 @@ body {
   margin: 10px auto;
 }
 
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 @keyframes loading {
   0% {
     background-color: var(--color-surface-muted);

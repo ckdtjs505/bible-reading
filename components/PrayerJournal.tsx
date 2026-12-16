@@ -13,9 +13,10 @@ import useDialogStore from "@/stores/dialogStore";
 import { bookKeyNumber } from "@/constants/bibleNumber";
 import { track } from "@/lib/analytics";
 import { nextMissed } from "@/lib/planDays";
+import RecordSheet from "@/components/RecordSheet";
 import { formatMonthDay, openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 
-type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "noMessage";
+type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "copyBlocked" | "noMessage";
 // 잠깐 떴다 사라진다. stays면 다시 누를 때까지 남는다(놓치면 기록된 줄 아는 안내)
 type Toast = { text: string; stays?: boolean };
 const TOAST_MS = 5000;
@@ -35,10 +36,11 @@ const copyText = async (text: string) => {
     el.setAttribute("readonly", "");
     el.style.position = "fixed";
     el.style.opacity = "0";
-    document.body.appendChild(el);
+    // 창이 떠 있으면 바깥 칸은 선택이 막히므로 창 안에 넣는다
+    (document.querySelector('[role="dialog"]') ?? document.body).appendChild(el);
     el.select();
     const ok = document.execCommand("copy");
-    document.body.removeChild(el);
+    el.remove();
     if (!ok) throw new Error("copy failed");
   }
 };
@@ -62,16 +64,10 @@ const PrayerJournal = () => {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastCopyData, setLastCopyData] = useState("");
   const [toast, setToast] = useState<Toast | null>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
   const myMessageRef = useRef<HTMLDivElement>(null);
 
-  // 화면 밖일 수 있어 보이는 자리로 데려간다. 빠진 말씀은 그 칸으로, 기록한 뒤에는 다음 버튼으로
-  const scrollToShow = (ref: typeof actionsRef) =>
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  useEffect(() => {
-    if (saveStatus === "noMessage") scrollToShow(myMessageRef);
-    else if (saveStatus === "done" || saveStatus === "copyFailed") scrollToShow(actionsRef);
-  }, [saveStatus]);
+  // 빠진 말씀 칸이 화면 밖일 수 있어 보이는 자리로 데려간다
+  const scrollToMyMessage = () => myMessageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
   useEffect(() => {
     if (!toast || toast.stays) return;
@@ -84,11 +80,6 @@ const PrayerJournal = () => {
     setSaveStatus("idle");
     setToast(null);
   }, [currentPlan?.index, userName]);
-
-  // 기록한 뒤 글을 고치면 다시 기록할 수 있게 '기록하고 복사하기'로 돌려놓는다
-  useEffect(() => {
-    setSaveStatus((status) => (status === "done" || status === "copyFailed" ? "idle" : status));
-  }, [messages, pray, prayForUser, isShowPray, isShowPlayForUserCheckBox]);
 
   const formatDay = (daycount: number): number => {
     return daycount;
@@ -155,7 +146,6 @@ const PrayerJournal = () => {
   const handleSaveButton = async () => {
     if (!currentPlan || saveStatus === "saving") return;
     if (!userName) {
-      setToast({ text: "이름을 먼저 입력해 주세요.", stays: true });
       openDialog("login");
       return;
     }
@@ -169,7 +159,7 @@ const PrayerJournal = () => {
     if (!myMessage) {
       setSaveStatus("noMessage");
       setToast({ text: "아직 기록되지 않았어요. 본문에서 마음에 닿은 구절을 먼저 눌러 담아 주세요." });
-      scrollToShow(myMessageRef); // 이미 noMessage면 위 effect가 다시 돌지 않는다
+      scrollToMyMessage();
       return;
     }
     const copyData =
@@ -201,24 +191,14 @@ const PrayerJournal = () => {
     if (saved.status === "rejected") {
       setSaveStatus("idle");
       setToast({
-        text: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.",
+        text: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하기'를 다시 눌러 주세요.",
         stays: true,
       });
       return;
     }
     addCompletedIndexList(readKey(currentPlan.date, currentPlan.index));
     track({ name: "record_saved" });
-    if (copied.status === "fulfilled") {
-      setSaveStatus("done");
-      setToast({
-        text: `✓ 제 ${day}일차 기록 완료! ${canShare ? "글이 복사됐어요." : "복사된 글을 카톡 단톡방에 붙여넣어 주세요."}`,
-      });
-    } else {
-      setSaveStatus("copyFailed");
-      setToast({
-        text: `✓ 제 ${day}일차 기록은 완료됐어요. 글 복사가 안 돼서, '${canShare ? "카톡으로 보내기" : "다시 복사하기"}'를 눌러 주세요.`,
-      });
-    }
+    setSaveStatus(copied.status === "fulfilled" ? "done" : "copyFailed");
   };
 
   const handleRetryCopy = async () => {
@@ -226,9 +206,8 @@ const PrayerJournal = () => {
     try {
       await copyText(lastCopyData);
       setSaveStatus("done");
-      setToast({ text: "✓ 글이 복사됐어요. 카톡 단톡방에 붙여넣어 주세요." });
     } catch {
-      setToast({ text: "글 복사가 안 됐어요. 다시 눌러 주세요." });
+      setSaveStatus("copyBlocked");
     }
   };
 
@@ -242,7 +221,16 @@ const PrayerJournal = () => {
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const day = formatDay(Number(currentPlan?.daycount || 0));
-  const isSaved = saveStatus === "done" || saveStatus === "copyFailed";
+  const isSaved = saveStatus === "done" || saveStatus === "copyFailed" || saveStatus === "copyBlocked";
+  const closeSheet = () => setSaveStatus("idle");
+  const sheetMessage =
+    saveStatus === "copyBlocked"
+      ? "이 기기에서는 복사가 막혀 있어요. 창을 닫고 글을 길게 눌러 복사해 주세요."
+      : saveStatus === "copyFailed"
+        ? "글 복사는 안 됐어요. 아래 버튼을 눌러 주세요."
+        : canShare
+          ? "글도 복사해 두었어요."
+          : "글도 복사해 두었어요. 카톡 단톡방에 붙여넣어 주세요.";
 
   // 기록 뒤: 이어 읽는 중이면 다음 갈 곳을 고르게 하고, 아니면 밀린 날이 있을 때 이어 읽기를 권한다
   const afterRecord = isSaved && currentPlan && catchUp ? catchUp : null;
@@ -383,86 +371,92 @@ const PrayerJournal = () => {
               </div>
             )}
 
-            <p>
-              제 <span id="day">{formatDay(Number(currentPlan?.daycount || 0))}</span>일차 완료했습니다.
-            </p>
-          </div>
-          {/* 기록 전후로 높이가 같다: 큰 버튼 한 자리와 다음 갈 곳 한 줄을 늘 비워 두고, 안내는 위에 겹쳐 띄운다 */}
-          <div ref={actionsRef} className="relative mt-5 scroll-mb-6">
-            <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2">
-              {toast && (
-                <p className="rounded-md bg-foreground p-3 text-base font-semibold text-surface shadow-lg [word-break:keep-all]">
-                  {toast.text}
-                </p>
-              )}
-            </div>
-            {isSaved && canShare ? (
-              <button
-                type="button"
-                onClick={handleShare}
-                className="min-h-14 w-full rounded-md px-4 text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 bg-[#FEE500] text-[#191919] focus-visible:outline-foreground"
-              >
-                카톡으로 보내기
-              </button>
-            ) : saveStatus === "copyFailed" ? (
-              <button
-                type="button"
-                onClick={handleRetryCopy}
-                className="min-h-14 w-full rounded-md px-4 text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 bg-primary text-on-primary hover:opacity-90 focus-visible:outline-primary"
-              >
-                다시 복사하기
-              </button>
-            ) : (
+            <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              {/* 자리를 차지하지 않게 버튼 위에 겹쳐 띄운다 */}
+              <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2">
+                {toast && (
+                  <p className="rounded-md bg-foreground p-3 text-base font-semibold text-surface shadow-lg [word-break:keep-all]">
+                    {toast.text}
+                  </p>
+                )}
+              </div>
+              <p>
+                제 <span id="day">{day}</span>일차 완료했습니다.
+              </p>
               <button
                 id="saveButton"
-                className="min-h-14 w-full rounded-md px-4 text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 bg-primary text-on-primary hover:opacity-90 focus-visible:outline-primary disabled:opacity-70"
+                className="ml-auto min-h-12 min-w-24 rounded-md bg-primary px-4 text-base font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
                 type="button"
                 onClick={handleSaveButton}
                 disabled={saveStatus === "saving"}
                 aria-busy={saveStatus === "saving"}
               >
-                {saveStatus === "saving" ? "기록하는 중…" : "기록하고 복사하기"}
+                {saveStatus === "saving" ? "기록 중…" : "기록하기"}
+              </button>
+            </div>
+          </div>
+          <RecordSheet open={isSaved} day={day} message={sheetMessage} onClose={closeSheet}>
+            {canShare ? (
+              <button
+                type="button"
+                onClick={handleShare}
+                className="min-h-12 min-w-48 rounded-md px-6 text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 bg-[#FEE500] text-[#191919] focus-visible:outline-foreground"
+              >
+                카톡으로 보내기
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={saveStatus === "copyFailed" ? handleRetryCopy : closeSheet}
+                className="min-h-12 min-w-48 rounded-md px-6 text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 bg-primary text-on-primary hover:opacity-90 focus-visible:outline-primary"
+              >
+                {saveStatus === "copyFailed" ? "다시 복사하기" : "확인"}
               </button>
             )}
-            <div className="mt-2 flex min-h-11 gap-2">
-              {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
+            {afterRecord && !isCatchingUp && afterRecord.missed.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  track({ name: "catch_up_clicked", from: "after_record" });
+                  closeSheet();
+                  openPlanAndScroll(() => startCatchUp(afterRecord.missed[0]));
+                }}
+                className="min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                지난 말씀 이어서 읽기 <span className="whitespace-nowrap">({formatMonthDay(afterRecord.missed[0].date)}부터)</span>
+              </button>
+            )}
+            {afterRecord && isCatchingUp && (
+              <div className="flex flex-wrap justify-center">
+                {nextPlan && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeSheet();
+                      openPlanAndScroll(() => startCatchUp(nextPlan));
+                    }}
+                    className="min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    다음 말씀 읽기
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    track({ name: "catch_up_clicked", from: "after_record" });
-                    openPlanAndScroll(() => startCatchUp(afterRecord.missed[0]));
-                  }}
-                  className="min-h-11 flex-1 rounded-md border border-primary bg-surface px-2 text-base font-semibold text-primary [word-break:keep-all] hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  지난 말씀 이어서 읽기 · <span className="whitespace-nowrap">{formatMonthDay(afterRecord.missed[0].date)}부터</span>
-                </button>
-              )}
-              {afterRecord && isCatchingUp && (
-                <>
-                  {nextPlan && (
-                    <button
-                      type="button"
-                      onClick={() => openPlanAndScroll(() => startCatchUp(nextPlan))}
-                      className="min-h-11 flex-1 rounded-md border border-primary bg-surface px-2 text-base font-semibold text-primary [word-break:keep-all] hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                      다음 말씀 읽기
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      afterRecord.todayPlan
-                        ? openPlanAndScroll(() => setCurrentPlan(afterRecord.todayPlan))
-                        : (setCurrentPlan(null), window.scrollTo({ top: 0, behavior: "smooth" }))
+                    closeSheet();
+                    if (afterRecord.todayPlan) openPlanAndScroll(() => setCurrentPlan(afterRecord.todayPlan));
+                    else {
+                      setCurrentPlan(null);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
                     }
-                    className="min-h-11 flex-1 rounded-md px-2 text-base font-semibold text-foreground underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                  >
-                    오늘로 가기
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+                  }}
+                  className="min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  오늘로 가기
+                </button>
+              </div>
+            )}
+          </RecordSheet>
         </div>
       )}
     </div>
