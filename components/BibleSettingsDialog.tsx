@@ -102,7 +102,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     data-theme={draft.theme}
                     data-scheme={schemeOf(draft.theme)}
                     data-font={draft.font}
-                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-28 overflow-hidden rounded-md border border-border bg-background p-3 text-foreground`}
+                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,11rem)] overflow-hidden rounded-md border border-border bg-background p-3 text-foreground`}
                   >
                     {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 함께 머문 사람 수. 숫자와 날짜는 보기용 */}
                     <div className="font-bold">창세기</div>
