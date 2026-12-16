@@ -151,12 +151,14 @@ const Verses = () => {
   return (
     <div className="p-4 text-2xl">
       {/* 번역본·글자 크기처럼 한 번 정하면 잘 안 바꾸는 설정은 성경 설정 창에 모은다 */}
-      <div className="mb-2 flex items-center gap-1.5 text-base">
+      <div className="mb-2 flex items-center justify-end gap-1.5 text-base">
         <button
-          className="mr-auto min-h-11 rounded-md border border-muted px-3 transition hover:bg-surface-muted"
+          className="min-h-11 min-w-11 rounded-md border border-muted transition hover:bg-surface-muted"
           onClick={() => setShowSettings(true)}
+          title="성경 설정"
+          aria-label="성경 설정"
         >
-          ⚙️ 성경 설정
+          ⚙️
         </button>
 
         {/* 재생/중지 버튼 그룹 */}
