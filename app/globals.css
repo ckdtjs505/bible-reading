@@ -40,6 +40,10 @@
 html {
   scrollbar-gutter: stable;
 }
+/* 창 뒤의 어두운 막은 그 자리를 덮지 못해 띠가 남는다. 막(검정 50%)과 같은 색으로 칠한다 */
+html:has([role="dialog"]) {
+  background: color-mix(in srgb, var(--color-background), black);
+}
 
 .bible-text {
   font-family: var(--bible-font), serif;
@@ -49,6 +53,7 @@ body {
   font-family: var(--font-hahmlet), serif;
   color: var(--color-foreground);
   background: var(--color-background);
+  min-height: 100vh; /* 짧은 화면에서도 위 html 색이 아래로 비치지 않게 */
 }
 
 :root {
