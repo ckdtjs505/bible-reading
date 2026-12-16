@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { verseKey } from "@/lib/footprints";
+import { groupMarks, type VerseMark } from "@/lib/verseMarks";
+import { usePlans } from "@/stores/plan";
+import { useReceivedMessages } from "@/stores/todayMessage";
+
+const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
+
+// 화면 오른쪽 끝(스크롤바 자리)에 담은 구절의 위치를 표시한다. 누르면 그 구절로 간다.
+// 휴대폰 스크롤바에는 표시를 넣을 수 없어 따로 겹쳐 그린다
+const VerseMarks = () => {
+  const { currentPlan } = usePlans();
+  const messages = useReceivedMessages((state) => state.messages);
+  const [marks, setMarks] = useState<VerseMark[]>([]);
+  const picked = currentPlan ? messages[currentPlan.date] : undefined;
+
+  useEffect(() => {
+    const update = () => {
+      const pageHeight = document.documentElement.scrollHeight;
+      const found = (picked ?? []).flatMap((ref) => {
+        const id = `verse-${verseKey(ref)}`;
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        if (!rect) return [];
+        const ratio = (rect.top + window.scrollY + rect.height / 2) / pageHeight;
+        return [{ id, label: `${ref.book} ${ref.chapter}:${ref.verse}`, ratio }];
+      });
+      setMarks(groupMarks(found, MARK_HEIGHT / window.innerHeight));
+    };
+    update();
+    // 본문을 불러오거나 글자 크기를 바꾸면 페이지 길이가 달라진다
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [picked]);
+
+  if (marks.length === 0) return null;
+
+  return (
+    <nav aria-label="담은 구절 위치" className="ph-no-capture pointer-events-none fixed inset-y-0 right-0 z-20 w-6">
+      {marks.map(({ id, label, ratio }) => (
+        <button
+          key={id}
+          type="button"
+          aria-label={`담은 구절 ${label}로 가기`}
+          onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          style={{ top: `${ratio * 100}%` }}
+          className="pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span className="h-2.5 w-3 rounded-l-sm border border-r-0 border-muted bg-[var(--app-mark)]" />
+        </button>
+      ))}
+    </nav>
+  );
+};
+
+export default VerseMarks;

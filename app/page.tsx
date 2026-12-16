@@ -9,6 +9,7 @@ import TodayRecordBar from "@/components/TodayRecordBar";
 import SummeryImg from "@/components/summeryImg";
 import TodayReading from "@/components/TodayReading";
 import Verses from "@/components/Verses";
+import VerseMarks from "@/components/VerseMarks";
 import { YoutubeVideo } from "@/components/YoutubeVideo";
 import { useSchedules } from "@/hooks/useSchedules";
 
@@ -56,6 +57,8 @@ export default function Home() {
       <div id="verses">
         <Verses />
       </div>
+
+      <VerseMarks />
 
       <PrayerJournal />
 
