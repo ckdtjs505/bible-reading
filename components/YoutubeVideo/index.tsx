@@ -11,6 +11,7 @@ export const YoutubeVideo = () => {
           className="mx-auto block aspect-video w-full max-w-[35rem]"
           src={`https://www.youtube.com/embed/${currentPlan.videoId}`}
           title="오늘의 성경 해설 영상"
+          allowFullScreen
         ></iframe>
       </div>
     )
