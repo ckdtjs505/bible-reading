@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
+import Link from "next/link";
+import dbConnect from "@/lib/db";
+import { kstDateKey, planOnKey } from "@/lib/planDays";
+import { planShareCard, shareCard } from "@/lib/shareCard";
+import Schedule from "@/models/Schedule";
+import type { ScheduleItem } from "@/type/biblePlan";
+
+// 카카오톡이 첫 화면 링크를 읽어 갈 때만 대신 주는 화면(next.config.ts). 사람은 미리 만든 첫 화면을 그대로 본다.
+// 미리 만들어 두면 카드의 날짜가 배포한 날에 멈춘다
+export const dynamic = "force-dynamic";
+
+// 날짜마다 따로 기억해 자정에 바로 바뀐다. 관리자가 고친 일정은 한 시간 안에 반영된다
+const getPlan = unstable_cache(
+  async (date: string) => {
+    await dbConnect();
+    return planOnKey(date, await Schedule.find({ date }).sort({ index: 1 }).lean<ScheduleItem[]>());
+  },
+  ["share-card-plan"],
+  { revalidate: 3600 },
+);
+
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    return { openGraph: planShareCard(await getPlan(kstDateKey(new Date()))) };
+  } catch (error) {
+    console.error("Failed to build share card:", error);
+    return { openGraph: shareCard };
+  }
+}
+
+export default function SharePage() {
+  return <Link href="/">함온성</Link>;
+}
