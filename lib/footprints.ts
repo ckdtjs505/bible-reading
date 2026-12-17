@@ -1,11 +1,11 @@
 import { bookKeyNumber } from "../constants/bibleNumber.ts";
 
-export type VerseRef = { book: string; chapter: number; verse: number };
-export type SavedVerse = VerseRef & { content: string };
+type VerseRef = { book: string; chapter: number; verse: number };
+type SavedVerse = VerseRef & { content: string };
 // /api/mywords가 주는 기록. year·index는 일정 분량, Timestamp는 담은 날(한국 시간 "2026. 3. 5")
-export type WordRecord = { year: string; index: string; Timestamp: string; myMessage: string };
+type WordRecord = { year: string; index: string; Timestamp: string; myMessage: string };
 // label: 이 절 아래에 "…나도 여기 머물렀어요" 문구를 다는지
-export type Footprint = { year: number; month: number; label: boolean };
+type Footprint = { year: number; month: number; label: boolean };
 
 export const verseKey = ({ book, chapter, verse }: VerseRef) => `${book}-${chapter}-${verse}`;
 
@@ -67,7 +67,7 @@ export const findFootprints = (
 };
 
 // 이만큼 이상이 담은 절만 사람 수를 보여 준다. 한두 사람이면 누가 담았는지 짐작될 수 있다
-export const SHARED_MIN_PEOPLE = 3;
+const SHARED_MIN_PEOPLE = 3;
 
 export type SharedVerse = VerseRef & { count: number };
 

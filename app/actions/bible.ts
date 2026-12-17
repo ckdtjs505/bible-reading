@@ -6,75 +6,22 @@ import { newBible } from "@/constants/newBible";
 import { newHangleBible } from "@/constants/newHangulBible";
 import { Verse } from "@/type/biblePlan";
 
-export type DailyVeserParams = {
+type DailyVerseParams = {
     book: string;
     start: number;
     end: number;
     bible: string;
 };
 
-type Response = Verse[];
+export const getDailyVerse = async ({ bible, book, start, end }: DailyVerseParams): Promise<Verse[]> => {
+    const bookNumber = bookKeyNumber(book);
+    const verses = bible === "woorimal" ? koreanBible : bible === "newHangul" ? newHangleBible : newBible;
 
-export const getDailyVerse = async ({
-    bible,
-    book,
-    start,
-    end,
-}: DailyVeserParams): Promise<Response> => {
-    try {
-        const bookNumber = bookKeyNumber(book);
-
-        const result: Verse[] = [];
-
-        if (bible === "woorimal") {
-            koreanBible.forEach(({ book, chapter, content, verse }) => {
-                // book - 어떤 성경인지
-                if (
-                    bookNumber == Number(book) &&
-                    start <= Number(chapter) &&
-                    end >= Number(chapter)
-                ) {
-                    result.push({
-                        chapter: Number(chapter),
-                        verse: Number(verse),
-                        message: content,
-                    });
-                }
-            });
-        } else if (bible == "newHangul") {
-            newHangleBible.forEach(({ book, chapter, content, verse }) => {
-                // book - 어떤 성경인지
-                if (
-                    bookNumber == Number(book) &&
-                    start <= Number(chapter) &&
-                    end >= Number(chapter)
-                ) {
-                    result.push({
-                        chapter: Number(chapter),
-                        verse: Number(verse),
-                        message: content,
-                    });
-                }
-            });
-        } else {
-            newBible.forEach(({ book, chapter, content, verse }) => {
-                // book - 어떤 성경인지
-                if (
-                    bookNumber == Number(book) &&
-                    start <= Number(chapter) &&
-                    end >= Number(chapter)
-                ) {
-                    result.push({
-                        chapter: Number(chapter),
-                        verse: Number(verse),
-                        message: content,
-                    });
-                }
-            });
-        }
-
-        return result;
-    } catch (e) {
-        throw e;
-    }
+    return verses
+        .filter((v) => Number(v.book) === bookNumber && start <= Number(v.chapter) && Number(v.chapter) <= end)
+        .map(({ chapter, verse, content }) => ({
+            chapter: Number(chapter),
+            verse: Number(verse),
+            message: content,
+        }));
 };

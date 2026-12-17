@@ -1,20 +1,16 @@
 import type { Plan, ScheduleItem } from "@/type/biblePlan";
-
-const KST_OFFSET = 9 * 60 * 60 * 1000;
+import { formatKstDate } from "./readingRecord.ts";
 
 // 일정의 date와 같은 모양(0을 채우지 않음): 2026-1-5
 export const toDateKey = (date: Date) =>
   `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
 // 기기 시간대와 상관없이 한국 시간 기준 오늘
-export const kstDateKey = (now: Date) => {
-  const kst = new Date(now.getTime() + KST_OFFSET);
-  return `${kst.getUTCFullYear()}-${kst.getUTCMonth() + 1}-${kst.getUTCDate()}`;
-};
+export const kstDateKey = (now: Date) => formatKstDate(now).replaceAll(". ", "-");
 
-// "2026-1-5"끼리 앞뒤를 비교할 수 있는 수: 20260105
-export const dateNum = (key: string) => {
-  const [year, month, day] = key.split("-").map(Number);
+// "2026-1-5"와 "2026. 1. 5"를 앞뒤를 비교할 수 있는 같은 수(20260105)로 바꾼다
+export const dateNum = (date: string) => {
+  const [year, month, day] = date.match(/\d+/g)!.map(Number);
   return year * 10000 + month * 100 + day;
 };
 

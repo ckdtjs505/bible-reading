@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-
 /**
  * Global is used here to maintain a cached connection across hot reloads
  * in development. This prevents connections growing exponentially
@@ -13,7 +12,6 @@ interface MongooseCache {
 }
 
 declare global {
-    // eslint-disable-next-line no-var
     var mongoose: MongooseCache;
 }
 
@@ -43,9 +41,7 @@ async function dbConnect() {
             maxPoolSize: 5,
         };
 
-        cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
-            return mongoose;
-        });
+        cached.promise = mongoose.connect(MONGODB_URI, opts);
     }
 
     try {

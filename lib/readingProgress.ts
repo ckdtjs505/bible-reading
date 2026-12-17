@@ -1,3 +1,5 @@
+import { dateNum } from "./planDays.ts";
+
 export type ReadingDay = { date: string; daycount: string };
 export type MemberProgress = {
   name: string;
@@ -57,25 +59,19 @@ export const formatRange = (start: string | number, end: string | number) => {
 
 export const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
 
-// "2026-1-5"와 "2026. 1. 5"를 같은 숫자(20260105)로 바꿔 앞뒤를 비교한다
-export const dateKey = (date: string) => {
-  const [year, month, day] = date.match(/\d+/g)!.map(Number);
-  return year * 10000 + month * 100 + day;
-};
-
 const STOPPED_FROM = 3;
 const STOPPED_TO = 12; // 월~토 두 주
 
 // 오늘은 아직 읽을 수 있으므로 놓친 날로 세지 않는다
 export const buildOverview = (days: ReadingDay[], members: MemberProgress[], today: string) => {
-  const todayKey = dateKey(today);
-  const keys = days.map(({ date }) => dateKey(date));
+  const todayKey = dateNum(today);
+  const keys = days.map(({ date }) => dateNum(date));
   const counts = days.map(() => 0);
   members.forEach(({ completedDays }) => completedDays.forEach((day) => counts[day]++));
 
   const pastDays = keys.filter((key) => key < todayKey).length;
   const withMissed = members.map((member) => {
-    const last = dateKey(member.lastActive);
+    const last = dateNum(member.lastActive);
     // 미리 읽어 둔 날은 놓친 날이 아니다
     const done = new Set(member.completedDays);
     return { ...member, missed: keys.filter((key, i) => key > last && key < todayKey && !done.has(i)).length };

@@ -26,7 +26,7 @@ const safeCancel = () => {
   }
 };
 
-export interface TTSChunk {
+interface TTSChunk {
   text: string;
   start: number;
   end: number;

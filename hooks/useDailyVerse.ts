@@ -1,15 +1,16 @@
 import { getDailyVerse } from "@/app/actions/bible";
+import type { Bible } from "@/stores/verses";
 import { Plan, Verse } from "@/type/biblePlan";
 import { useQuery } from "@tanstack/react-query";
 
-interface DailyVerseData {
+export interface DailyVerseData {
     book: string;
     verses: Verse[];
 }
 
 export const useDailyVerse = (
     currentPlan: Plan | null | undefined,
-    bibleVersion: "revised" | "woorimal" | "newHangul" = "revised"
+    bibleVersion: Bible = "revised"
 ) => {
     return useQuery({
         queryKey: ["dailyVerse", currentPlan?.date, bibleVersion],

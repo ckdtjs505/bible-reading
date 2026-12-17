@@ -15,11 +15,13 @@ A website that helps you read through the Bible in year.
 ## Project structure
 
 ```
-$PRJECT_ROOT
-├── app           # Page files
+$PROJECT_ROOT
+├── app           # Page and API files
 ├── components    # React component files
 ├── constants     # Bible files
-├── page          # API files
+├── hooks         # React hooks
+├── lib           # Shared logic
+├── models        # MongoDB models
 ├── stores        # Zustand files
 └── type          # Type files
 ```

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { dateKey, groupByMonth, type MemberProgress, type ReadingDay } from "@/lib/readingProgress";
+import { dateNum } from "@/lib/planDays";
+import { groupByMonth, type MemberProgress, type ReadingDay } from "@/lib/readingProgress";
 
 interface AdminStatusClientProps {
   year: string;
@@ -28,7 +29,7 @@ export default function AdminStatusClient({ year, years, days, members }: AdminS
 
   const months = groupByMonth(days);
   const shown = members.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()));
-  if (sort === "recent") shown.sort((a, b) => dateKey(b.lastActive) - dateKey(a.lastActive));
+  if (sort === "recent") shown.sort((a, b) => dateNum(b.lastActive) - dateNum(a.lastActive));
   if (sort === "name") shown.sort((a, b) => a.name.localeCompare(b.name, "ko"));
 
   return (

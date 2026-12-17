@@ -7,7 +7,6 @@ import { useReceivedMessages } from "@/stores/todayMessage";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
 import { getLocalStorage, setLocalStorage } from "@/utils/localstorage";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import useDialogStore from "@/stores/dialogStore";
 
@@ -18,6 +17,10 @@ import RecordSheet from "@/components/RecordSheet";
 import { formatMonthDay, openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 
 type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "copyBlocked" | "noMessage";
+
+// 기록 뒤 창에서 다음 갈 곳을 고르는 글자 버튼
+const SHEET_LINK =
+  "min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
 // 카카오톡 인앱 브라우저 등 Clipboard API가 막힌 곳을 위해 execCommand로 한 번 더 시도한다
 const copyText = async (text: string) => {
@@ -93,10 +96,7 @@ const PrayerJournal = () => {
     setRecordsError,
     recordsRetry,
   } = useUserInfo();
-  const [isShowPlayForUserCheckBox, setIsShowPlayForUserCheckBox] =
-    useState(false);
-
-  const router = useRouter();
+  const [isShowPlayForUserCheckBox, setIsShowPlayForUserCheckBox] = useState(false);
   const [isShowPray, setIsShowPray] = useState(false);
   // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
   const { drafts, setDraft } = usePrayerDraft();
@@ -118,17 +118,9 @@ const PrayerJournal = () => {
     setToast("");
   }, [currentPlan?.index, userName]);
 
-  const formatDay = (daycount: number): number => {
-    return daycount;
-  }
-
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsShowPlayForUserCheckBox(
-        getLocalStorage<boolean>("isShowPlayForUserCheckBox") || false,
-      );
-      setIsShowPray(getLocalStorage<boolean>("isShowPray") || false);
-    }
+    setIsShowPlayForUserCheckBox(getLocalStorage<boolean>("isShowPlayForUserCheckBox") || false);
+    setIsShowPray(getLocalStorage<boolean>("isShowPray") || false);
   }, []);
 
   useEffect(() => {
@@ -155,7 +147,7 @@ const PrayerJournal = () => {
         isStale = true;
       };
     }
-  }, [userName, router, hasHydrated, recordsRetry, setCompletedIndexList, setRecordsError]);
+  }, [userName, hasHydrated, recordsRetry, setCompletedIndexList, setRecordsError]);
 
   const currentMessages = currentPlan ? (messages[currentPlan.date] || []) : [];
 
@@ -172,14 +164,10 @@ const PrayerJournal = () => {
   );
 
   sortedMessageEntries.forEach(([, msgs]) => {
-    msgs.sort((a, b) => {
-      if (a.chapter !== b.chapter) {
-        return a.chapter - b.chapter;
-      }
-      return a.verse - b.verse;
-    });
+    msgs.sort((a, b) => a.chapter - b.chapter || a.verse - b.verse);
   });
 
+  const day = Number(currentPlan?.daycount || 0);
 
   const handleSaveButton = async () => {
     if (!currentPlan || saveStatus === "saving") return;
@@ -192,7 +180,7 @@ const PrayerJournal = () => {
         const verses = msgs.map(({ chapter, verse, content }) => `${chapter}:${verse} ${content}`).join("\n");
         return `${book}\n${verses}`;
       })
-      .join("\n\n") || "";
+      .join("\n\n");
     // 말씀 없이 '완료'만 단톡방에 올라가지 않게, 구절을 하나 이상 담아야 기록한다
     if (!myMessage) {
       setSaveStatus("noMessage");
@@ -207,7 +195,7 @@ const PrayerJournal = () => {
       `🌸 이름 : ${userName} \n\n` +
       `📖 오늘 내게 주신 말씀 \n${myMessage}\n\n` +
       (isShowPray ? `🙏 한줄기도 \n${pray} \n\n` : "") +
-      `제 ${formatDay(Number(currentPlan.daycount))}일차 완료했습니다.`;
+      `제 ${day}일차 완료했습니다.`;
 
     setLastCopyData(copyData);
     setSaveStatus("saving");
@@ -218,7 +206,7 @@ const PrayerJournal = () => {
     const saving = saveRecord({
       name: userName,
       pray: isShowPray ? pray : "",
-      myMessage: myMessage,
+      myMessage,
       prayForUser: isShowPlayForUserCheckBox ? prayForUser : "",
       year: currentPlan.date.split("-")[0],
       index: currentPlan.index,
@@ -255,7 +243,6 @@ const PrayerJournal = () => {
   };
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  const day = formatDay(Number(currentPlan?.daycount || 0));
   const isSaved = saveStatus === "done" || saveStatus === "copyFailed" || saveStatus === "copyBlocked";
   const closeSheet = () => setSaveStatus("idle");
   const sheetMessage =
@@ -406,7 +393,7 @@ const PrayerJournal = () => {
                   closeSheet();
                   openPlanAndScroll(() => startCatchUp(afterRecord.missed[0]));
                 }}
-                className="min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                className={SHEET_LINK}
               >
                 지난 말씀 이어서 읽기 <span className="whitespace-nowrap">({formatMonthDay(afterRecord.missed[0].date)}부터)</span>
               </button>
@@ -420,7 +407,7 @@ const PrayerJournal = () => {
                       closeSheet();
                       openPlanAndScroll(() => startCatchUp(nextPlan));
                     }}
-                    className="min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                    className={SHEET_LINK}
                   >
                     다음 말씀 읽기
                   </button>
@@ -435,7 +422,7 @@ const PrayerJournal = () => {
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }
                   }}
-                  className="min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  className={SHEET_LINK}
                 >
                   오늘로 가기
                 </button>

@@ -64,27 +64,10 @@ body {
   background: var(--color-background);
 }
 
-:root {
-  --reading-color: #ffafcc; /* 오늘 읽어야 할 말씀의 색상 */
-  --read-color: #cbf1f5; /* 이미 읽은 말씀의 색상 */
-}
-
-.highlight {
-  background-color: yellow;
-}
-
 #userContent {
   font-size: large;
   text-align: left;
   top: 0;
-}
-
-
-#nameInput {
-}
-
-#prayOption {
-  border-bottom: 1px solid;
 }
 
 @keyframes sheet-up {

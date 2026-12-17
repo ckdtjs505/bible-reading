@@ -1,6 +1,7 @@
 import Link from "next/link";
 import dbConnect from "@/lib/db";
-import { buildOverview, buildProgress, cleanBook, dateKey, formatRange } from "@/lib/readingProgress";
+import { dateNum } from "@/lib/planDays";
+import { buildOverview, buildProgress, cleanBook, formatRange } from "@/lib/readingProgress";
 import { formatKstDate } from "@/lib/readingRecord";
 import { getKstToday } from "@/lib/server-utils";
 import ReadingRecord from "@/models/ReadingRecord";
@@ -39,7 +40,7 @@ export default async function AdminDashboard() {
       .filter((r) => r.date === date)
       .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`)
       .join(", ");
-  const next = readings.find(({ date }) => dateKey(date) > dateKey(today));
+  const next = readings.find(({ date }) => dateNum(date) > dateNum(today));
   const maxCount = Math.max(1, ...recentDays.map(({ count }) => count));
 
   return (

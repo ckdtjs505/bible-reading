@@ -4,7 +4,7 @@ import { persist } from "zustand/middleware";
 /**
  * 오늘 내게 주신 말씀.
  */
-export interface TodayMessage {
+interface TodayMessage {
   book: string;
   chapter: number;
   verse: number;

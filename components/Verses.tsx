@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useDailyVerse } from "@/hooks/useDailyVerse";
+import { useDailyVerse, type DailyVerseData } from "@/hooks/useDailyVerse";
 import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
@@ -15,7 +15,32 @@ import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/BibleSettingsDialog";
 import useUserInfo from "@/stores/userInfo";
 import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
+import { cleanBook } from "@/lib/readingProgress";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
+
+type Bounds = { start: number; end: number };
+
+// 듣기로 읽을 글. 책 이름과 절마다 한 조각이고, verseBounds는 절이 전체 글에서 차지하는 자리다
+const buildSpeech = (content: DailyVerseData[]) => {
+  let text = "";
+  const chunks: (Bounds & { text: string })[] = [];
+  const verseBounds = new Map<string, Bounds>();
+  const add = (chunk: string): Bounds => {
+    const bounds = { start: text.length, end: text.length + chunk.length };
+    chunks.push({ text: chunk, ...bounds });
+    text += chunk;
+    return bounds;
+  };
+
+  content.forEach(({ book, verses }, bookIndex) => {
+    add(`${cleanBook(book)}. `);
+    verses.forEach(({ chapter, verse, message }, i) => {
+      const isLast = bookIndex === content.length - 1 && i === verses.length - 1;
+      verseBounds.set(toVerseKey({ book, chapter, verse }), add(`${message}${isLast ? "" : " "}`));
+    });
+  });
+  return { text, chunks, verseBounds };
+};
 
 const Verses = () => {
   const fontLevel = useStore(useFontLevel, (state) => state.fontLevel);
@@ -30,7 +55,7 @@ const Verses = () => {
 
   const tts = useTTS();
   const [showTTS, setShowTTS] = useState(false);
-  const [verseIndexMap, setVerseIndexMap] = useState<Map<string, { start: number; end: number }>>(new Map());
+  const [verseIndexMap, setVerseIndexMap] = useState<Map<string, Bounds>>(new Map());
   const activeVerseIdRef = useRef<string | null>(null);
 
   // 날짜(currentPlan)나 성경 버전이 바뀔 때 기존 TTS 재생을 취소하고 컨트롤 바를 숨김처리합니다.
@@ -105,32 +130,6 @@ const Verses = () => {
   });
   const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [toVerseKey(v), v.count]));
 
-  const handleToggleMessage = ({
-    book,
-    chapter,
-    verse,
-    content,
-  }: {
-    book: string;
-    chapter: number;
-    verse: number;
-    content: string;
-  }) => {
-    // ID(권, 장, 절)를 기반으로 메시지가 존재하는지 확인
-    if (!currentPlan) return;
-
-    const isSelected = messages?.[currentPlan.date]?.some(
-      (msg) =>
-        msg.book === book && msg.chapter === chapter && msg.verse === verse,
-    );
-
-    if (isSelected) {
-      removeMessage(currentPlan.date, { book, chapter, verse });
-    } else {
-      addMessage(currentPlan.date, { book, chapter, verse, content });
-    }
-  };
-
   if (currentPlan === undefined || isLoading) return <VersesSkeleton />;
 
   if (!currentPlan || currentPlan.index === "-1") {
@@ -160,50 +159,9 @@ const Verses = () => {
                 setShowTTS(false);
               } else {
                 if (!content || content.length === 0) return;
-                let accumulatedText = "";
-                const newVerseIndexMap = new Map<string, { start: number; end: number }>();
-                const ttsChunks: { text: string; start: number; end: number }[] = [];
-
-                content.forEach((c, cIdx) => {
-                  const bookIntro = c.book.replaceAll('\\n', '');
-                  const introText = `${bookIntro}. `;
-                  ttsChunks.push({
-                    text: introText,
-                    start: accumulatedText.length,
-                    end: accumulatedText.length + introText.length
-                  });
-                  accumulatedText += introText;
-
-                  c.verses?.forEach((v, vIdx) => {
-                    const startIdx = accumulatedText.length;
-                    let vText = `${v.message}`;
-
-                    if (vIdx !== c.verses.length - 1) {
-                      vText += " ";
-                    } else if (cIdx !== content.length - 1) {
-                      vText += " ";
-                    }
-
-                    ttsChunks.push({
-                      text: vText,
-                      start: startIdx,
-                      end: startIdx + vText.length
-                    });
-
-                    accumulatedText += vText;
-
-                    newVerseIndexMap.set(`${c.book}-${v.chapter}-${v.verse}`, {
-                      start: startIdx,
-                      end: accumulatedText.length
-                    });
-                  });
-                });
-
-                setVerseIndexMap(newVerseIndexMap);
-                const isSuccess = tts.play(accumulatedText, ttsChunks);
-                if (isSuccess) {
-                  setShowTTS(true);
-                }
+                const { text, chunks, verseBounds } = buildSpeech(content);
+                setVerseIndexMap(verseBounds);
+                if (tts.play(text, chunks)) setShowTTS(true);
               }
             }}
             title={tts.isPlaying ? "듣기 중지" : "말씀 듣기"}
@@ -223,7 +181,7 @@ const Verses = () => {
               <div key={idx} className={idx > 0 ? "mt-[2.5em]" : ""}>
                 <div className="flex items-center justify-between gap-2 font-bold">
                   {/* 글자를 키워도 버튼 옆에서 책 이름이 꺾이지 않게 크기를 묶는다 */}
-                  <h2 className="text-[length:min(1.2em,1.5rem)] leading-snug">{book.replaceAll('\\n', '')}</h2>
+                  <h2 className="text-[length:min(1.2em,1.5rem)] leading-snug">{cleanBook(book)}</h2>
                   {idx === 0 && controls}
                 </div>
                 {idx === 0 && (
@@ -232,7 +190,7 @@ const Verses = () => {
                   </p>
                 )}
                 {verses?.map(({ chapter, verse, message }, index) => {
-                  const verseKey = `${book}-${chapter}-${verse}`;
+                  const verseKey = toVerseKey({ book, chapter, verse });
                   const bounds = verseIndexMap.get(verseKey);
                   const isReading =
                     tts.isPlaying &&
@@ -244,6 +202,10 @@ const Verses = () => {
                       (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
                     ),
                   );
+                  const toggle = () => {
+                    if (isSelected) removeMessage(currentPlan.date, { book, chapter, verse });
+                    else addMessage(currentPlan.date, { book, chapter, verse, content: message || "" });
+                  };
                   const footprint = footprints.get(verseKey);
                   const sharedCount = shared.get(verseKey);
 
@@ -266,24 +228,12 @@ const Verses = () => {
                             ${isSelected ? "select" : ""}
                             ${isReading ? "underline decoration-primary decoration-2 underline-offset-4 bg-primary-soft transition-colors" : footprint ? "underline decoration-dotted decoration-primary decoration-2 underline-offset-[0.3em]" : ""}
                           `}
-                          onClick={() =>
-                            handleToggleMessage({
-                              book,
-                              chapter,
-                              verse,
-                              content: message || "",
-                            })
-                          }
+                          onClick={toggle}
                           onKeyDown={(e) => {
                             // 키보드로도 구절을 담고 뺄 수 있게 한다. 스페이스바는 화면이 내려가지 않게 막는다
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
-                              handleToggleMessage({
-                                book,
-                                chapter,
-                                verse,
-                                content: message || "",
-                              });
+                              toggle();
                             }
                           }}
                         >

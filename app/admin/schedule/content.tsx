@@ -2,18 +2,24 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { toDateKey } from '@/lib/planDays';
+import type { ScheduleItem } from '@/type/biblePlan';
 
-type PlanItem = {
-    index: string;
-    daycount: string;
-    date: string;
-    lang: string;
-    book: string;
-    start: string;
-    end: string;
-    img: string;
-    videoId: string;
-};
+type PlanItem = Omit<ScheduleItem, '_id' | 'year'>;
+
+// 표의 칸 순서
+const COLUMNS: { key: keyof PlanItem; label: string; minWidth: string; placeholder?: string }[] = [
+    { key: 'index', label: 'Index', minWidth: 'min-w-[60px]' },
+    { key: 'daycount', label: 'DayCnt', minWidth: 'min-w-[60px]' },
+    { key: 'date', label: 'Date', minWidth: 'min-w-[100px]', placeholder: 'YYYY-M-D' },
+    { key: 'lang', label: 'Lang', minWidth: 'min-w-[60px]' },
+    { key: 'book', label: 'Book', minWidth: 'min-w-[80px]' },
+    { key: 'start', label: 'Start', minWidth: 'min-w-[60px]' },
+    { key: 'end', label: 'End', minWidth: 'min-w-[60px]' },
+    { key: 'img', label: 'Image URL', minWidth: 'min-w-[150px]' },
+    { key: 'videoId', label: 'Video ID', minWidth: 'min-w-[100px]' },
+];
+const TH = 'px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider';
 
 export default function ScheduleContent() {
     const searchParams = useSearchParams();
@@ -28,7 +34,7 @@ export default function ScheduleContent() {
         key: keyof PlanItem;
         direction: 'asc' | 'desc';
     };
-    const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'index', direction: 'asc' });
+    const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'index', direction: 'asc' });
 
     // Fetch initial data
     useEffect(() => {
@@ -52,15 +58,13 @@ export default function ScheduleContent() {
 
     const handleSort = (key: keyof PlanItem) => {
         let direction: 'asc' | 'desc' = 'asc';
-        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
             direction = 'desc';
         }
         setSortConfig({ key, direction });
     };
 
     const sortedSchedule = [...schedule].sort((a, b) => {
-        if (!sortConfig) return 0;
-
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
 
@@ -78,20 +82,8 @@ export default function ScheduleContent() {
     });
 
     const handleAddRow = () => {
-        // Find the max index from all items, not just the last one (since they might be sorted alphabetically)
-        const maxIndex = schedule.reduce((max, item) => {
-            const current = Number(item.index);
-            return current > max ? current : max;
-        }, 0);
-
-        const newIndex = String(maxIndex + 1);
-
-        // Find the max daycount as well for consistency
-        const maxDayCount = schedule.reduce((max, item) => {
-            const current = Number(item.daycount);
-            return current > max ? current : max;
-        }, 0);
-        const newDayCount = String(maxDayCount + 1);
+        const maxOf = (key: 'index' | 'daycount') => Math.max(0, ...schedule.map((item) => Number(item[key]) || 0));
+        const maxIndex = maxOf('index');
 
         // Find the item with the max index to use as the previous item (for copying book, date, etc.)
         const lastItem = schedule.find((item) => Number(item.index) === maxIndex);
@@ -101,14 +93,14 @@ export default function ScheduleContent() {
         if (lastItem && lastItem.date) {
             const dateObj = new Date(lastItem.date);
             dateObj.setDate(dateObj.getDate() + 1);
-            newDate = `${dateObj.getFullYear()}-${dateObj.getMonth() + 1}-${dateObj.getDate()}`;
+            newDate = toDateKey(dateObj);
         }
 
         setSchedule([
             ...schedule,
             {
-                index: newIndex,
-                daycount: newDayCount,
+                index: String(maxIndex + 1),
+                daycount: String(maxOf('daycount') + 1),
                 date: newDate,
                 lang: "kor", // default
                 book: lastItem ? lastItem.book : "창세기",
@@ -184,112 +176,28 @@ export default function ScheduleContent() {
                 <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                         <tr>
-                            <th onClick={() => handleSort('index')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[60px] cursor-pointer hover:bg-gray-100">
-                                Index {sortConfig?.key === 'index' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('daycount')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[60px] cursor-pointer hover:bg-gray-100">
-                                DayCnt {sortConfig?.key === 'daycount' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('date')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[100px] cursor-pointer hover:bg-gray-100">
-                                Date {sortConfig?.key === 'date' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('lang')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[60px] cursor-pointer hover:bg-gray-100">
-                                Lang {sortConfig?.key === 'lang' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('book')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[80px] cursor-pointer hover:bg-gray-100">
-                                Book {sortConfig?.key === 'book' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('start')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[60px] cursor-pointer hover:bg-gray-100">
-                                Start {sortConfig?.key === 'start' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('end')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[60px] cursor-pointer hover:bg-gray-100">
-                                End {sortConfig?.key === 'end' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('img')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[150px] cursor-pointer hover:bg-gray-100">
-                                Image URL {sortConfig?.key === 'img' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th onClick={() => handleSort('videoId')} className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[100px] cursor-pointer hover:bg-gray-100">
-                                Video ID {sortConfig?.key === 'videoId' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
-                            </th>
-                            <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[60px]">Action</th>
+                            {COLUMNS.map(({ key, label, minWidth }) => (
+                                <th key={key} onClick={() => handleSort(key)} className={`${TH} ${minWidth} cursor-pointer hover:bg-gray-100`}>
+                                    {label} {sortConfig.key === key && (sortConfig.direction === 'asc' ? '▲' : '▼')}
+                                </th>
+                            ))}
+                            <th className={`${TH} min-w-[60px]`}>Action</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                         {sortedSchedule.map((item) => (
                             <tr key={item.index}>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.index}
-                                        onChange={(e) => handleChange(item.index, 'index', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.daycount}
-                                        onChange={(e) => handleChange(item.index, 'daycount', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.date}
-                                        onChange={(e) => handleChange(item.index, 'date', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                        placeholder="YYYY-M-D"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.lang}
-                                        onChange={(e) => handleChange(item.index, 'lang', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.book}
-                                        onChange={(e) => handleChange(item.index, 'book', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.start}
-                                        onChange={(e) => handleChange(item.index, 'start', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.end}
-                                        onChange={(e) => handleChange(item.index, 'end', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.img}
-                                        onChange={(e) => handleChange(item.index, 'img', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
-                                <td className="px-2 py-2">
-                                    <input
-                                        type="text"
-                                        value={item.videoId}
-                                        onChange={(e) => handleChange(item.index, 'videoId', e.target.value)}
-                                        className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
-                                    />
-                                </td>
+                                {COLUMNS.map(({ key, placeholder }) => (
+                                    <td key={key} className="px-2 py-2">
+                                        <input
+                                            type="text"
+                                            value={item[key]}
+                                            onChange={(e) => handleChange(item.index, key, e.target.value)}
+                                            className="border border-gray-300 rounded px-1 py-1 w-full text-sm"
+                                            placeholder={placeholder}
+                                        />
+                                    </td>
+                                ))}
                                 <td className="px-2 py-2 text-center">
                                     <button
                                         onClick={() => handleRemoveRow(item.index)}

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 // 날짜별로 쓰던 기도 초안
-export interface PrayerDraft {
+interface PrayerDraft {
   pray: string;
   prayForUser: string;
   updatedAt: number;

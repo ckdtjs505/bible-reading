@@ -2,7 +2,7 @@
 
 import { usePlans } from "@/stores/plan";
 
-const SummeryImg = () => {
+const SummaryImg = () => {
   const { currentPlan } = usePlans();
 
   return (
@@ -15,4 +15,4 @@ const SummeryImg = () => {
   );
 };
 
-export default SummeryImg;
+export default SummaryImg;

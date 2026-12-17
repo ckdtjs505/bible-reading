@@ -8,7 +8,7 @@ import MyWordsDialog from "@/components/MyWordsDialog";
 import PrayerJournal from "@/components/PrayerJournal";
 import ScrollButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
-import SummeryImg from "@/components/summeryImg";
+import SummaryImg from "@/components/SummaryImg";
 import TodayReading from "@/components/TodayReading";
 import Verses from "@/components/Verses";
 import VerseMarks from "@/components/VerseMarks";
@@ -35,7 +35,7 @@ export default function Home() {
           {/* 영상과 요약 그림은 오늘 본문에 대한 설명이라 본문보다 먼저 둔다 */}
           <YoutubeVideo />
 
-          <SummeryImg />
+          <SummaryImg />
 
           <div id="verses">
             <Verses />

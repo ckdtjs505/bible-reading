@@ -2,6 +2,7 @@
 "use client";
 
 import { readPlanByWeek } from "@/constants/readingPlanByWeek";
+import { toDateKey } from "@/lib/planDays";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 type Status = "O" | "X" | " ";
@@ -52,9 +53,7 @@ const ReadingStatus = () => {
   useEffect(() => {
     const fetchDayCount = async () => {
       try {
-        const today = new Date();
-        const formattedDate = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
-        const res = await fetch(`/api/schedule?date=${formattedDate}`);
+        const res = await fetch(`/api/schedule?date=${toDateKey(new Date())}`);
         const data = await res.json();
 
         if (Array.isArray(data) && data.length > 0) {

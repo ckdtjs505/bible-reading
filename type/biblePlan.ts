@@ -1,8 +1,3 @@
-import { bookCode } from "@/constants/bibleCode";
-
-type Book = keyof typeof bookCode; // 키 타입
-export type BookCode = (typeof bookCode)[Book]; // 값 타입
-
 // Raw data from DB/API
 export type ScheduleItem = {
   _id?: string; // MongoDB ID
@@ -40,5 +35,3 @@ export type Verse = {
   verse: number;
   message?: string;
 };
-
-export type Bible = "revised" | "woorimal";
