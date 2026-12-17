@@ -25,7 +25,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 1. **읽기 일정과 관리자 계정**
    - `lib/db.ts`가 연결을 `global.mongoose`에 캐시한다. 모든 API 라우트는 먼저 `dbConnect()`를 부른다.
    - 모델은 `models/`(`Schedule`, `Admin`)에 있다. Schedule 필드는 `daycount`, `index`, `year`까지 전부 문자열이다.
-   - `date`는 0을 채우지 않은 형식(`2026-1-5`)이다. `lib/server-utils.ts`의 `getKstToday`가 "오늘"을 한국 시간(UTC+9) 기준으로 구한다.
+   - `date`는 0을 채우지 않은 형식(`2026-1-5`)이다. `lib/readingRecord.ts`의 `getKstToday`가 "오늘"을 한국 시간(UTC+9) 기준으로 구한다.
    - 함온성 데이(온라인으로 만나는 날)는 `book`을 `함온성데이`로, `daycount`, `start`, `end`를 빈칸으로 넣는다. 일차와 읽는 날로 세지 않고 달력과 첫 화면에 이름만 보인다.
    - 일정은 관리자 화면(`/admin/schedule`)에서 넣고 고친다.
 2. **읽기 기록**(`models/ReadingRecord.ts`): 사람별 읽음, 말씀("내 말씀"), 기도
@@ -42,7 +42,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 - **클라이언트 상태**:
   - 서버 데이터는 TanStack Query(`components/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.
   - UI와 사용자 상태는 `stores/`의 Zustand 스토어에 둔다.
-  - persist 스토어는 SSR 불일치를 피하려고 `stores/useStore.ts` 헬퍼나 `_hasHydrated` 플래그를 쓴다.
+  - persist 스토어는 SSR 불일치를 피하려고 `hooks/useStore.ts` 헬퍼나 `_hasHydrated` 플래그를 쓴다.
 - **홈 화면**(`app/page.tsx`)은 클라이언트 페이지 하나로, 달력·영상·요약 이미지·본문·기도 일지·다이얼로그를 이어 붙인다.
   - 카카오톡 같은 로봇이 `/`를 읽어 가면 `next.config.ts`가 `/share`로 돌려, 공유 카드(OG)에 그날 말씀을 넣는다(`lib/shareCard.ts`). 사람은 미리 만든 홈 화면을 본다.
 - **관리자**(`/admin`, 일정 편집):

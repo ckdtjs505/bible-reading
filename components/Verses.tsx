@@ -6,7 +6,7 @@ import { useDailyVerse, type DailyVerseData } from "@/hooks/useDailyVerse";
 import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
-import useStore from "@/stores/useStore";
+import useStore from "@/hooks/useStore";
 import useVerses from "@/stores/verses";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "@/components/TTSPlayer";

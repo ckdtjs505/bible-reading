@@ -7,7 +7,7 @@ import { isHamonsungDay } from "@/lib/planDays";
 import { cleanBook, formatRange } from "@/lib/readingProgress";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
-import useStore from "@/stores/useStore";
+import useStore from "@/hooks/useStore";
 import useUserInfo from "@/stores/userInfo";
 
 // "2026-1-5" → "1월 5일 월요일", 오늘이면 앞에 "오늘"을 붙인다

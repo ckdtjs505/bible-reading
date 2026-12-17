@@ -19,6 +19,12 @@ export const formatKstDate = (date: Date) => {
   return `${kst.getUTCFullYear()}. ${kst.getUTCMonth() + 1}. ${kst.getUTCDate()}`;
 };
 
+// 한국 시간(UTC+9) 기준 오늘
+export const getKstToday = () => {
+  const [year, month, day] = formatKstDate(new Date()).split(". ").map(Number);
+  return { year, month, day };
+};
+
 // 14:05:09
 export const formatKstTime = (date: Date) =>
   new Date(date.getTime() + KST_OFFSET).toISOString().slice(11, 19);

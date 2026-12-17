@@ -1,7 +1,6 @@
 import Link from "next/link";
 import dbConnect from "@/lib/db";
-import { formatKstDate, formatKstTime } from "@/lib/readingRecord";
-import { getKstToday } from "@/lib/server-utils";
+import { formatKstDate, formatKstTime, getKstToday } from "@/lib/readingRecord";
 import ReadingRecord from "@/models/ReadingRecord";
 import RecordsClient from "./records-client";
 

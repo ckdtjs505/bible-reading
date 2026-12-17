@@ -2,7 +2,7 @@
 
 A website that helps you read through the Bible in year.
 [https://bible-reading-nu.vercel.app/](https://bible-reading-nu.vercel.app/)
-![screenshot](./doc/screenshot-hamon.png)
+![screenshot](./docs/screenshot-hamon.png)
 
 ## Stack
 

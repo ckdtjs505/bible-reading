@@ -1,5 +1,5 @@
 "use client";
-import useStore from "@/stores/useStore";
+import useStore from "@/hooks/useStore";
 import Modal from "@/components/Modal";
 import useDialogStore from "@/stores/dialogStore";
 import useUserInfo from "@/stores/userInfo";

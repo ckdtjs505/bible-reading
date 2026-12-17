@@ -9,7 +9,7 @@ import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
 import useVerses from "@/stores/verses";
 import useUserInfo, { readKey } from "@/stores/userInfo";
-import useStore from "@/stores/useStore";
+import useStore from "@/hooks/useStore";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useCatchUp } from "@/hooks/useCatchUp";
 import { track } from "@/lib/analytics";

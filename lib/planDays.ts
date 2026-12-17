@@ -14,6 +14,12 @@ export const dateNum = (date: string) => {
   return year * 10000 + month * 100 + day;
 };
 
+// "2026-12-2" → "12월 2일"
+export const formatMonthDay = (date: string) => {
+  const [, month, day] = date.split("-");
+  return `${month}월 ${day}일`;
+};
+
 // 분량 번호는 해마다 1부터 다시 시작하므로 읽음 표시는 해와 함께 기억한다
 export const readKey = (date: string, index: string) => `${date.split("-")[0]}-${index}`;
 

@@ -1,8 +1,7 @@
 import dbConnect from "@/lib/db";
 import { dateNum } from "@/lib/planDays";
 import { buildProgress } from "@/lib/readingProgress";
-import { formatKstDate } from "@/lib/readingRecord";
-import { getKstToday } from "@/lib/server-utils";
+import { formatKstDate, getKstToday } from "@/lib/readingRecord";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 import AdminStatusClient from "./status-client";
