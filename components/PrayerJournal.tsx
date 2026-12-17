@@ -18,9 +18,6 @@ import RecordSheet from "@/components/RecordSheet";
 import { formatMonthDay, openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 
 type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "copyBlocked" | "noMessage";
-// 잠깐 떴다 사라진다. stays면 다시 누를 때까지 남는다(놓치면 기록된 줄 아는 안내)
-type Toast = { text: string; stays?: boolean };
-const TOAST_MS = 5000;
 
 // 카카오톡 인앱 브라우저 등 Clipboard API가 막힌 곳을 위해 execCommand로 한 번 더 시도한다
 const copyText = async (text: string) => {
@@ -72,22 +69,17 @@ const PrayerJournal = () => {
   const pray = currentDraft?.pray ?? "";
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastCopyData, setLastCopyData] = useState("");
-  const [toast, setToast] = useState<Toast | null>(null);
+  // 기록 실패 안내. 놓치면 기록된 줄 알 수 있어 다시 누를 때까지 남긴다
+  const [toast, setToast] = useState("");
   const myMessageRef = useRef<HTMLDivElement>(null);
 
   // 빠진 말씀 칸이 화면 밖일 수 있어 보이는 자리로 데려간다
   const scrollToMyMessage = () => myMessageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-  useEffect(() => {
-    if (!toast || toast.stays) return;
-    const timer = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
   // 다른 날을 보거나 이름을 바꾸면 이전 기록 결과 안내는 지운다
   useEffect(() => {
     setSaveStatus("idle");
-    setToast(null);
+    setToast("");
   }, [currentPlan?.index, userName]);
 
   const formatDay = (daycount: number): number => {
@@ -168,7 +160,7 @@ const PrayerJournal = () => {
     // 말씀 없이 '완료'만 단톡방에 올라가지 않게, 구절을 하나 이상 담아야 기록한다
     if (!myMessage) {
       setSaveStatus("noMessage");
-      setToast({ text: "아직 기록되지 않았어요. 본문에서 마음에 닿은 구절을 먼저 눌러 담아 주세요." });
+      setToast("");
       scrollToMyMessage();
       return;
     }
@@ -183,7 +175,7 @@ const PrayerJournal = () => {
 
     setLastCopyData(copyData);
     setSaveStatus("saving");
-    setToast(null);
+    setToast("");
 
     // 복사는 사용자 클릭 직후에 시작해야 브라우저가 허용하므로 기록 요청보다 먼저 시작한다
     const copying = copyText(copyData);
@@ -200,10 +192,7 @@ const PrayerJournal = () => {
 
     if (saved.status === "rejected") {
       setSaveStatus("idle");
-      setToast({
-        text: "기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.",
-        stays: true,
-      });
+      setToast("기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.");
       return;
     }
     addCompletedIndexList(readKey(currentPlan.date, currentPlan.index));
@@ -346,10 +335,12 @@ const PrayerJournal = () => {
                 </button>
               </div>
               <div id="myMessage">
-                {/* 빠졌을 때도 같은 크기로 색만 바꿔 높이가 변하지 않게 한다 */}
+                {/* 빠졌을 때도 한 줄짜리 글로 바꿔 높이가 변하지 않게 한다 */}
                 {sortedMessageEntries.length === 0 && (
-                  <div className={`text-sm ${saveStatus === "noMessage" ? "font-bold text-danger" : "text-muted"}`}>
-                    본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
+                  <div role="status" className={`text-sm ${saveStatus === "noMessage" ? "font-bold text-danger" : "text-muted"}`}>
+                    {saveStatus === "noMessage"
+                      ? "아직 기록 전이에요. 본문에서 구절을 먼저 눌러 주세요."
+                      : "본문에서 마음에 닿은 구절을 누르면 여기에 담겨요."}
                   </div>
                 )}
                 {sortedMessageEntries.map(([book, msgs], index) => (
@@ -389,7 +380,7 @@ const PrayerJournal = () => {
               <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2">
                 {toast && (
                   <p className="rounded-md bg-foreground p-3 text-base font-semibold text-surface shadow-lg [word-break:keep-all]">
-                    {toast.text}
+                    {toast}
                   </p>
                 )}
               </div>
