@@ -23,7 +23,8 @@ export default function Home() {
   }
 
   return (
-    <>
+    // 넓은 화면에서는 달력부터 기도까지 같은 폭의 한 열로 가운데 둔다. 본문 한 줄이 너무 길지 않은 폭이다
+    <div className="mx-auto max-w-2xl">
       <TodayReading />
 
       {schedules ? (
@@ -56,6 +57,6 @@ export default function Home() {
 
       {/* 이름 버튼은 일정을 불러오는 동안에도 누를 수 있다 */}
       <LoginDialog />
-    </>
+    </div>
   );
 }

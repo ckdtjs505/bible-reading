@@ -217,8 +217,7 @@ const Verses = () => {
 
   return (
     <div className="p-4 text-2xl">
-      {/* 넓은 화면에서 한 줄이 너무 길지 않게 글자 크기에 맞춰 폭을 묶는다 */}
-      <div className={`bible-text ${fontLevel} mx-auto max-w-[36em]`}>
+      <div className={`bible-text ${fontLevel}`}>
         {content.map(({ book, verses }, idx) => {
             return (
               <div key={idx} className={idx > 0 ? "mt-[2.5em]" : ""}>

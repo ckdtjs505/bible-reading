@@ -36,7 +36,7 @@ const VERSE_LINES = [
 
 export const VersesSkeleton = () => (
   <div aria-hidden className="min-h-screen p-4">
-    <div className="mx-auto max-w-[36em] space-y-9 text-lg [mask-image:linear-gradient(black,transparent)]">
+    <div className="space-y-9 [mask-image:linear-gradient(black,transparent)]">
       <div className="flex h-11 items-center">
         <div className="skeleton h-5 w-28 rounded-full" />
       </div>
