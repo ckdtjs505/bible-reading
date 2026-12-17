@@ -335,12 +335,15 @@ const PrayerJournal = () => {
                 </button>
               </div>
               <div id="myMessage">
-                {/* 빠졌을 때도 한 줄짜리 글로 바꿔 높이가 변하지 않게 한다 */}
+                {/* 두 안내를 같은 자리에 겹쳐 두고 하나만 보인다. 줄 수가 달라도 높이가 변하지 않는다 */}
                 {sortedMessageEntries.length === 0 && (
-                  <div role="status" className={`text-sm ${saveStatus === "noMessage" ? "font-bold text-danger" : "text-muted"}`}>
-                    {saveStatus === "noMessage"
-                      ? "아직 기록 전이에요. 본문에서 구절을 먼저 눌러 주세요."
-                      : "본문에서 마음에 닿은 구절을 누르면 여기에 담겨요."}
+                  <div role="status" className="grid text-sm [word-break:keep-all]">
+                    <span className={`[grid-area:1/1] text-muted ${saveStatus === "noMessage" ? "invisible" : ""}`}>
+                      본문에서 마음에 닿은 구절을 누르면 여기에 담겨요.
+                    </span>
+                    <span className={`[grid-area:1/1] font-bold text-danger ${saveStatus === "noMessage" ? "" : "invisible"}`}>
+                      아직 기록 전이에요. 본문에서 구절을 먼저 눌러 주세요.
+                    </span>
                   </div>
                 )}
                 {sortedMessageEntries.map(([book, msgs], index) => (
