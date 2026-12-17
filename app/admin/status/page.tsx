@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
 import { dateNum } from "@/lib/planDays";
 import { buildProgress } from "@/lib/readingProgress";
@@ -16,6 +17,7 @@ export default async function AdminStatusPage({
 }: {
     searchParams: Promise<{ year?: string | string[] }>;
 }) {
+    await requireAdmin();
     const { year: yearParam } = await searchParams;
     const thisYear = String(getKstToday().year);
     const year = typeof yearParam === 'string' && /^\d{4}$/.test(yearParam) ? yearParam : thisYear;

@@ -25,7 +25,7 @@ export function middleware(request: NextRequest) {
     }
 
     // 쿠키가 있어도 로그인 화면은 막지 않는다: 쿠키가 만료됐거나 가짜면 다시 로그인할 길이 있어야 한다
-    // (쿠키 값이 맞는지는 /api/admin/* 에서 DB로 확인한다)
+    // (쿠키 값이 맞는지는 관리자 화면과 /api/admin/* 에서 lib/adminAuth.ts로 DB와 맞춰 본다)
 
     // 5. 정상적인 요청이면 다음 미들웨어로 전달
     return NextResponse.next()

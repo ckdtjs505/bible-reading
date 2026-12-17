@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import dbConnect from '@/lib/db';
 import Admin from '@/models/Admin';
 
@@ -11,4 +13,9 @@ export async function isAdmin(token: string | undefined): Promise<boolean> {
     return Boolean(
         await Admin.exists({ sessionTokens: { $elemMatch: { token, expiresAt: { $gt: new Date() } } } })
     );
+}
+
+// 관리자 화면마다 데이터를 읽기 전에 부른다. layout은 화면을 옮겨 다닐 때 다시 실행되지 않아 거기서만 막으면 샌다
+export async function requireAdmin(): Promise<void> {
+    if (!(await isAdmin((await cookies()).get(ADMIN_COOKIE)?.value))) redirect('/admin/login');
 }

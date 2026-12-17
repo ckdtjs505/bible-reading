@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
 import { formatKstDate, formatKstTime, getKstToday } from "@/lib/readingRecord";
 import ReadingRecord from "@/models/ReadingRecord";
@@ -14,6 +15,7 @@ type Params = Record<string, string | string[] | undefined>;
 const text = (value: Params[string]) => (typeof value === "string" ? value.trim() : "");
 
 export default async function AdminRecordsPage({ searchParams }: { searchParams: Promise<Params> }) {
+  await requireAdmin();
   const params = await searchParams;
   const thisYear = String(getKstToday().year);
   const year = /^\d{4}$/.test(text(params.year)) ? text(params.year) : thisYear;

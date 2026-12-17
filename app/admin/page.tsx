@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
 import { dateNum } from "@/lib/planDays";
 import { cleanBook, formatRange } from "@/lib/planText";
@@ -18,6 +19,7 @@ const formatDay = (date: string) => {
 };
 
 export default async function AdminDashboard() {
+  await requireAdmin();
   const now = getKstToday();
   const year = String(now.year);
   const today = `${now.year}-${now.month}-${now.day}`;
