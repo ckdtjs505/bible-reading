@@ -31,7 +31,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 2. **읽기 기록**(`models/ReadingRecord.ts`): 사람별 읽음, 말씀("내 말씀"), 기도
    - `(name, year, index)`마다 하나다. 다시 기록하면 새 글로 바꾸되, 비워 보낸 칸은 이전 글을 지우지 않는다.
    - 저장과 읽음 목록은 `/api/records`, 모아보기는 `/api/mywords`를 쓴다.
-   - 달력 아래 오늘 인원은 `/api/todayCount`가 `recordedAt`으로 센다. 누구나 볼 수 있는 주소라 이름은 내보내지 않는다.
+   - 열면 잠깐 뜨는 오늘 인원은 `/api/todayCount`가 `recordedAt`으로 센다. 누구나 볼 수 있는 주소라 이름은 내보내지 않는다.
    - `daycount`는 한 해 안에서도 1부터 다시 시작하므로 분량은 `year`와 `index`로 구분한다.
    - 사용자 인증은 없다. 멤버는 입력한 이름(앞뒤 공백 제거)으로만 구분하고, 이름은 `stores/userInfo.ts`에 저장된다.
    - 쓰던 기도는 기록하기 전까지 이 기기에만 날짜별로 둔다(`stores/prayerDraft.ts`, 30일). 이름을 바꾸면 비운다.

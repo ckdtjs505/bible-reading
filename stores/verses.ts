@@ -12,7 +12,7 @@ interface VersesState {
   showShared: boolean;
   showFootprints: boolean;
   showMarks: boolean;
-  // 달력 아래에 오늘 진행한 인원을 보일지. 같은 설정 창에서 끈다
+  // 열 때 오늘 진행한 인원을 잠깐 띄울지. 같은 설정 창에서 끈다
   showTodayCount: boolean;
 }
 

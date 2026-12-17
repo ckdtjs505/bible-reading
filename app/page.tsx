@@ -33,8 +33,6 @@ export default function Home() {
         <>
           <Calendar></Calendar>
 
-          <TodayCount />
-
           {/* 영상과 요약 그림은 오늘 본문에 대한 설명이라 본문보다 먼저 둔다 */}
           <YoutubeVideo />
 
@@ -51,6 +49,8 @@ export default function Home() {
           <MyWordsDialog />
 
           <ScrollButton />
+
+          <TodayCount />
         </>
       ) : (
         <>

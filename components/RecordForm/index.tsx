@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import MyMessage from "./MyMessage";
 import PrayerField from "./PrayerField";
 import RecordSheet, { type CopyResult } from "./RecordSheet";
@@ -28,7 +27,6 @@ const RecordForm = () => {
   const { openDialog } = useDialogStore();
   const userName = useStore(useUserInfo, (state) => state.userName);
   const { addCompletedIndexList } = useUserInfo();
-  const queryClient = useQueryClient();
   useReadRecords();
 
   const [isShowPrayForUser, setIsShowPrayForUser] = useState(false);
@@ -117,8 +115,6 @@ const RecordForm = () => {
       return;
     }
     addCompletedIndexList(readKey(currentPlan.date, currentPlan.index));
-    // 달력 아래 오늘 인원에 나도 바로 들어가게 한다
-    queryClient.invalidateQueries({ queryKey: ["todayCount"] });
     track({ name: "record_saved" });
     setCopyResult(copied.status === "fulfilled" ? "copied" : "failed");
   };

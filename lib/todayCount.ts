@@ -17,7 +17,7 @@ const getComment = ({ count, isRead, hour }: Situation) => {
   return `천천히 읽고 ${count + 1}번째로 함께해 주세요`;
 };
 
-// 달력 아래 오늘 인원과 나에게 하는 한마디. 본문 없는 날에도 밀린 말씀이나 다음 말씀을 읽고 기록할 수 있어,
+// 열면 잠깐 뜨는 오늘 인원과 나에게 하는 한마디. 본문 없는 날에도 밀린 말씀이나 다음 말씀을 읽고 기록할 수 있어,
 // 그런 날에는 오늘 분량을 읽은 것처럼 들리지 않게 따로 말한다
 export const getTodayMessage = (situation: Situation) => {
   const { count, hasPlan } = situation;

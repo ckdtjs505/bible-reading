@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSchedules } from "@/hooks/useSchedules";
 import { kstDateKey, planOnKey } from "@/lib/planDays";
@@ -9,25 +10,35 @@ import { getTodayMessage } from "@/lib/todayCount";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 import useVerses from "@/stores/verses";
 
-// 달력 아래 오늘 함온성을 진행한 사람 수와 한마디. 설정에서 끌 수 있다
+// 어르신도 두 줄을 천천히 읽을 수 있는 시간
+const SHOW_MS = 7000;
+
+// 열면 화면 아래에서 잠깐 올라왔다 내려가는 하늘색 띠: 오늘 함온성을 진행한 사람 수와 한마디. 설정에서 끌 수 있다
 const TodayCount = () => {
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
   const isOn = useVerses((state) => state.showTodayCount !== false);
-  const { data: count, isError } = useQuery({
+  const { data: count } = useQuery({
     queryKey: ["todayCount"],
     queryFn: fetchTodayCount,
     enabled: isOn,
-    staleTime: 60 * 1000,
-    // 여러 번 다시 시도하면 한참 뒤에 이 칸이 사라지며 읽던 화면이 움직인다
-    retry: 1,
   });
   const completedIndexList = useUserInfo((state) => state.completedIndexList);
   const now = new Date();
   const today = kstDateKey(now);
   const { data: schedules = [] } = useSchedules(today.split("-")[0]);
 
-  // 못 불러와도 읽기와 기록은 그대로 할 수 있게 이 칸만 뺀다
-  if (!isOn || (isError && count === undefined)) return null;
+  const isReady = isOn && count !== undefined;
+  const [isVisible, setIsVisible] = useState(false);
+  useEffect(() => {
+    if (!isReady) return;
+    setIsVisible(true);
+    const timer = setTimeout(() => setIsVisible(false), SHOW_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsVisible(false);
+    };
+  }, [isReady]);
+
   const plan = planOnKey(today, schedules);
   const message =
     count === undefined
@@ -40,13 +51,32 @@ const TodayCount = () => {
         });
 
   return (
-    // 불러오는 동안에도 같은 높이를 차지해 아래 내용이 밀리지 않는다
-    <div className="flex h-[4.5rem] flex-col items-center justify-center border-b border-border px-4 text-center">
+    // 자리를 차지하지 않게 띄우고, 떠 있는 동안에도 아래를 그대로 누를 수 있게 한다
+    <div
+      role="status"
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl transition-[transform,visibility] duration-500 ease-out motion-reduce:transition-none ${
+        isVisible ? "visible translate-y-0" : "invisible translate-y-full"
+      }`}
+    >
       {message && (
-        <>
-          <p className="text-base font-semibold">{message.title}</p>
-          <p className="text-base text-muted">{message.comment}</p>
-        </>
+        // primary-soft가 비치는 색인 테마가 있어 surface를 한 겹 깐다
+        <div className="overflow-hidden rounded-t-2xl bg-surface shadow-[0_-6px_24px_rgb(0,0,0,0.1)]">
+          <div className="bg-primary-soft px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-center text-foreground [word-break:keep-all]">
+            <p className="text-lg font-semibold">
+              {/* 인원만 파랗게 */}
+              {message.title.split(/(\d+명)/).map((part, i) =>
+                i % 2 ? (
+                  <span key={i} className="text-primary">
+                    {part}
+                  </span>
+                ) : (
+                  part
+                )
+              )}
+            </p>
+            <p className="text-base">{message.comment}</p>
+          </div>
+        </div>
       )}
     </div>
   );
