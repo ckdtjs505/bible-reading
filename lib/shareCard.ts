@@ -1,5 +1,5 @@
 import type { Plan } from "@/type/biblePlan";
-import { cleanBook, formatRange } from "./readingProgress.ts";
+import { cleanBook, formatRange } from "./planText.ts";
 
 // 카카오톡 같은 곳에 링크를 붙이면 나오는 카드
 export const shareCard = {

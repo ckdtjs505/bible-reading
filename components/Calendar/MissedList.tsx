@@ -1,4 +1,4 @@
-import { formatPlan } from "@/lib/readingProgress";
+import { formatPlan } from "@/lib/planText";
 import { WEEKDAYS } from "@/lib/planDays";
 import { Plan } from "@/type/biblePlan";
 

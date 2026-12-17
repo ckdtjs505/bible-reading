@@ -1,7 +1,8 @@
 import Link from "next/link";
 import dbConnect from "@/lib/db";
 import { dateNum } from "@/lib/planDays";
-import { buildOverview, buildProgress, cleanBook, formatRange } from "@/lib/readingProgress";
+import { cleanBook, formatRange } from "@/lib/planText";
+import { buildOverview, buildProgress } from "@/lib/readingProgress";
 import { formatKstDate, getKstToday } from "@/lib/readingRecord";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";

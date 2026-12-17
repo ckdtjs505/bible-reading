@@ -1,4 +1,4 @@
-import { formatPlan } from "@/lib/readingProgress";
+import { formatPlan } from "@/lib/planText";
 import { addDays, isHamonsungDay, toDateKey, transformToPlan, WEEKDAYS } from "@/lib/planDays";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
 

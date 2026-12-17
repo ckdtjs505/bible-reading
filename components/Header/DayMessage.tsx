@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import ApplyBanner, { APPLY_END } from "./ApplyBanner";
 import { useSchedules } from "@/hooks/useSchedules";
 import { isHamonsungDay } from "@/lib/planDays";
-import { cleanBook, formatRange } from "@/lib/readingProgress";
+import { cleanBook, formatRange } from "@/lib/planText";
 import { usePlans } from "@/stores/plan";
 import { Plan } from "@/type/biblePlan";
 
