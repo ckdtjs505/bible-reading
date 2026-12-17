@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import ApplyBanner, { APPLY_END } from "@/components/ApplyBanner";
+import ApplyBanner, { APPLY_END } from "./ApplyBanner";
 import { useSchedules } from "@/hooks/useSchedules";
 import { isHamonsungDay } from "@/lib/planDays";
 import { cleanBook, formatRange } from "@/lib/readingProgress";

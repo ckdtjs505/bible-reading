@@ -82,7 +82,7 @@ body {
   }
 }
 
-/* 불러오는 동안의 자리표시(components/Skeletons.tsx) */
+/* 불러오는 동안의 자리표시(components/Skeletons/index.tsx) */
 .skeleton {
   background-color: var(--color-border);
 }

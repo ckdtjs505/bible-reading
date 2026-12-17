@@ -13,7 +13,7 @@ import useDialogStore from "@/stores/dialogStore";
 import { bookKeyNumber } from "@/constants/bibleNumber";
 import { track } from "@/lib/analytics";
 import { formatMonthDay, nextMissed } from "@/lib/planDays";
-import RecordSheet from "@/components/RecordSheet";
+import RecordSheet from "./RecordSheet";
 import { openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 
 type SaveStatus = "idle" | "saving" | "done" | "copyFailed" | "copyBlocked" | "noMessage";
