@@ -5,8 +5,8 @@ import useDialogStore from "@/stores/dialogStore";
 import useStore from "@/hooks/useStore";
 import useUserInfo from "@/stores/userInfo";
 
-// 첫 화면 맨 위: 고른 날(처음엔 오늘) 무엇을 읽는지 가장 크게 보여준다
-const TodayReading = () => {
+// 첫 화면 맨 위: 사이트 이름, 사용법, 이름 버튼과 고른 날(처음엔 오늘) 읽을 말씀
+const Header = () => {
   const { openDialog } = useDialogStore();
   // 저장된 이름을 읽기 전에는 undefined
   const userName = useStore(useUserInfo, (state) => state.userName);
@@ -51,4 +51,4 @@ const TodayReading = () => {
   );
 };
 
-export default TodayReading;
+export default Header;

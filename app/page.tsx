@@ -1,6 +1,7 @@
 "use client";
 
 import Calendar from "@/components/Calendar";
+import Header from "@/components/Header";
 import HelpDialog from "@/components/dialogs/HelpDialog";
 import LoadError from "@/components/LoadError";
 import LoginDialog from "@/components/dialogs/LoginDialog";
@@ -9,7 +10,6 @@ import PrayerJournal from "@/components/PrayerJournal";
 import ScrollButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
 import SummaryImg from "@/components/SummaryImg";
-import TodayReading from "@/components/TodayReading";
 import Verses from "@/components/Verses";
 import VerseMarks from "@/components/VerseMarks";
 import { YoutubeVideo } from "@/components/YoutubeVideo";
@@ -26,7 +26,7 @@ export default function Home() {
   return (
     // 넓은 화면에서는 달력부터 기도까지 같은 폭의 한 열로 가운데 둔다. 본문 한 줄이 너무 길지 않은 폭이다
     <div className="mx-auto max-w-2xl">
-      <TodayReading />
+      <Header />
 
       {schedules ? (
         <>

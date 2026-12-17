@@ -133,7 +133,7 @@ const Verses = () => {
   if (currentPlan === undefined || isLoading) return <VersesSkeleton />;
 
   if (!currentPlan || currentPlan.index === "-1") {
-    return null; // 안내는 맨 위 TodayReading이 한다
+    return null; // 안내는 맨 위 Header가 한다
   }
 
   if (isLoadingError) return <LoadError message="말씀을 불러오지 못했어요" onRetry={refetch} />;
