@@ -1,5 +1,5 @@
 "use client";
-import Modal from "@/components/Modal";
+import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
 
 // 함온성 기본 사용법 안내 창

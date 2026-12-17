@@ -12,7 +12,7 @@ import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
-import BibleSettingsDialog from "./BibleSettingsDialog";
+import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
 import useUserInfo from "@/stores/userInfo";
 import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
 import { cleanBook } from "@/lib/readingProgress";

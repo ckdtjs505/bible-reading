@@ -2,7 +2,7 @@
 import useUserInfo from "@/stores/userInfo";
 import useStore from "@/hooks/useStore";
 import { FormEvent, useEffect, useState } from "react";
-import Modal from "@/components/Modal";
+import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
 import { track } from "@/lib/analytics";
 

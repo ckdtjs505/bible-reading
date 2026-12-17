@@ -1,6 +1,6 @@
 "use client";
 import useStore from "@/hooks/useStore";
-import Modal from "@/components/Modal";
+import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
 import useUserInfo from "@/stores/userInfo";
 import { usePlans } from "@/stores/plan";

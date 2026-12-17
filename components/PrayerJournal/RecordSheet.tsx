@@ -1,7 +1,7 @@
 "use client";
 import { ReactNode } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { CloseButton } from "@/components/Modal";
+import { CloseButton } from "@/components/dialogs/Modal";
 
 type RecordSheetProps = {
   open: boolean;

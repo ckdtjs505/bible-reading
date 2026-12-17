@@ -38,7 +38,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 
 ### 그 밖의 코드
 
-- **컴포넌트 폴더**: `app/page.tsx`에 놓이는 조각은 `components/<이름>/index.tsx`로 둔다. 그 조각에서만 쓰는 컴포넌트는 같은 폴더에, 여럿이 쓰는 것(`Modal`, `LoadError`)은 `components/` 바로 아래에 둔다. 프로바이더는 `components/providers/`에 모은다.
+- **컴포넌트 폴더**: `app/page.tsx`에 놓이는 조각은 `components/<이름>/index.tsx`로 둔다. 그 조각에서만 쓰는 컴포넌트는 같은 폴더에, 여럿이 쓰는 것(`LoadError`)은 `components/` 바로 아래에 둔다. 다이얼로그와 그 틀(`Modal`)은 `components/dialogs/`에, 프로바이더는 `components/providers/`에 모은다.
 - **성경 본문**은 `constants/`에 큰 정적 배열로 들어 있다(번역본 3개: `bible.ts`(우리말), `newHangulBible.ts`, `newBible.ts`). 서버 액션 `app/actions/bible.ts`(`getDailyVerse`)가 책 번호와 장 범위로 골라낸다. 이 상수를 클라이언트 컴포넌트에서 import하지 않는다.
 - **클라이언트 상태**:
   - 서버 데이터는 TanStack Query(`components/providers/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.

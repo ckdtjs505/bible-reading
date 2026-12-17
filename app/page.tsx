@@ -1,10 +1,10 @@
 "use client";
 
 import Calendar from "@/components/Calendar";
-import HelpDialog from "@/components/HelpDialog";
+import HelpDialog from "@/components/dialogs/HelpDialog";
 import LoadError from "@/components/LoadError";
-import LoginDialog from "@/components/LoginDialog";
-import MyWordsDialog from "@/components/MyWordsDialog";
+import LoginDialog from "@/components/dialogs/LoginDialog";
+import MyWordsDialog from "@/components/dialogs/MyWordsDialog";
 import PrayerJournal from "@/components/PrayerJournal";
 import ScrollButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
