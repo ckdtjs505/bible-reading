@@ -29,13 +29,14 @@ type Draft = {
   showShared: boolean;
   showFootprints: boolean;
   showMarks: boolean;
+  showTodayCount: boolean;
 };
 
 const schemeOf = (id: string) => themes.find((t) => t.id === id)?.scheme ?? "light";
 
 // 지금 설정을 읽는다. 테마·글꼴은 layout의 스크립트가 <html>에 붙여 둔 값이다
 const readCurrent = (): Draft => {
-  const { bible, showShared, showFootprints, showMarks } = useVerses.getState();
+  const { bible, showShared, showFootprints, showMarks, showTodayCount } = useVerses.getState();
   const { dataset } = document.documentElement;
   return {
     bible,
@@ -45,6 +46,7 @@ const readCurrent = (): Draft => {
     showShared: showShared !== false,
     showFootprints: showFootprints !== false,
     showMarks: showMarks !== false,
+    showTodayCount: showTodayCount !== false,
   };
 };
 
@@ -63,6 +65,7 @@ const applyDraft = (draft: Draft, bibleLocked: boolean) => {
     showShared: draft.showShared,
     showFootprints: draft.showFootprints,
     showMarks: draft.showMarks,
+    showTodayCount: draft.showTodayCount,
     ...(bibleLocked ? {} : { bible: draft.bible }),
   });
 };
@@ -239,13 +242,14 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                   </fieldset>
 
                   <fieldset>
-                    <legend className="text-muted">본문에 함께 보기</legend>
-                    {/* 테마·글꼴과 같은 칸 모양. 셋 다 따로 켜고 끄는 칸이라 checkbox다 */}
-                    <div className="mt-1 grid grid-cols-3 gap-2">
+                    <legend className="text-muted">함께 보기</legend>
+                    {/* 테마·글꼴과 같은 칸 모양. 모두 따로 켜고 끄는 칸이라 checkbox다 */}
+                    <div className="mt-1 grid grid-cols-2 gap-2">
                       {[
                         { label: "👥 함께 머문 사람", key: "showShared" as const },
                         { label: "👣 지난해 발자국", key: "showFootprints" as const },
                         { label: "🔖 책갈피", key: "showMarks" as const },
+                        { label: "📅 오늘 진행한 인원", key: "showTodayCount" as const },
                       ].map(({ label, key }) => (
                         <label key={key} className={`${choice(draft[key])} px-1 text-center text-sm [word-break:keep-all]`}>
                           <input

@@ -25,6 +25,12 @@ export const getKstToday = () => {
   return { year, month, day };
 };
 
+// 한국 시간으로 그날 0시
+export const getKstMidnight = (now: Date) => {
+  const day = 24 * 60 * 60 * 1000;
+  return new Date(Math.floor((now.getTime() + KST_OFFSET) / day) * day - KST_OFFSET);
+};
+
 // 14:05:09
 export const formatKstTime = (date: Date) =>
   new Date(date.getTime() + KST_OFFSET).toISOString().slice(11, 19);

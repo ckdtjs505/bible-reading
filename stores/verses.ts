@@ -12,6 +12,8 @@ interface VersesState {
   showShared: boolean;
   showFootprints: boolean;
   showMarks: boolean;
+  // 달력 아래에 오늘 진행한 인원을 보일지. 같은 설정 창에서 끈다
+  showTodayCount: boolean;
 }
 
 const useVerses = create<VersesState>()(
@@ -32,13 +34,20 @@ const useVerses = create<VersesState>()(
       showShared: true,
       showFootprints: true,
       showMarks: true,
+      showTodayCount: true,
     }),
     {
       name: "verses",
       onRehydrateStorage: (state) => {
         return () => state.setHasHydrated(true);
       },
-      partialize: ({ bible, showShared, showFootprints, showMarks }) => ({ bible, showShared, showFootprints, showMarks }),
+      partialize: ({ bible, showShared, showFootprints, showMarks, showTodayCount }) => ({
+        bible,
+        showShared,
+        showFootprints,
+        showMarks,
+        showTodayCount,
+      }),
     },
   ),
 );

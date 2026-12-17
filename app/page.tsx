@@ -10,6 +10,7 @@ import RecordForm from "@/components/RecordForm";
 import ScrollButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
 import SummaryImg from "@/components/SummaryImg";
+import TodayCount from "@/components/TodayCount";
 import Verses from "@/components/Verses";
 import VerseMarks from "@/components/VerseMarks";
 import { YoutubeVideo } from "@/components/YoutubeVideo";
@@ -31,6 +32,8 @@ export default function Home() {
       {schedules ? (
         <>
           <Calendar></Calendar>
+
+          <TodayCount />
 
           {/* 영상과 요약 그림은 오늘 본문에 대한 설명이라 본문보다 먼저 둔다 */}
           <YoutubeVideo />

@@ -33,3 +33,10 @@ export const fetchSharedVerses = async (year: string, index: string): Promise<Sh
   if (!res.ok) throw new Error("함께 머문 말씀을 불러오지 못했습니다.");
   return (await res.json()).verses;
 };
+
+// 오늘 기록한 사람 수
+export const fetchTodayCount = async (): Promise<number> => {
+  const res = await fetch("/api/todayCount");
+  if (!res.ok) throw new Error("오늘 인원을 불러오지 못했습니다.");
+  return (await res.json()).count;
+};
