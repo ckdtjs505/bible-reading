@@ -40,7 +40,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 
 - **성경 본문**은 `constants/`에 큰 정적 배열로 들어 있다(번역본 3개: `bible.ts`(우리말), `newHangulBible.ts`, `newBible.ts`). 서버 액션 `app/actions/bible.ts`(`getDailyVerse`)가 책 번호와 장 범위로 골라낸다. 이 상수를 클라이언트 컴포넌트에서 import하지 않는다.
 - **클라이언트 상태**:
-  - 서버 데이터는 TanStack Query(`components/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.
+  - 서버 데이터는 TanStack Query(`components/providers/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.
   - UI와 사용자 상태는 `stores/`의 Zustand 스토어에 둔다.
   - persist 스토어는 SSR 불일치를 피하려고 `hooks/useStore.ts` 헬퍼나 `_hasHydrated` 플래그를 쓴다.
 - **홈 화면**(`app/page.tsx`)은 클라이언트 페이지 하나로, 달력·영상·요약 이미지·본문·기도 일지·다이얼로그를 이어 붙인다.
@@ -50,6 +50,6 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
   - `/api/admin/schedule`은 `lib/adminAuth.ts`의 `isAdmin`으로 그 토큰을 DB와 맞춰 본다.
   - `middleware.ts`는 쿠키가 있는지만 본다. 그래서 `/admin` 화면(서버 컴포넌트가 DB를 직접 읽는다)은 아무 값의 쿠키로도 열린다.
 
-- **사용 통계**: `components/AnalyticsProvider.tsx`가 PostHog를 띄워 클릭과 페이지 이동을 자동으로 모은다. 핵심 순간은 `lib/analytics.ts`의 `track`으로 보낸다(`name_entered`, `record_saved`, `share_clicked`). 이름과 기도·말씀 내용은 보내지 않는다. 그 글이 보이는 영역에는 `ph-no-capture`를 붙인다.
+- **사용 통계**: `components/providers/AnalyticsProvider.tsx`가 PostHog를 띄워 클릭과 페이지 이동을 자동으로 모은다. 핵심 순간은 `lib/analytics.ts`의 `track`으로 보낸다(`name_entered`, `record_saved`, `share_clicked`). 이름과 기도·말씀 내용은 보내지 않는다. 그 글이 보이는 영역에는 `ph-no-capture`를 붙인다.
 
 UI 문구와 코드 주석은 한국어로 쓴다.

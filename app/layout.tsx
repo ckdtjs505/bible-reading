@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 // 색은 sonia-ui 테마가 정한다. 이 앱 CSS가 뒤에 와야 이긴다
 import "sonia-ui/themes.css";
 import "./globals.css";
-import QueryProvider from "@/components/QueryProvider";
-import AnalyticsProvider from "@/components/AnalyticsProvider";
+import QueryProvider from "@/components/providers/QueryProvider";
+import AnalyticsProvider from "@/components/providers/AnalyticsProvider";
 import { shareCard } from "@/lib/shareCard";
 import { DEFAULT_FONT, fonts } from "./fonts";
 import { DEFAULT_THEME, themes } from "./themes";
