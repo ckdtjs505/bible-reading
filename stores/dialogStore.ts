@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type DialogType = "login" | "myWords" | null;
+type DialogType = "login" | "myWords" | "help" | null;
 
 interface DialogState {
   isOpen: boolean;

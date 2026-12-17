@@ -1,6 +1,7 @@
 "use client";
 
 import Calendar from "@/components/Calendar";
+import HelpDialog from "@/components/HelpDialog";
 import LoadError from "@/components/LoadError";
 import LoginDialog from "@/components/LoginDialog";
 import MyWordsDialog from "@/components/MyWordsDialog";
@@ -55,8 +56,9 @@ export default function Home() {
         </>
       )}
 
-      {/* 이름 버튼은 일정을 불러오는 동안에도 누를 수 있다 */}
+      {/* 이름과 사용법 버튼은 일정을 불러오는 동안에도 누를 수 있다 */}
       <LoginDialog />
+      <HelpDialog />
     </div>
   );
 }

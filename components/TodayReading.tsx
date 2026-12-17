@@ -32,8 +32,17 @@ const TodayReading = () => {
 
   return (
     <section id="todayReading" className="px-5 pb-3 pt-2">
-      <div className="flex min-h-11 items-center justify-between gap-4">
-        <h1 className="shrink-0 text-base font-semibold text-muted">함온성</h1>
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <h1 className="shrink-0 text-base font-semibold text-muted">함온성</h1>
+          <button
+            type="button"
+            onClick={() => openDialog("help")}
+            className="min-h-11 shrink-0 rounded-md px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            사용법
+          </button>
+        </div>
         {userName !== undefined && (
           <button
             type="button"
@@ -49,7 +58,7 @@ const TodayReading = () => {
                 </span>
               </>
             ) : (
-              <span className="font-bold text-primary">이름 입력하기</span>
+              <span className="shrink-0 font-bold text-primary">이름 입력하기</span>
             )}
           </button>
         )}

@@ -14,6 +14,7 @@ const MyWordsDialog: React.FC = () => {
   const {
     data: words = [],
     isLoading,
+    isFetching,
     error,
     refetch,
   } = useQuery({
@@ -83,10 +84,12 @@ const MyWordsDialog: React.FC = () => {
                     </p>
                     <button
                       type="button"
+                      disabled={isFetching}
+                      aria-busy={isFetching}
                       onClick={() => refetch()}
-                      className="mt-4 min-h-11 rounded-md bg-primary px-6 text-base font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="mt-4 min-h-11 rounded-md bg-primary px-6 text-base font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
                     >
-                      다시 시도
+                      {isFetching ? "불러오는 중…" : "다시 시도"}
                     </button>
                   </div>
                 ) : words.length === 0 ? (

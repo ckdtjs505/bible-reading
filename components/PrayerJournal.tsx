@@ -2,6 +2,7 @@
 
 import { getReadIndexes, saveRecord } from "@/lib/records-api";
 import { usePlans } from "@/stores/plan";
+import { usePrayerDraft } from "@/stores/prayerDraft";
 import { useReceivedMessages } from "@/stores/todayMessage";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/stores/useStore";
@@ -53,14 +54,22 @@ const PrayerJournal = () => {
 
   const userName = useStore(useUserInfo, (state) => state.userName);
   const hasHydrated = useStore(useUserInfo, (state) => state._hasHydrated);
-  const { addCompletedIndexList, setCompletedIndexList } = useUserInfo();
+  const {
+    addCompletedIndexList,
+    setCompletedIndexList,
+    setRecordsError,
+    recordsRetry,
+  } = useUserInfo();
   const [isShowPlayForUserCheckBox, setIsShowPlayForUserCheckBox] =
     useState(false);
 
   const router = useRouter();
   const [isShowPray, setIsShowPray] = useState(false);
-  const [prayForUser, setPrayForUser] = useState("");
-  const [pray, setPray] = useState("");
+  // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
+  const { drafts, setDraft } = usePrayerDraft();
+  const currentDraft = currentPlan ? drafts[currentPlan.date] : undefined;
+  const prayForUser = currentDraft?.prayForUser ?? "";
+  const pray = currentDraft?.pray ?? "";
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastCopyData, setLastCopyData] = useState("");
   const [toast, setToast] = useState<Toast | null>(null);
@@ -109,6 +118,7 @@ const PrayerJournal = () => {
             setCompletedIndexList(lists.flatMap((indexes, i) => indexes.map((index) => readKey(years[i], index))));
         } catch (err) {
           console.log(err);
+          if (!isStale) setRecordsError(true);
         }
       };
 
@@ -117,7 +127,7 @@ const PrayerJournal = () => {
         isStale = true;
       };
     }
-  }, [userName, router, hasHydrated, setCompletedIndexList]);
+  }, [userName, router, hasHydrated, recordsRetry, setCompletedIndexList, setRecordsError]);
 
   const currentMessages = currentPlan ? (messages[currentPlan.date] || []) : [];
 
@@ -179,9 +189,9 @@ const PrayerJournal = () => {
     const copying = copyText(copyData);
     const saving = saveRecord({
       name: userName,
-      pray: pray,
+      pray: isShowPray ? pray : "",
       myMessage: myMessage,
-      prayForUser: prayForUser,
+      prayForUser: isShowPlayForUserCheckBox ? prayForUser : "",
       year: currentPlan.date.split("-")[0],
       index: currentPlan.index,
     });
@@ -301,7 +311,7 @@ const PrayerJournal = () => {
                   value={prayForUser}
                   id="prayForUserText"
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    setPrayForUser(e.target.value)
+                    setDraft(currentPlan.date, { prayForUser: e.target.value })
                   }
                   className="mt-1 block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 ></textarea>
@@ -364,7 +374,7 @@ const PrayerJournal = () => {
                   value={pray}
                   id="pray"
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    setPray(e.target.value)
+                    setDraft(currentPlan.date, { pray: e.target.value })
                   }
                   className="mt-1 block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 ></textarea>

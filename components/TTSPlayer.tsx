@@ -35,32 +35,38 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
     }
   };
 
+  const displayProgress = localProgress !== null ? localProgress : (progress || 0);
+
   return (
     <div
       role="region"
       aria-label="말씀 듣기"
-      className="fixed bottom-6 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-3xl border border-border bg-surface p-4 shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300"
+      className="fixed bottom-6 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-3xl border border-border bg-surface px-4 pb-4 pt-3 shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300"
     >
       {/* 진행 막대와 시간 */}
-      <div className="mb-3">
-        <div className="mb-2 flex items-center justify-between px-1 text-xs font-medium text-muted">
+      <div className="mb-1">
+        <div className="flex items-center justify-between px-1 text-xs font-medium text-muted">
           <span>{formatTime(currentTime)}</span>
           <span>{formatTime(totalTime)}</span>
         </div>
 
+        {/* 보이는 막대는 6px로 두고 누르는 높이를 44px로 확보한다 */}
         <input
           type="range"
           min="0"
           max="100"
           aria-label="듣는 위치"
-          value={localProgress !== null ? localProgress : (progress || 0)}
+          value={displayProgress}
           onChange={handleSeekChange}
           onMouseUp={handleSeekEnd}
           onTouchEnd={handleSeekEnd}
           onKeyUp={handleSeekEnd}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-surface-muted accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className="block h-11 w-full cursor-pointer appearance-none rounded-md bg-transparent accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           style={{
-            background: `linear-gradient(to right, var(--color-primary) ${localProgress !== null ? localProgress : progress}%, var(--color-surface-muted) ${localProgress !== null ? localProgress : progress}%)`
+            backgroundImage: `linear-gradient(to right, var(--color-primary) ${displayProgress}%, var(--color-surface-muted) ${displayProgress}%)`,
+            backgroundSize: "100% 6px",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
           }}
         />
       </div>

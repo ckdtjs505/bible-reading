@@ -38,7 +38,8 @@ const Calendar: React.FC = () => {
   const [showMissed, setShowMissed] = useState(false);
   // 다 읽으면 목록과 버튼이 함께 사라지고 달력으로 돌아간다
   const isShowingMissed = showMissed && missed.length > 0;
-  const { completedIndexList } = useUserInfo();
+  const { completedIndexList, recordsError, retryRecords } = useUserInfo();
+  const userName = useStore(useUserInfo, (state) => state.userName) || "";
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
   const { isMonth, setIsMonth } = useCalendarView();
   // 달력 제목을 누르면 연·월을 고르는 화면으로 바뀐다
@@ -278,20 +279,32 @@ const Calendar: React.FC = () => {
       </div>
       {/* 두 보기가 같은 줄을 같은 자리에 쓴다 */}
       <div className="flex min-h-11 items-center gap-1 pl-1 text-sm">
-        <p className="flex min-w-0 flex-1 items-center gap-1 [word-break:keep-all]" aria-live="polite">
-          {monthPlans.length > 0 && (
-            <>
-              {/* 달력의 읽은 날과 같은 색이라 색 설명을 겸한다 */}
-              <span className="h-4 w-4 shrink-0 rounded-full bg-read" />
-              <span>
-                {anchorDate.getMonth() + 1}월 읽은 날{" "}
-                <span className="whitespace-nowrap">
-                  <strong>{monthReadCount}</strong>/{monthPlans.length}일
+        <div className="flex min-w-0 flex-1 items-center gap-1 [word-break:keep-all]" aria-live="polite">
+          {recordsError && userName ? (
+            <button
+              type="button"
+              onClick={retryRecords}
+              aria-label="읽은 날을 못 불러왔어요. 다시 시도"
+              className="flex min-h-11 items-center rounded-md px-1 text-left text-danger underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <span className="sr-only">읽은 날을 못 불러왔어요. </span>
+              읽은 날 다시 불러오기
+            </button>
+          ) : (
+            monthPlans.length > 0 && (
+              <>
+                {/* 달력의 읽은 날과 같은 색이라 색 설명을 겸한다 */}
+                <span className="h-4 w-4 shrink-0 rounded-full bg-read" />
+                <span>
+                  {anchorDate.getMonth() + 1}월 읽은 날{" "}
+                  <span className="whitespace-nowrap">
+                    <strong>{monthReadCount}</strong>/{monthPlans.length}일
+                  </span>
                 </span>
-              </span>
-            </>
+              </>
+            )
           )}
-        </p>
+        </div>
         <button
           type="button"
           aria-label="오늘로 가기"
