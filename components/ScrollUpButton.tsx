@@ -30,7 +30,9 @@ const ScrollButton = () => {
     <div>
       {showButton && (
         <button
-          className="fixed bottom-5 right-5 z-40 bg-surface-muted text-foreground p-3  rounded-3xl shadow-lg"
+          type="button"
+          aria-label="맨 위로"
+          className="fixed bottom-5 right-5 z-40 flex size-12 items-center justify-center rounded-full bg-surface-muted text-foreground shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           onClick={() =>
             window.scrollTo({
               top: 0,
@@ -39,7 +41,7 @@ const ScrollButton = () => {
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/free-icon-up-arrow.png" className="size-4" alt="top"></img>
+          <img src="/free-icon-up-arrow.png" className="size-4" alt="" />
         </button>
       )}
     </div>

@@ -36,40 +36,48 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[90%] max-w-sm bg-surface border border-border shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl p-5 z-50 transition-all duration-300">
-      
-      {/* Progress Bar & Time */}
-      <div className="mb-4">
-        <div className="flex justify-between items-center text-xs font-medium text-muted mb-2 px-1">
+    <div
+      role="region"
+      aria-label="말씀 듣기"
+      className="fixed bottom-6 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-3xl border border-border bg-surface p-4 shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300"
+    >
+      {/* 진행 막대와 시간 */}
+      <div className="mb-3">
+        <div className="mb-2 flex items-center justify-between px-1 text-xs font-medium text-muted">
           <span>{formatTime(currentTime)}</span>
           <span>{formatTime(totalTime)}</span>
         </div>
-        
-        <input 
-          type="range" 
-          min="0" 
-          max="100" 
+
+        <input
+          type="range"
+          min="0"
+          max="100"
+          aria-label="듣는 위치"
           value={localProgress !== null ? localProgress : (progress || 0)}
           onChange={handleSeekChange}
           onMouseUp={handleSeekEnd}
           onTouchEnd={handleSeekEnd}
-          className="w-full h-1.5 bg-surface-muted rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none"
+          onKeyUp={handleSeekEnd}
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-surface-muted accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           style={{
             background: `linear-gradient(to right, var(--color-primary) ${localProgress !== null ? localProgress : progress}%, var(--color-surface-muted) ${localProgress !== null ? localProgress : progress}%)`
           }}
         />
       </div>
 
-      <div className="flex items-center justify-between">
-        {/* Speed Control */}
-        <div className="flex bg-surface-muted rounded-xl p-1">
+      <div className="flex items-center justify-between gap-2">
+        {/* 재생 속도 */}
+        <div className="flex shrink-0 rounded-xl bg-surface-muted p-1">
           {[1.0, 1.2, 1.5].map((speed) => (
             <button
               key={speed}
+              type="button"
+              aria-label={`속도 ${speed}배`}
+              aria-pressed={rate === speed}
               onClick={() => changeRate(speed)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                rate === speed 
-                  ? "bg-surface text-primary shadow-sm" 
+              className={`min-h-11 min-w-11 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                rate === speed
+                  ? "bg-surface text-primary shadow-sm"
                   : "text-muted hover:text-foreground"
               }`}
             >
@@ -78,36 +86,42 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
           ))}
         </div>
 
-        {/* Main Controls */}
-        <div className="flex items-center gap-3">
+        {/* 재생·끝내기 */}
+        <div className="flex shrink-0 items-center gap-2">
           {(!isPlaying || isPaused) ? (
-            <button 
-              onClick={resume} 
-              className="p-3 rounded-full bg-primary-soft text-primary hover:opacity-90 transition-colors"
+            <button
+              type="button"
+              onClick={resume}
+              className="rounded-full bg-primary-soft p-3 text-primary transition-colors hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               title="재생"
+              aria-label="재생"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
                 <path fillRule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clipRule="evenodd" />
               </svg>
             </button>
           ) : (
-            <button 
-              onClick={pause} 
-              className="p-3 rounded-full bg-primary-soft text-primary hover:opacity-90 transition-colors"
+            <button
+              type="button"
+              onClick={pause}
+              className="rounded-full bg-primary-soft p-3 text-primary transition-colors hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               title="일시정지"
+              aria-label="일시정지"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
                 <path fillRule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" clipRule="evenodd" />
               </svg>
             </button>
           )}
 
-          <button 
+          <button
+            type="button"
             onClick={() => { stop(); onClose(); }}
-            className="p-3 rounded-full bg-surface-muted text-muted hover:bg-surface-muted hover:text-muted transition-colors"
-            title="정지 및 닫기"
+            className="rounded-full bg-surface-muted p-3 text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            title="듣기 끝내기"
+            aria-label="듣기 끝내기"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
               <path fillRule="evenodd" d="M4.5 7.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-9Z" clipRule="evenodd" />
             </svg>
           </button>

@@ -226,6 +226,11 @@ const Verses = () => {
                   <h2 className="text-[length:min(1.2em,1.5rem)] leading-snug">{book.replaceAll('\\n', '')}</h2>
                   {idx === 0 && controls}
                 </div>
+                {idx === 0 && (
+                  <p className="mt-1 text-sm text-muted">
+                    마음에 닿은 구절을 누르면 아래 기록에 담겨요.
+                  </p>
+                )}
                 {verses?.map(({ chapter, verse, message }, index) => {
                   const verseKey = `${book}-${chapter}-${verse}`;
                   const bounds = verseIndexMap.get(verseKey);
@@ -234,8 +239,10 @@ const Verses = () => {
                     bounds &&
                     tts.charIndex >= bounds.start &&
                     tts.charIndex < bounds.end;
-                  const isSelected = messages?.[currentPlan.date]?.some(
-                    (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
+                  const isSelected = Boolean(
+                    messages?.[currentPlan.date]?.some(
+                      (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
+                    ),
                   );
                   const footprint = footprints.get(verseKey);
                   const sharedCount = shared.get(verseKey);
@@ -251,7 +258,11 @@ const Verses = () => {
                       <div className="relative mb-[1.3em]">
                         <span
                           id={`verse-${verseKey}`}
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={isSelected}
                           className={`
+                            cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
                             ${isSelected ? "select" : ""}
                             ${isReading ? "underline decoration-primary decoration-2 underline-offset-4 bg-primary-soft transition-colors" : footprint ? "underline decoration-dotted decoration-primary decoration-2 underline-offset-[0.3em]" : ""}
                           `}
@@ -263,6 +274,18 @@ const Verses = () => {
                               content: message || "",
                             })
                           }
+                          onKeyDown={(e) => {
+                            // 키보드로도 구절을 담고 뺄 수 있게 한다. 스페이스바는 화면이 내려가지 않게 막는다
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleToggleMessage({
+                                book,
+                                chapter,
+                                verse,
+                                content: message || "",
+                              });
+                            }
+                          }}
                         >
                           <span className="verse-number">{verse}</span>
                           {message}

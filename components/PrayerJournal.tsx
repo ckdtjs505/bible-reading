@@ -241,7 +241,7 @@ const PrayerJournal = () => {
       {/* 한 번 정하면 거의 안 바꾸는 설정이라 작고 조용하게, 두 항목을 한 줄에 */}
       <section className="px-4 pt-3 pb-1" aria-labelledby="journalSettingTitle">
         <h2 id="journalSettingTitle" className="text-sm text-muted">
-          ✔️ 함온성 설정 (네모박스를 클릭하면 활성화됩니다)
+          기록에 함께 넣을 기도
         </h2>
         <div className="flex flex-wrap gap-x-5">
           {[
