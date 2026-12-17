@@ -12,6 +12,8 @@ interface MongooseCache {
 }
 
 declare global {
+    // Vercel(pnpm)의 eslint에서는 이 주석이 없으면 빌드가 실패한다. 로컬(npm)에서는 필요 없다고 나온다
+    // eslint-disable-next-line no-var
     var mongoose: MongooseCache;
 }
 
