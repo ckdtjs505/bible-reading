@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildOverview, buildProgress, groupByMonth } from "../lib/readingProgress.ts";
+import { buildOverview, buildProgress, groupByMonth, seasonYear } from "../lib/readingProgress.ts";
 
 test("진행: 다시 시작한 1일차는 따로, 여러 권 읽는 날은 하루로 센다", () => {
   const schedules = [
@@ -48,7 +48,25 @@ test("대시보드: 오늘은 놓친 날로 세지 않고, 최근 멈춘 사람�
 
   const later = buildOverview(days, members, "2026-2-1");
   assert.equal(later.todayCount, null);
-  assert.equal(later.restingCount, 1);
+  assert.equal(overview.ended, false);
+  assert.equal(later.ended, true);
+  // 며칠만 읽고 멈춘 이름은 오래 쉬는 사람과 나눈다
+  assert.deepEqual([later.restingCount, later.briefCount], [0, 1]);
+});
+
+test("대시보드: 다 끝난 뒤에는 밀린 날을 뒤늦게 기록해도 끝까지 읽은 사람으로 세지 않는다", () => {
+  const days = Array.from({ length: 20 }, (_, i) => ({ date: `2026-11-${i + 1}`, daycount: String(i + 1) }));
+  const late = { name: "늦게", completedDays: [0, 1, 2, 3, 4, 5], lastActive: "2026. 12. 15" };
+  const overview = buildOverview(days, [late], "2026-12-17");
+  assert.deepEqual([overview.readingCount, overview.restingCount], [0, 1]);
+});
+
+test("대시보드: 새해 첫 읽는 날 전까지는 지난해를 보여준다", () => {
+  const readings = [{ year: "2027", date: "2027-1-4" }, { year: "2026", date: "2026-1-5" }];
+  assert.equal(seasonYear(readings, "2026-12-17"), "2026");
+  assert.equal(seasonYear(readings, "2027-1-3"), "2026");
+  assert.equal(seasonYear(readings, "2027-1-4"), "2027");
+  assert.equal(seasonYear([], "2027-1-4"), "2027");
 });
 
 test("진행 현황: 읽는 날을 달별로 묶는다", () => {

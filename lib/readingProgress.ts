@@ -54,6 +54,13 @@ export const buildProgress = (
 
 const STOPPED_FROM = 3;
 const STOPPED_TO = 12; // 월~토 두 주
+const BRIEF_DAYS = 5;
+
+// 새해 첫 읽는 날이 오기 전에는 지난해를 보여준다
+export const seasonYear = (readings: { year: string; date: string }[], today: string) =>
+  readings
+    .filter(({ date }) => dateNum(date) <= dateNum(today))
+    .reduce((latest, { year }) => (year > latest ? year : latest), "") || today.split("-")[0];
 
 // 오늘은 아직 읽을 수 있으므로 놓친 날로 세지 않는다
 export const buildOverview = (days: ReadingDay[], members: MemberProgress[], today: string) => {
@@ -62,17 +69,23 @@ export const buildOverview = (days: ReadingDay[], members: MemberProgress[], tod
   const counts = days.map(() => 0);
   members.forEach(({ completedDays }) => completedDays.forEach((day) => counts[day]++));
 
+  // 일정이 다 끝났으면 뒤늦게 기록한 날이 아니라 어디까지 읽었는지로 나눈다
+  const ended = keys.length > 0 && todayKey > keys[keys.length - 1];
   const pastDays = keys.filter((key) => key < todayKey).length;
   const withMissed = members.map((member) => {
-    const last = dateNum(member.lastActive);
+    const last = ended ? (keys[member.completedDays.at(-1)!] ?? 0) : dateNum(member.lastActive);
     // 미리 읽어 둔 날은 놓친 날이 아니다
     const done = new Set(member.completedDays);
     return { ...member, missed: keys.filter((key, i) => key > last && key < todayKey && !done.has(i)).length };
   });
   const reading = withMissed.filter(({ missed }) => missed < STOPPED_FROM);
+  const gone = withMissed.filter(({ missed }) => missed > STOPPED_TO);
+  // 며칠만 읽은 이름에는 이름을 잘못 적은 것이 섞여 있어 오래 쉬는 사람과 나눈다
+  const briefCount = gone.filter(({ completedDays }) => completedDays.length <= BRIEF_DAYS).length;
   const todayIndex = keys.indexOf(todayKey);
 
   return {
+    ended,
     recentDays: days
       .map((day, i) => ({ ...day, count: counts[i] }))
       .filter((_, i) => keys[i] <= todayKey)
@@ -84,7 +97,8 @@ export const buildOverview = (days: ReadingDay[], members: MemberProgress[], tod
     stopped: withMissed
       .filter(({ missed }) => missed >= STOPPED_FROM && missed <= STOPPED_TO)
       .sort((a, b) => a.missed - b.missed || b.completedDays.length - a.completedDays.length),
-    restingCount: withMissed.filter(({ missed }) => missed > STOPPED_TO).length,
+    restingCount: gone.length - briefCount,
+    briefCount,
     perfectCount: pastDays
       ? members.filter((m) => m.completedDays.filter((day) => keys[day] < todayKey).length === pastDays).length
       : 0,
