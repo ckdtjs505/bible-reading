@@ -43,6 +43,42 @@ const copyText = async (text: string) => {
   }
 };
 
+type PrayerFieldProps = {
+  id: string;
+  label: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  value: string;
+  onChange: (text: string) => void;
+};
+
+// 골라서 쓰는 기도 한 줄. 복사되는 자리에 그대로 두고, 안 쓰면 흐리게 보인다. 고른 값은 다음 날에도 이어진다
+const PrayerField = ({ id, label, isOpen, onToggle, value, onChange }: PrayerFieldProps) => (
+  <div>
+    <div className="flex flex-wrap items-center gap-x-3">
+      {isOpen ? <label htmlFor={id}>{label}</label> : <span className="text-muted">{label}</span>}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={`${label} ${isOpen ? "빼기" : "쓰기"}`}
+        className={`min-h-11 min-w-11 px-1 text-sm underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+          isOpen ? "text-muted" : "font-semibold text-primary"
+        }`}
+      >
+        {isOpen ? "빼기" : "쓰기"}
+      </button>
+    </div>
+    {isOpen && (
+      <textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      ></textarea>
+    )}
+  </div>
+);
+
 const PrayerJournal = () => {
   const { currentPlan, isCatchingUp, setCurrentPlan, startCatchUp } = usePlans();
   const catchUp = useCatchUp();
@@ -237,75 +273,24 @@ const PrayerJournal = () => {
 
   return (
     <div className="border-t border-border">
-      {/* 한 번 정하면 거의 안 바꾸는 설정이라 작고 조용하게, 두 항목을 한 줄에 */}
-      <section className="px-4 pt-3 pb-1" aria-labelledby="journalSettingTitle">
-        <h2 id="journalSettingTitle" className="text-sm text-muted">
-          기록에 함께 넣을 기도
-        </h2>
-        <div className="flex flex-wrap gap-x-5">
-          {[
-            {
-              id: "prayForUserCheckBox",
-              label: "💝 앞사람을 위한 기도",
-              checked: isShowPlayForUserCheckBox,
-              toggle: () =>
-                setIsShowPlayForUserCheckBox((isShow: boolean) => {
-                  setLocalStorage("isShowPlayForUserCheckBox", !isShow);
-                  return !isShow;
-                }),
-            },
-            {
-              id: "prayCheckBox",
-              label: "🙏 한줄기도",
-              checked: isShowPray,
-              toggle: () =>
-                setIsShowPray((isShow: boolean) => {
-                  setLocalStorage("isShowPray", !isShow);
-                  return !isShow;
-                }),
-            },
-          ].map(({ id, label, checked, toggle }) => (
-            // 줄 전체(44px)를 눌러도 체크되도록 label로 감싼다
-            <label
-              key={id}
-              htmlFor={id}
-              className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground"
-            >
-              <input
-                type="checkbox"
-                id={id}
-                className="size-5 accent-primary"
-                checked={checked}
-                onChange={toggle}
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </section>
-
       {currentPlan && (
-        <div id="userContent" className="ph-no-capture border-t border-border px-4 py-5">
+        <div id="userContent" className="ph-no-capture px-4 py-5">
           {/* 카톡에 붙여넣을 글과 같은 모양으로 미리 보여준다 */}
           <div
             id="submitdata"
             className="space-y-5 rounded-md bg-surface-muted p-4 text-base leading-relaxed"
           >
-            {isShowPlayForUserCheckBox && (
-              <div id="prayForUser">
-                <label htmlFor="prayForUserText" className="block">
-                  💝앞사람을 위한 기도
-                </label>
-                <textarea
-                  value={prayForUser}
-                  id="prayForUserText"
-                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    setDraft(currentPlan.date, { prayForUser: e.target.value })
-                  }
-                  className="mt-1 block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                ></textarea>
-              </div>
-            )}
+            <PrayerField
+              id="prayForUserText"
+              label="💝 앞사람을 위한 기도"
+              isOpen={isShowPlayForUserCheckBox}
+              onToggle={() => {
+                setLocalStorage("isShowPlayForUserCheckBox", !isShowPlayForUserCheckBox);
+                setIsShowPlayForUserCheckBox(!isShowPlayForUserCheckBox);
+              }}
+              value={prayForUser}
+              onChange={(text) => setDraft(currentPlan.date, { prayForUser: text })}
+            />
 
             <div className="flex flex-wrap items-center gap-x-3">
               <span>
@@ -359,21 +344,17 @@ const PrayerJournal = () => {
               </div>
             </div>
 
-            {isShowPray && (
-              <div id="prayBox">
-                <label htmlFor="pray" className="block">
-                  🙏 한줄기도
-                </label>
-                <textarea
-                  value={pray}
-                  id="pray"
-                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    setDraft(currentPlan.date, { pray: e.target.value })
-                  }
-                  className="mt-1 block h-20 w-full rounded-md border border-muted bg-surface p-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                ></textarea>
-              </div>
-            )}
+            <PrayerField
+              id="pray"
+              label="🙏 한줄기도"
+              isOpen={isShowPray}
+              onToggle={() => {
+                setLocalStorage("isShowPray", !isShowPray);
+                setIsShowPray(!isShowPray);
+              }}
+              value={pray}
+              onChange={(text) => setDraft(currentPlan.date, { pray: text })}
+            />
 
             <p>
               제 <span id="day">{day}</span>일차 완료했습니다.
