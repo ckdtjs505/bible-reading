@@ -26,6 +26,9 @@ const MyWordsDialog: React.FC = () => {
     gcTime: 10 * 60 * 1000, // 10분 동안 사용안하면 메모리에서 지움
   });
 
+  // 기록한 날이 아니라 일정의 해로 나눈다. 최근 해가 위로
+  const years = [...new Set(words.map((word) => word.year))].sort().reverse();
+
   const close = () => {
     closeDialog();
   };
@@ -97,18 +100,32 @@ const MyWordsDialog: React.FC = () => {
                     아직 담은 말씀이 없어요. 본문에서 구절을 누르고 기록하면 여기에 모여요.
                   </div>
                 ) : (
-                  words.map((word, idx) => (
-                    <div key={idx} className="border-b border-border pb-4 last:border-0 last:pb-0">
-                      <div className="mb-3 font-semibold text-primary">{word.daycnt}일차</div>
-                      <div className="rounded-xl border border-border bg-primary-soft p-4">
-                        <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
-                          {word.myMessage}
-                        </div>
+                  years.map((year) => (
+                    <section key={year} aria-labelledby={`my-words-${year}`}>
+                      <h3
+                        id={`my-words-${year}`}
+                        className="sticky top-0 bg-surface pb-3 text-lg font-bold text-foreground"
+                      >
+                        {year}년
+                      </h3>
+                      <div className="flex flex-col gap-6">
+                        {words
+                          .filter((word) => word.year === year)
+                          .map((word) => (
+                            <div key={word.index} className="border-b border-border pb-4 last:border-0 last:pb-0">
+                              <div className="mb-3 font-semibold text-primary">{word.daycnt}일차</div>
+                              <div className="rounded-xl border border-border bg-primary-soft p-4">
+                                <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                                  {word.myMessage}
+                                </div>
+                              </div>
+                              <div className="mt-2 text-right text-xs text-muted">
+                                {new Date(word.Timestamp).toLocaleDateString("ko-KR")}
+                              </div>
+                            </div>
+                          ))}
                       </div>
-                      <div className="mt-2 text-right text-xs text-muted">
-                        {new Date(word.Timestamp).toLocaleDateString("ko-KR")}
-                      </div>
-                    </div>
+                    </section>
                   ))
                 )}
               </div>
