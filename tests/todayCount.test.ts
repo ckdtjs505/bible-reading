@@ -14,6 +14,6 @@ test("내가 읽었는지와 시간에 따라 한마디가 바뀐다", () => {
 });
 
 test("본문 없는 날에는 오늘 분량을 읽은 것처럼 말하지 않는다", () => {
-  assert.equal(message({ hasPlan: false, count: 1 }).title, "본문 없는 날에도 1명이 말씀을 읽었어요");
+  assert.equal(message({ hasPlan: false, count: 1 }).title, "본문 없는 날에도 1명이 읽었어요");
   assert.equal(message({ hasPlan: false, count: 0 }).title, "오늘은 정해진 본문이 없는 날이에요");
 });

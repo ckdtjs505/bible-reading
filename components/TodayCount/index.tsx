@@ -51,18 +51,23 @@ const TodayCount = () => {
         });
 
   return (
-    // 자리를 차지하지 않게 띄우고, 떠 있는 동안에도 아래를 그대로 누를 수 있게 한다
+    // 자리를 차지하지 않게 띄운다
     <div
       role="status"
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl transition-[transform,visibility] duration-500 ease-out motion-reduce:transition-none ${
+      className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl transition-[transform,visibility] duration-500 ease-out motion-reduce:transition-none ${
         isVisible ? "visible translate-y-0" : "invisible translate-y-full"
       }`}
     >
       {message && (
         // primary-soft가 비치는 색인 테마가 있어 surface를 한 겹 깐다
         <div className="overflow-hidden rounded-t-2xl bg-surface shadow-[0_-6px_24px_rgb(0,0,0,0.1)]">
-          <div className="bg-primary-soft px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-center text-foreground [word-break:keep-all]">
-            <p className="text-lg font-semibold">
+          {/* 작은 ✕를 맞추지 않아도 되게 띠 전체가 닫기 버튼이다 */}
+          <button
+            type="button"
+            onClick={() => setIsVisible(false)}
+            className="relative block w-full bg-primary-soft px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-center text-foreground [word-break:keep-all] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          >
+            <span className="block text-lg font-semibold">
               {/* 인원만 파랗게 */}
               {message.title.split(/(\d+명)/).map((part, i) =>
                 i % 2 ? (
@@ -73,9 +78,13 @@ const TodayCount = () => {
                   part
                 )
               )}
-            </p>
-            <p className="text-base">{message.comment}</p>
-          </div>
+            </span>
+            <span className="block text-base">{message.comment}</span>
+            <span aria-hidden="true" className="absolute right-3 top-2 text-base text-muted">
+              ✕
+            </span>
+            <span className="sr-only">닫기</span>
+          </button>
         </div>
       )}
     </div>

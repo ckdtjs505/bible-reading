@@ -23,7 +23,7 @@ export const getTodayMessage = (situation: Situation) => {
   const { count, hasPlan } = situation;
   if (!hasPlan) {
     return {
-      title: count === 0 ? "오늘은 정해진 본문이 없는 날이에요" : `본문 없는 날에도 ${count}명이 말씀을 읽었어요`,
+      title: count === 0 ? "오늘은 정해진 본문이 없는 날이에요" : `본문 없는 날에도 ${count}명이 읽었어요`,
       comment: "밀린 말씀이 있으면 천천히 읽어 보세요",
     };
   }
