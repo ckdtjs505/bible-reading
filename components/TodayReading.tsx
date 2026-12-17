@@ -57,7 +57,7 @@ const TodayReading = () => {
             {/* 말씀이 있는 날과 높이가 같다 */}
             <p className="text-base text-muted">오늘 말씀을 불러오는 중이에요</p>
             <div className="flex h-10 items-center">
-              <div className="skeleton h-8 w-48 rounded" />
+              <div className="skeleton h-6 w-48 rounded-full" />
             </div>
           </>
         ) : currentPlan ? (

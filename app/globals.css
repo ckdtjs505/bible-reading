@@ -76,25 +76,19 @@ body {
 }
 
 @keyframes loading {
-  0% {
-    background-color: var(--color-surface-muted);
-  }
   50% {
-    background-color: var(--color-border);
-  }
-  100% {
-    background-color: var(--color-surface-muted);
+    opacity: 0.5;
   }
 }
 
 /* 불러오는 동안의 자리표시(components/Skeletons.tsx) */
 .skeleton {
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-border);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
-    animation: loading 1.5s infinite;
+    animation: loading 2.4s ease-in-out infinite;
   }
 }
 
