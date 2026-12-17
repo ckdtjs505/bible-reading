@@ -1,3 +1,4 @@
+import type { Plan } from "@/type/biblePlan";
 import { dateNum } from "./planDays.ts";
 
 export type ReadingDay = { date: string; daycount: string };
@@ -58,6 +59,12 @@ export const formatRange = (start: string | number, end: string | number) => {
 };
 
 export const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
+
+// 줄이 바뀌어도 책 이름과 장은 떨어지지 않게 붙임 공백을 쓴다
+export const formatPlan = (plan: Plan) =>
+  plan.verseRange
+    .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim().replaceAll(" ", "\u00a0"))
+    .join(", ");
 
 const STOPPED_FROM = 3;
 const STOPPED_TO = 12; // 월~토 두 주

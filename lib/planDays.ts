@@ -5,6 +5,11 @@ import { formatKstDate } from "./readingRecord.ts";
 export const toDateKey = (date: Date) =>
   `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
+export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+export const addDays = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
 // 기기 시간대와 상관없이 한국 시간 기준 오늘
 export const kstDateKey = (now: Date) => formatKstDate(now).replaceAll(". ", "-");
 
