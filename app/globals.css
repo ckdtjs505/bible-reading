@@ -69,18 +69,6 @@ body {
   border-bottom: 1px solid;
 }
 
-.skeleton {
-  background-color: var(--color-surface-muted);
-  border-radius: 4px;
-  margin: 8px 0;
-}
-
-.skeleton-text {
-  height: 20px;
-  width: 80%;
-  margin: 10px auto;
-}
-
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
@@ -99,8 +87,15 @@ body {
   }
 }
 
+/* 불러오는 동안의 자리표시(components/Skeletons.tsx) */
 .skeleton {
-  animation: loading 1.5s infinite;
+  background-color: var(--color-surface-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: loading 1.5s infinite;
+  }
 }
 
 .select {

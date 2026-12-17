@@ -2,7 +2,8 @@ import { Plan } from "@/type/biblePlan";
 import { create } from "zustand";
 
 interface PlansState {
-  currentPlan: Plan | null;
+  // 오늘 분량을 아직 고르기 전이면 undefined, 읽을 말씀이 없는 날이면 null
+  currentPlan: Plan | null | undefined;
   // '이어서 읽기'로 밀린 본문을 읽는 중인지. 기록 뒤 '다음 말씀 읽기'를 보여줄 때 쓴다
   isCatchingUp: boolean;
   // 달력 등에서 날을 고르면 이어 읽기는 끝난다
@@ -11,7 +12,7 @@ interface PlansState {
 }
 
 export const usePlans = create<PlansState>((set) => ({
-  currentPlan: null,
+  currentPlan: undefined,
   isCatchingUp: false,
   setCurrentPlan: (plan: Plan | null) => set({ currentPlan: plan, isCatchingUp: false }),
   startCatchUp: (plan: Plan) => set({ currentPlan: plan, isCatchingUp: true }),

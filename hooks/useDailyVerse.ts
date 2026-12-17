@@ -8,7 +8,7 @@ interface DailyVerseData {
 }
 
 export const useDailyVerse = (
-    currentPlan: Plan | null,
+    currentPlan: Plan | null | undefined,
     bibleVersion: "revised" | "woorimal" | "newHangul" = "revised"
 ) => {
     return useQuery({

@@ -67,7 +67,7 @@ const Calendar: React.FC = () => {
   // 처음 열면 오늘 분량을 고른다
   const { data: todaySchedules } = useSchedules(String(new Date().getFullYear()));
   useEffect(() => {
-    if (!hasHydrated || !todaySchedules?.length) return;
+    if (!hasHydrated || !todaySchedules) return;
     setCurrentPlan(transformToPlan(new Date(), todaySchedules));
   }, [hasHydrated, todaySchedules, setCurrentPlan]);
 

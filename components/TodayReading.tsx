@@ -52,7 +52,15 @@ const TodayReading = () => {
         )}
       </div>
       <div className="mt-1" aria-live="polite">
-        {currentPlan ? (
+        {currentPlan === undefined ? (
+          <>
+            {/* 말씀이 있는 날과 높이가 같다 */}
+            <p className="text-base text-muted">오늘 말씀을 불러오는 중이에요</p>
+            <div className="flex h-10 items-center">
+              <div className="skeleton h-8 w-48 rounded" />
+            </div>
+          </>
+        ) : currentPlan ? (
           <>
             <p className="text-base text-muted">
               {formatPlanDate(currentPlan.date)}

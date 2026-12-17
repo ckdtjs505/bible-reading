@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useSchedules } from "@/hooks/useSchedules";
 import { useDailyVerse } from "@/hooks/useDailyVerse";
 import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
@@ -11,6 +10,8 @@ import useStore from "@/stores/useStore";
 import useVerses from "@/stores/verses";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "@/components/TTSPlayer";
+import LoadError from "@/components/LoadError";
+import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/BibleSettingsDialog";
 import useUserInfo from "@/stores/userInfo";
 import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
@@ -22,7 +23,7 @@ const Verses = () => {
   const [showSettings, setShowSettings] = useState(false);
   const { currentPlan } = usePlans();
 
-  const { data: content = [], isLoading } = useDailyVerse(
+  const { data: content = [], isLoading, isLoadingError, refetch } = useDailyVerse(
     currentPlan,
     bible || "revised"
   );
@@ -130,23 +131,13 @@ const Verses = () => {
     }
   };
 
-  /* 
-   * 현재 연도의 일정 로딩 상태를 확인합니다.
-   * 이는 달력이 초기 데이터를 가져오는 동안 앱 로드 시 즉시 '일정 없음'이 표시되는 것을 방지하기 위함입니다.
-   */
-  const currentYear = new Date().getFullYear().toString();
-  const { isLoading: isScheduleLoading } = useSchedules(currentYear);
-
-  if (isLoading) return <div className="p-4 text-center"> 말씀 가져오는 중 </div>;
-
-  // 계획이 없지만 현재 일정을 로딩 중이라면 로딩 메시지를 표시
-  if (!currentPlan && isScheduleLoading) {
-    return <div className="p-4 text-center"> 일정을 불러오는 중... </div>;
-  }
+  if (currentPlan === undefined || isLoading) return <VersesSkeleton />;
 
   if (!currentPlan || currentPlan.index === "-1") {
     return null; // 안내는 맨 위 TodayReading이 한다
   }
+
+  if (isLoadingError) return <LoadError message="말씀을 불러오지 못했어요" onRetry={refetch} />;
 
   // 번역본·글자 크기처럼 한 번 정하면 잘 안 바꾸는 설정은 성경 설정 창에 모은다. 첫 책 제목 줄 오른쪽에 둔다
   const controls = (
@@ -227,12 +218,7 @@ const Verses = () => {
   return (
     <div className="p-4 text-2xl">
       <div className={`bible-text ${fontLevel}`}>
-        {isLoading ? (
-          <div className="flex justify-center items-center h-40">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-current"></div>
-          </div>
-        ) : (
-          content.map(({ book, verses }, idx) => {
+        {content.map(({ book, verses }, idx) => {
             return (
               <div key={idx}>
                 <div className="flex items-center justify-between gap-2 font-bold">
@@ -293,8 +279,7 @@ const Verses = () => {
                 })}
               </div>
             );
-          })
-        )}
+          })}
       </div>
 
       <BibleSettingsDialog open={showSettings} onClose={() => setShowSettings(false)} bibleLocked={tts.isPlaying} />
