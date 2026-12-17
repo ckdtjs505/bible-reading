@@ -38,6 +38,24 @@
 
 .bible-text {
   font-family: var(--bible-font), serif;
+  /* 글자 크기 단계(text-*)가 정한 줄 간격은 큰 글자에서 1.0까지 좁아져 형광펜이 윗줄을 가린다.
+     기본 크기까지는 1.7, 글자가 커질수록 1.5까지만 좁힌다 */
+  line-height: clamp(1.5em, 1.1em + 0.675rem, 1.7em);
+  /* 낱말 중간에서 줄을 바꾸지 않는다. 한 줄보다 긴 낱말만 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 절 번호: 본문보다 작고 흐리게. 형광펜 위에서는 본문과 같은 색 */
+.verse-number {
+  margin-right: 0.35em;
+  font-size: max(0.75em, 0.75rem);
+  line-height: 1; /* 번호가 있는 줄만 간격이 벌어지지 않게 */
+  color: var(--color-muted);
+}
+
+.select .verse-number {
+  color: inherit;
 }
 
 body {

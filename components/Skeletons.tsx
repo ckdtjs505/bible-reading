@@ -36,12 +36,12 @@ const VERSE_LINES = [
 
 export const VersesSkeleton = () => (
   <div aria-hidden className="min-h-screen p-4">
-    <div className="space-y-9 [mask-image:linear-gradient(black,transparent)]">
+    <div className="mx-auto max-w-[36em] space-y-9 text-lg [mask-image:linear-gradient(black,transparent)]">
       <div className="flex h-11 items-center">
         <div className="skeleton h-5 w-28 rounded-full" />
       </div>
       {VERSE_LINES.map((lines, i) => (
-        <div key={i} className="space-y-5">
+        <div key={i} className="space-y-4">
           {lines.map((width) => (
             <div key={width} className="skeleton h-3.5 rounded-full" style={{ width }} />
           ))}

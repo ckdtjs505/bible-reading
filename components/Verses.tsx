@@ -217,12 +217,14 @@ const Verses = () => {
 
   return (
     <div className="p-4 text-2xl">
-      <div className={`bible-text ${fontLevel}`}>
+      {/* 넓은 화면에서 한 줄이 너무 길지 않게 글자 크기에 맞춰 폭을 묶는다 */}
+      <div className={`bible-text ${fontLevel} mx-auto max-w-[36em]`}>
         {content.map(({ book, verses }, idx) => {
             return (
-              <div key={idx}>
+              <div key={idx} className={idx > 0 ? "mt-[2.5em]" : ""}>
                 <div className="flex items-center justify-between gap-2 font-bold">
-                  <span>{book.replaceAll('\\n', '')}</span>
+                  {/* 글자를 키워도 버튼 옆에서 책 이름이 꺾이지 않게 크기를 묶는다 */}
+                  <h2 className="text-[length:min(1.2em,1.5rem)] leading-snug">{book.replaceAll('\\n', '')}</h2>
                   {idx === 0 && controls}
                 </div>
                 {verses?.map(({ chapter, verse, message }, index) => {
@@ -241,7 +243,13 @@ const Verses = () => {
 
                   return (
                     <div key={index}>
-                      <div className="relative">
+                      {chapter !== verses[index - 1]?.chapter && (
+                        <h3 className={`mb-[0.5em] font-bold ${index === 0 ? "mt-[0.75em]" : "mt-[2em]"}`}>
+                          {chapter}
+                          {book === "시편" ? "편" : "장"}
+                        </h3>
+                      )}
+                      <div className="relative mb-[1.3em]">
                         <span
                           id={`verse-${verseKey}`}
                           className={`
@@ -257,7 +265,8 @@ const Verses = () => {
                             })
                           }
                         >
-                          {chapter}:{verse} {message}
+                          <span className="verse-number">{verse}</span>
+                          {message}
                         </span>
                         {footprint && (isSelected || footprint.label) && (
                           <p role="status" className="ph-no-capture mt-1 text-[0.7em] leading-snug text-primary">
@@ -267,13 +276,12 @@ const Verses = () => {
                           </p>
                         )}
                         {isSelected && sharedCount && (
-                          // 절 사이 빈 줄 자리에 겹쳐 놓아 누를 때 아래 절이 밀리지 않게 한다
+                          // 절 사이 빈 자리에 겹쳐 놓아 누를 때 아래 절이 밀리지 않게 한다
                           <p role="status" className="absolute left-0 top-full mt-0.5 text-[length:min(0.7em,1.25rem)] leading-snug text-muted">
                             {sharedCount}명이 이 말씀에 머물렀어요
                           </p>
                         )}
                       </div>
-                      <br />
                     </div>
                   );
                 })}

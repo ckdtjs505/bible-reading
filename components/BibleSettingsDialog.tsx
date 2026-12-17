@@ -109,7 +109,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,11rem)] overflow-hidden rounded-md border border-border bg-background py-3 pl-3 pr-5 text-foreground`}
                   >
                     {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 책갈피, 함께 머문 사람 수. 숫자와 날짜는 보기용 */}
-                    <div className="font-bold">창세기</div>
+                    <div className="font-bold">1장</div>
                     <p>
                       <span
                         className={
@@ -118,7 +118,8 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                             : ""
                         }
                       >
-                        1:1 {PREVIEW[draft.bible][0]}
+                        <span className="verse-number">1</span>
+                        {PREVIEW[draft.bible][0]}
                       </span>
                     </p>
                     {draft.showFootprints && (
@@ -132,7 +133,10 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                           <Ribbon />
                         </span>
                       )}
-                      <span className="select">1:3 {PREVIEW[draft.bible][1]}</span>
+                      <span className="select">
+                        <span className="verse-number">3</span>
+                        {PREVIEW[draft.bible][1]}
+                      </span>
                     </p>
                     {draft.showShared && (
                       <p className="mt-0.5 text-[length:min(0.7em,1.25rem)] leading-snug text-muted">
