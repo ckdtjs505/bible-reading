@@ -18,7 +18,8 @@ const ScheduleSchema = new Schema<ISchedule>(
     {
         year: { type: String, required: true, index: true },
         index: { type: String, required: true },
-        daycount: { type: String, required: true },
+        // 함온성 데이는 일차에 들지 않아 비워 둔다
+        daycount: { type: String, default: '' },
         date: { type: String, required: true, index: true },
         lang: { type: String, default: 'kor' },
         book: { type: String, required: true },
