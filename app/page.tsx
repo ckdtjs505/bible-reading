@@ -6,7 +6,7 @@ import HelpDialog from "@/components/dialogs/HelpDialog";
 import LoadError from "@/components/LoadError";
 import LoginDialog from "@/components/dialogs/LoginDialog";
 import MyWordsDialog from "@/components/dialogs/MyWordsDialog";
-import PrayerJournal from "@/components/PrayerJournal";
+import RecordForm from "@/components/RecordForm";
 import ScrollButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
 import SummaryImg from "@/components/SummaryImg";
@@ -43,7 +43,7 @@ export default function Home() {
 
           <VerseMarks />
 
-          <PrayerJournal />
+          <RecordForm />
 
           <MyWordsDialog />
 

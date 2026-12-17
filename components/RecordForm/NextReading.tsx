@@ -1,0 +1,68 @@
+import { openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
+import { track } from "@/lib/analytics";
+import { formatMonthDay, nextMissed } from "@/lib/planDays";
+import { usePlans } from "@/stores/plan";
+
+// 기록 뒤 창에서 다음 갈 곳을 고르는 글자 버튼
+const SHEET_LINK =
+  "min-h-11 rounded-md px-4 text-base font-semibold text-foreground underline underline-offset-4 [word-break:keep-all] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+
+// 기록 뒤: 이어 읽는 중이면 다음 갈 곳을 고르게 하고, 아니면 밀린 날이 있을 때 이어 읽기를 권한다
+const NextReading = ({ onClose }: { onClose: () => void }) => {
+  const { currentPlan, isCatchingUp, setCurrentPlan, startCatchUp } = usePlans();
+  const catchUp = useCatchUp();
+  if (!currentPlan || !catchUp) return null;
+
+  const { missed, todayPlan } = catchUp;
+
+  if (!isCatchingUp) {
+    if (missed.length === 0) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          track({ name: "catch_up_clicked", from: "after_record" });
+          onClose();
+          openPlanAndScroll(() => startCatchUp(missed[0]));
+        }}
+        className={SHEET_LINK}
+      >
+        지난 말씀 이어서 읽기 <span className="whitespace-nowrap">({formatMonthDay(missed[0].date)}부터)</span>
+      </button>
+    );
+  }
+
+  const nextPlan = nextMissed(missed, currentPlan.date);
+
+  const goToToday = () => {
+    onClose();
+    if (todayPlan) {
+      openPlanAndScroll(() => setCurrentPlan(todayPlan));
+    } else {
+      setCurrentPlan(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap justify-center">
+      {nextPlan && (
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            openPlanAndScroll(() => startCatchUp(nextPlan));
+          }}
+          className={SHEET_LINK}
+        >
+          다음 말씀 읽기
+        </button>
+      )}
+      <button type="button" onClick={goToToday} className={SHEET_LINK}>
+        오늘로 가기
+      </button>
+    </div>
+  );
+};
+
+export default NextReading;
