@@ -4,7 +4,7 @@ import "./Calendar.css";
 import { Calendar as RCalendar } from "react-calendar";
 import React, { useEffect, useMemo, useState } from "react";
 import { cleanBook, formatRange } from "@/lib/readingProgress";
-import { dateNum, firstReadDate, toDateKey, transformToPlan } from "@/lib/planDays";
+import { dateNum, firstReadDate, isHamonsungDay, toDateKey, transformToPlan } from "@/lib/planDays";
 import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
 import useVerses from "@/stores/verses";
@@ -135,7 +135,7 @@ const Calendar: React.FC = () => {
   const selectedKey = toDateKey(selectedDate);
   const week = WEEKDAYS.map((weekday, i) => {
     const date = addDays(weekStart, i);
-    return { weekday, date, plan: transformToPlan(date, schedules) };
+    return { weekday, date, plan: transformToPlan(date, schedules), isMeeting: isHamonsungDay(date, schedules) };
   });
 
   // 달력 아래에 보여줄 이번 달 진행 상황. 중간에 들어온 사람은 처음 읽은 날부터 센다
@@ -207,6 +207,13 @@ const Calendar: React.FC = () => {
                 ? getDayClassName(date, transformToPlan(date, schedules))
                 : null
             }
+            tileContent={({ date, view }) =>
+              view === "month" && isHamonsungDay(date, schedules) ? (
+                <span className="meeting-label">
+                  <span className="sr-only">함온성 </span>데이
+                </span>
+              ) : null
+            }
           />
         ) : (
           <>
@@ -232,9 +239,9 @@ const Calendar: React.FC = () => {
                 &gt;
               </button>
             </div>
-            {week.some(({ plan }) => plan) ? (
+            {week.some(({ plan, isMeeting }) => plan || isMeeting) ? (
               <ul>
-                {week.map(({ weekday, date, plan }) => {
+                {week.map(({ weekday, date, plan, isMeeting }) => {
                   const key = toDateKey(date);
                   const isSelected = key === selectedKey;
                   const dayClassName = getDayClassName(date, plan);
@@ -251,7 +258,7 @@ const Calendar: React.FC = () => {
                         <span className="day-circle">{date.getDate()}</span>
                         <span className="week-row__weekday">{weekday}</span>
                         <span className="week-row__plan">
-                          {plan ? formatPlan(plan) : "쉬는 날"}
+                          {plan ? formatPlan(plan) : isMeeting ? "함온성 데이" : "쉬는 날"}
                         </span>
                         {dayClassName.includes("read") && (
                           <span className="text-sm text-muted">읽음</span>

@@ -2,6 +2,8 @@
 
 import { Fragment } from "react";
 import ApplyBanner, { APPLY_END } from "@/components/ApplyBanner";
+import { useSchedules } from "@/hooks/useSchedules";
+import { isHamonsungDay } from "@/lib/planDays";
 import { cleanBook, formatRange } from "@/lib/readingProgress";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
@@ -24,6 +26,7 @@ const formatPlanDate = (planDate: string) => {
 const TodayReading = () => {
   const { currentPlan } = usePlans();
   const { openDialog } = useDialogStore();
+  const { data: schedules } = useSchedules(String(new Date().getFullYear()));
   // 저장된 이름을 읽기 전에는 undefined
   const userName = useStore(useUserInfo, (state) => state.userName);
 
@@ -80,6 +83,12 @@ const TodayReading = () => {
                 </Fragment>
               ))}
             </p>
+          </>
+        ) : isHamonsungDay(new Date(), schedules ?? []) ? (
+          <>
+            {/* 말씀이 있는 날과 높이가 같다. 읽을 말씀이 없는 날은 고를 수 없어 여기는 늘 오늘이다 */}
+            <p className="text-xl font-bold leading-10">오늘은 함온성 데이예요</p>
+            <p className="text-base text-muted">온라인으로 함께 만나는 날이에요.</p>
           </>
         ) : new Date() < APPLY_END ? (
           <ApplyBanner />

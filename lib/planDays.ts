@@ -34,16 +34,23 @@ const addItem = (plan: Plan | undefined, item: ScheduleItem): Plan => ({
   videoId: item.videoId,
 });
 
+// 함온성데이처럼 장이 비어 있는 일정은 읽는 날이 아니다
+const isReading = (item: ScheduleItem) => Number(item.start) > 0;
+
+// 온라인으로 함께 만나는 날. 일정의 책 이름에 "함온성데이"라고 적는다
+export const isHamonsungDay = (date: Date, schedules: ScheduleItem[]) =>
+  schedules.some((item) => item.date === toDateKey(date) && /함온성\s*데이/.test(item.book));
+
 // 여러 권을 읽는 날은 일정이 여러 줄이라 날짜마다 하나로 묶는다(번호 등은 마지막 줄 값)
 export const planOnKey = (key: string, schedules: ScheduleItem[]): Plan | null =>
-  schedules.filter((item) => item.date === key).reduce<Plan | null>((plan, item) => addItem(plan ?? undefined, item), null);
+  schedules.filter((item) => item.date === key && isReading(item)).reduce<Plan | null>((plan, item) => addItem(plan ?? undefined, item), null);
 
 export const transformToPlan = (date: Date, schedules: ScheduleItem[]) => planOnKey(toDateKey(date), schedules);
 
 // 날짜 순으로 정렬한 하루 분량 목록
 const plansByDate = (schedules: ScheduleItem[]) => {
   const map = new Map<string, Plan>();
-  for (const item of schedules) map.set(item.date, addItem(map.get(item.date), item));
+  for (const item of schedules.filter(isReading)) map.set(item.date, addItem(map.get(item.date), item));
   return [...map.values()].sort((a, b) => dateNum(a.date) - dateNum(b.date));
 };
 

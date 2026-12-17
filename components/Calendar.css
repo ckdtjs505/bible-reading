@@ -134,6 +134,7 @@
 }
 
 .react-calendar__month-view__days .react-calendar__tile {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,6 +145,16 @@
   height: auto;
   aspect-ratio: 1;
   font-size: 1.1875rem;
+}
+
+/* 함온성 데이 이름표: 숫자 아래에 겹쳐 두어 칸 높이가 바뀌지 않는다 */
+.meeting-label {
+  position: absolute;
+  bottom: 0.125rem;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .react-calendar__year-view .react-calendar__tile,
