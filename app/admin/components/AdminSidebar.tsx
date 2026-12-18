@@ -127,6 +127,9 @@ export default function AdminSidebar() {
                         <div className="flex-1 overflow-y-auto px-2 py-4">
                             <NavLinks />
                         </div>
+                        <Link href="/" className="mx-4 block border-t border-gray-200 px-4 pt-4 pb-2 text-sm text-gray-600 hover:text-gray-900">
+                            Exit Admin
+                        </Link>
                     </div>
                 </div>
             )}

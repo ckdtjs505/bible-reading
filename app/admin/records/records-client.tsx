@@ -39,6 +39,18 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
     });
   };
 
+  const deleteButton = (row: Row) => (
+    <button
+      type="button"
+      onClick={() => remove(row)}
+      disabled={deletingId === row.id}
+      aria-label={`${row.name} ${row.daycount}일차 기록 삭제`}
+      className="min-h-11 whitespace-nowrap rounded px-3 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+    >
+      {deletingId === row.id ? "지우는 중" : "삭제"}
+    </button>
+  );
+
   // 화면을 보고 있을 때만 새 기록을 확인한다
   useEffect(() => {
     const refresh = () => {
@@ -69,7 +81,36 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
           글 전체 보기
         </label>
       </div>
-      <div className="max-h-[70vh] overflow-auto border border-gray-300 bg-white" tabIndex={0} role="region" aria-label="기록 표">
+      {/* 휴대폰에서는 넓은 표 대신 기록마다 카드로 보여준다 */}
+      <ul className="divide-y divide-gray-300 border border-gray-300 bg-white md:hidden">
+        {rows.map((row) => (
+          <li key={row.id} className={`px-4 py-3 ${row.isNew ? "bg-[#cbf1f5]" : ""}`}>
+            <div className="flex items-start justify-between gap-3">
+              <p>
+                <strong className="text-gray-900">{row.name}</strong>
+                <span className="text-gray-700"> · {row.daycount}일차</span>
+                <span className="block text-sm tabular-nums text-gray-600">
+                  {row.date} {row.time}
+                  {row.isNew && <strong className="ml-2 text-gray-900">방금</strong>}
+                </span>
+              </p>
+              {deleteButton(row)}
+            </div>
+            <dl className="mt-1 space-y-1 text-sm">
+              {([["말씀", row.myMessage], ["한줄기도", row.pray], ["앞사람을 위한 기도", row.prayForUser]] as const)
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="font-medium text-gray-600">{label}</dt>
+                    <dd className={`whitespace-pre-line text-gray-900 ${isWide ? "" : "line-clamp-2"}`}>{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </li>
+        ))}
+        {rows.length === 0 && <li className="p-8 text-center text-gray-600">기록이 없습니다.</li>}
+      </ul>
+      <div className="hidden max-h-[70vh] overflow-auto border md:block border-gray-300 bg-white" tabIndex={0} role="region" aria-label="기록 표">
         <table className="w-full min-w-[60rem] border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
@@ -95,17 +136,7 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
                     <div className={`min-w-40 whitespace-pre-line ${isWide ? "" : "line-clamp-2"}`}>{value}</div>
                   </td>
                 ))}
-                <td className={`${CELL} text-center`}>
-                  <button
-                    type="button"
-                    onClick={() => remove(row)}
-                    disabled={deletingId === row.id}
-                    aria-label={`${row.name} ${row.daycount}일차 기록 삭제`}
-                    className="min-h-11 whitespace-nowrap rounded px-3 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    {deletingId === row.id ? "지우는 중" : "삭제"}
-                  </button>
-                </td>
+                <td className={`${CELL} text-center`}>{deleteButton(row)}</td>
               </tr>
             ))}
             {rows.length === 0 && (

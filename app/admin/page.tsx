@@ -143,8 +143,10 @@ export default async function AdminDashboard() {
                     className={`w-full rounded-t ${date === today ? "bg-blue-700" : "bg-blue-400"}`}
                     style={{ height: `${(count / maxCount) * 75}%`, minHeight: 2 }}
                   />
+                  {/* 좁은 화면에서는 14칸 글자가 겹쳐서 날짜만 쓴다 */}
                   <span className="text-[11px] text-gray-600">
-                    {month}/{day}
+                    <span className="hidden sm:inline">{month}/</span>
+                    {day}
                   </span>
                 </li>
               );

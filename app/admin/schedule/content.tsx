@@ -155,7 +155,7 @@ export default function ScheduleContent() {
 
     return (
         <div className="w-full">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
                 <h1 className="text-2xl font-bold">{year} 함온성 일정 관리</h1>
                 <button
                     onClick={handleSave}
