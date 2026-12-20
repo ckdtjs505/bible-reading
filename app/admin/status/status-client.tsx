@@ -69,6 +69,12 @@ export default function AdminStatusClient({ year, years, days, members }: AdminS
             <option key={key} value={key}>{label}</option>
           ))}
         </select>
+        <Link
+          href={`/admin/words?year=${year}`}
+          className="inline-flex min-h-11 items-center rounded bg-gray-100 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200"
+        >
+          전체 모아보기 인쇄
+        </Link>
       </div>
 
       <p className="mb-2 text-sm text-gray-600">{shown.length}명 · 칸의 숫자는 그 달에 읽은 날 수입니다. 파랑은 다 읽은 달, 노랑은 빠진 날이 있는 달, 회색은 하루도 안 읽은 달입니다.</p>
@@ -126,6 +132,12 @@ export default function AdminStatusClient({ year, years, days, members }: AdminS
                     className="inline-flex min-h-11 items-center font-medium text-blue-700 underline"
                   >
                     남긴 기록 보기
+                  </Link>
+                  <Link
+                    href={`/admin/words?${new URLSearchParams({ year, name })}`}
+                    className="ml-4 inline-flex min-h-11 items-center font-medium text-blue-700 underline"
+                  >
+                    말씀 모아보기 인쇄
                   </Link>
                 </div>
               </details>
