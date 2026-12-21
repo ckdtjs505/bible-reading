@@ -55,15 +55,18 @@ const Header = () => {
                 type="button"
                 onClick={() => openDialog("prayersForMe")}
                 aria-label={unseen.length > 0 ? `받은 기도, 새로 ${unseen.length}개` : "받은 기도"}
-                className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
-                  unseen.length > 0 ? "bg-primary-soft" : "hover:bg-surface-muted"
+                className={`flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  unseen.length > 0
+                    ? "border-primary bg-primary-soft text-primary"
+                    : "border-muted bg-surface text-foreground hover:bg-surface-muted"
                 }`}
               >
                 <span aria-hidden="true">💝</span>
+                받은 기도
                 {unseen.length > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-on-primary"
+                    className="min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-on-primary"
                   >
                     {unseen.length}
                   </span>
