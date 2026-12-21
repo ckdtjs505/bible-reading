@@ -59,7 +59,7 @@ const Header = () => {
                   unseen.length > 0 ? "bg-primary-soft" : "hover:bg-surface-muted"
                 }`}
               >
-                <span aria-hidden="true">🙏</span>
+                <span aria-hidden="true">💝</span>
                 {unseen.length > 0 && (
                   <span
                     aria-hidden="true"
