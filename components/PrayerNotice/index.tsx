@@ -11,7 +11,7 @@ import useUserInfo from "@/stores/userInfo";
 // 한 줄이라 짧게 띄운다. 놓쳐도 '받은 기도' 옆 숫자가 남는다
 const SHOW_MS = 4000;
 
-// 안 본 기도가 있으면 하루에 한 번, 화면 위에 잠깐 띄운다. 저절로 사라져도 본 것으로 치지 않는다
+// 오늘 받은 기도를 아직 안 봤으면 하루에 한 번, 화면 위에 잠깐 띄운다. 저절로 사라져도 본 것으로 치지 않는다
 const PrayerNotice = () => {
   const { unseen, markSeen } = useUnseenPrayers();
   const userName = useStore(useUserInfo, (state) => state.userName) || "";
@@ -24,7 +24,9 @@ const PrayerNotice = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   const today = kstDateKey(new Date());
-  const shouldNotice = unseen.length > 0 && noticedOn !== today;
+  // 알림은 오늘 받은 기도만. 지난 기도는 '받은 기도' 숫자로만 남는다
+  const todays = unseen.filter((prayer) => kstDateKey(new Date(prayer.at)) === today);
+  const shouldNotice = todays.length > 0 && noticedOn !== today;
   useEffect(() => {
     if (!shouldNotice) return;
     markNoticed(userName, today);
@@ -41,12 +43,12 @@ const PrayerNotice = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isListOpen]);
 
-  const names = [...new Set(unseen.map((prayer) => prayer.from))];
+  const names = [...new Set(todays.map((prayer) => prayer.from))];
   const who =
     names.length === 1
       ? `${names[0]} 님이`
       : `${names[0]} 님 외 ${names.length - 1}명이`;
-  const show = isVisible && !isListOpen && unseen.length > 0;
+  const show = isVisible && !isListOpen && todays.length > 0;
 
   return (
     // 자리를 차지하지 않게 화면 위에 띄운다
@@ -56,7 +58,7 @@ const PrayerNotice = () => {
         show ? "visible translate-y-0" : "invisible -translate-y-full"
       }`}
     >
-      {unseen.length > 0 && (
+      {todays.length > 0 && (
         // primary-soft가 비치는 색인 테마가 있어 surface를 한 겹 깐다
         <div className="overflow-hidden rounded-2xl bg-surface shadow-[0_6px_24px_rgb(0,0,0,0.15)]">
           <button
