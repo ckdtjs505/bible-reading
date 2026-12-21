@@ -34,7 +34,7 @@ export default function GroupsClient({ year, initialText }: { year: string; init
           setResult(null);
         }}
         rows={12}
-        placeholder={"홍길동\t1조\n김철수\t1조\n이영희\t2조"}
+        placeholder={"홍길동 1조\n김철수 1조\n이영희 2조"}
         className="block w-full rounded-lg border border-gray-300 p-3 font-mono text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <div className="flex flex-wrap items-center gap-3">

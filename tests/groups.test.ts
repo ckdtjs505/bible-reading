@@ -11,6 +11,13 @@ test("조 명단: 탭과 쉼표로 나누고 머리글과 빈 줄은 건너뛴�
   assert.deepEqual(errors, []);
 });
 
+test("조 명단: 직접 칠 때처럼 띄어쓰기로 나눠도 읽는다", () => {
+  assert.deepEqual(parseRoster("오창선  1조\n박수진 1조").rows, [
+    { name: "오창선", group: "1조" },
+    { name: "박수진", group: "1조" },
+  ]);
+});
+
 test("조 명단: 같은 이름은 뒤의 조를 쓰고, 칸이 빠진 줄은 알려 준다", () => {
   const { rows, errors } = parseRoster("홍길동\t1조\n이영희\n홍길동\t3조");
   assert.deepEqual(rows, [{ name: "홍길동", group: "3조" }]);
