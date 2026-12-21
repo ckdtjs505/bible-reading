@@ -27,9 +27,18 @@ export default async function AdminGroupsPage({ searchParams }: { searchParams: 
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">{year} 조 명단</h1>
-        <p className="mt-2 text-sm text-gray-600 [word-break:keep-all]">
-          구글 시트에서 &lsquo;이름&rsquo;과 &lsquo;조&rsquo; 두 칸을 복사해 붙여 넣으세요. 저장하면 {year}년 명단을 통째로 바꿉니다.
-          멤버가 앞사람을 위한 기도의 받는 사람 칸을 누르면 같은 조 사람이 먼저 보입니다.
+        <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-gray-700 [word-break:keep-all]">
+          <p className="font-semibold text-gray-900">왜 조 명단이 필요한가요?</p>
+          <p className="mt-1">
+            멤버가 &lsquo;앞사람을 위한 기도&rsquo;를 쓸 때, 같은 조 사람이 버튼으로 뜨고 오늘 가장 최근에 기록한 조원이
+            &lsquo;추천&rsquo;으로 맨 앞에 나옵니다. 고른 사람에게는 사이트를 열 때 기도가 왔다는 알림이 갑니다.
+            명단이 없으면 이름을 직접 쳐서 찾아야 합니다.
+          </p>
+          <p className="mt-1">{year}년 명단은 {year}년 1월 1일부터 쓰입니다. 이름은 멤버가 사이트에 넣은 이름과 똑같이 써 주세요.</p>
+        </div>
+        <p className="mt-3 text-sm text-gray-600 [word-break:keep-all]">
+          구글 시트에서 &lsquo;이름&rsquo;과 &lsquo;조&rsquo; 두 칸을 복사해 붙여 넣거나, 한 줄에 &lsquo;이름 조&rsquo;로 쳐 주세요.
+          저장하면 {year}년 명단을 통째로 바꿉니다.
         </p>
       </div>
       <GroupsClient
