@@ -49,28 +49,22 @@ const Header = () => {
                 </span>
               )}
             </button>
-                        {/* 받은 기도는 늘 여기서 연다. 안 본 기도가 있으면 숫자를 붙인다 */}
-            {userName && (
+                        {/* 헤더가 붐비지 않게 안 본 기도가 있을 때만 띄운다. 지난 기도는 기록 폼의 '받은 기도'에서 본다 */}
+            {userName && unseen.length > 0 && (
               <button
                 type="button"
                 onClick={() => openDialog("prayersForMe")}
-                aria-label={unseen.length > 0 ? `받은 기도, 새로 ${unseen.length}개` : "받은 기도"}
-                className={`flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                  unseen.length > 0
-                    ? "border-primary bg-primary-soft text-primary"
-                    : "border-muted bg-surface text-foreground hover:bg-surface-muted"
-                }`}
+                aria-label={`받은 기도, 새로 ${unseen.length}개`}
+                className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-primary bg-primary-soft px-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span aria-hidden="true">💝</span>
                 받은 기도
-                {unseen.length > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-on-primary"
-                  >
-                    {unseen.length}
-                  </span>
-                )}
+                <span
+                  aria-hidden="true"
+                  className="min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-on-primary"
+                >
+                  {unseen.length}
+                </span>
               </button>
             )}
           </div>
