@@ -62,9 +62,13 @@ const PrayerNotice = () => {
           <button
             type="button"
             onClick={() => openDialog("prayersForMe")}
-            className="ph-no-capture block w-full bg-primary-soft p-4 text-left text-lg font-semibold text-foreground [word-break:keep-all] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            className="ph-no-capture flex w-full items-center gap-3 bg-primary-soft p-4 text-left text-foreground [word-break:keep-all] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
           >
-            💝 {who} 나를 위해 기도했어요
+            <span className="flex-1 text-lg font-semibold">💝 {who} 나를 위해 기도했어요</span>
+            {/* 띠 전체가 버튼이지만, 누를 수 있다는 걸 알아보게 버튼 모양을 따로 보여 준다 */}
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-base font-bold text-on-primary">
+              기도 보기 ›
+            </span>
           </button>
         </div>
       )}
