@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Modal from "./Modal";
 import useStore from "@/hooks/useStore";
+import { formatDayHeading } from "@/lib/readingRecord";
 import { fetchPrayersForMe } from "@/lib/records-api";
 import useDialogStore from "@/stores/dialogStore";
 import useUserInfo from "@/stores/userInfo";
@@ -18,6 +19,8 @@ const PrayersForMeDialog = () => {
     enabled: !!userName,
     staleTime: 5 * 60 * 1000,
   });
+
+  const now = new Date();
 
   return (
     <Modal open={isDialogOpen} title="내가 받은 기도" onClose={closeDialog} panelClassName="flex max-h-[80vh] flex-col">
@@ -59,17 +62,26 @@ const PrayersForMeDialog = () => {
               아직 받은 기도가 없어요. 누군가 &lsquo;앞사람을 위한 기도&rsquo;에 {userName} 님 이름을 쓰면 여기에 모여요.
             </div>
           ) : (
-            prayers.map((prayer) => (
-              <div key={prayer.id} className="border-b border-border pb-4 last:border-0 last:pb-0">
-                <div className="mb-3 font-semibold text-primary">
-                  💝 {prayer.from} 님{prayer.daycount && ` · ${prayer.daycount}일차`}
-                </div>
-                <div className="rounded-xl border border-border bg-primary-soft p-4">
-                  <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">{prayer.text}</div>
-                </div>
-                <div className="mt-2 text-right text-xs text-muted">{prayer.date}</div>
-              </div>
-            ))
+            // 최신순이라 같은 날 기도는 붙어 있다. 날이 바뀌는 곳에 머리말을 단다
+            prayers.map((prayer, i) => {
+              const heading = formatDayHeading(new Date(prayer.at), now);
+              const isNewDay = i === 0 || formatDayHeading(new Date(prayers[i - 1].at), now) !== heading;
+              return (
+                <section key={prayer.id} aria-label={isNewDay ? heading : undefined}>
+                  {isNewDay && (
+                    <h3 className={`mb-3 text-sm font-semibold text-muted ${i === 0 ? "" : "border-t border-border pt-5"}`}>
+                      {heading}
+                    </h3>
+                  )}
+                  <div className="mb-2 font-semibold text-primary">
+                    💝 {prayer.from} 님{prayer.daycount && ` · ${prayer.daycount}일차`}
+                  </div>
+                  <div className="rounded-xl border border-border bg-primary-soft p-4">
+                    <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">{prayer.text}</div>
+                  </div>
+                </section>
+              );
+            })
           )}
         </div>
       </div>

@@ -57,3 +57,12 @@ export const parseRecordInput = (body: unknown): RecordInput | null => {
 // 이름 자동완성: 입력한 글자로 시작하는 이름. 정규식 글자는 글자 그대로 찾는다
 export const namePrefixPattern = (prefix: string) =>
   new RegExp(`^${prefix.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+
+// 받은 기도 날짜 머리말: 12월 21일 (오늘) / 12월 20일 (어제) / 12월 1일 / 2025년 12월 31일
+export const formatDayHeading = (date: Date, now: Date) => {
+  const [y, m, d] = formatKstDate(date).split(". ");
+  const day = formatKstDate(date);
+  if (day === formatKstDate(now)) return `${m}월 ${d}일 (오늘)`;
+  if (day === formatKstDate(new Date(now.getTime() - 24 * 60 * 60 * 1000))) return `${m}월 ${d}일 (어제)`;
+  return y === formatKstDate(now).split(". ")[0] ? `${m}월 ${d}일` : `${y}년 ${m}월 ${d}일`;
+};

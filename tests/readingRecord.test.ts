@@ -52,3 +52,12 @@ test("이름 자동완성: 앞글자로 찾고 정규식 글자는 그대로 찾
   assert.ok(!namePrefixPattern(".*").test("김철수"));
   assert.ok(namePrefixPattern("(a").test("(a)"));
 });
+
+test("날짜 머리말: 오늘, 어제, 다른 날, 다른 해", async () => {
+  const { formatDayHeading } = await import("../lib/readingRecord.ts");
+  const now = new Date("2026-12-21T00:30:00+09:00");
+  assert.equal(formatDayHeading(new Date("2026-12-21T00:10:00+09:00"), now), "12월 21일 (오늘)");
+  assert.equal(formatDayHeading(new Date("2026-12-20T23:59:00+09:00"), now), "12월 20일 (어제)");
+  assert.equal(formatDayHeading(new Date("2026-12-01T12:00:00+09:00"), now), "12월 1일");
+  assert.equal(formatDayHeading(new Date("2025-12-31T12:00:00+09:00"), now), "2025년 12월 31일");
+});
