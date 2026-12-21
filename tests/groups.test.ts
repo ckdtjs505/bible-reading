@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAgo, orderGroupMates, parseRoster } from "../lib/groups.ts";
+import { findNameMismatches, formatAgo, orderGroupMates, parseRoster } from "../lib/groups.ts";
 
 test("조 명단: 탭과 쉼표로 나누고 머리글과 빈 줄은 건너뛴다", () => {
   const { rows, errors } = parseRoster("이름\t조\n홍길동\t1조\n\n 김철수 , 2조 \r\n");
@@ -48,4 +48,15 @@ test("지난 시간 문구", () => {
   assert.equal(formatAgo(now - 30_000, now), "방금");
   assert.equal(formatAgo(now - 10 * 60_000, now), "10분 전");
   assert.equal(formatAgo(now - 3 * 3600_000, now), "3시간 전");
+});
+
+test("이름 확인: 기록한 적 없는 이름과 비슷한 기록 이름을 찾는다", () => {
+  assert.deepEqual(
+    findNameMismatches(["박수진", "오창선", "김 은혜", "이성훈"], ["박수진 집사", "오창선", "김은혜", "최민준"]),
+    [
+      { name: "박수진", similar: ["박수진 집사"] },
+      { name: "김 은혜", similar: ["김은혜"] },
+      { name: "이성훈", similar: [] },
+    ],
+  );
 });

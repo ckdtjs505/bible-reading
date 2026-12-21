@@ -1,7 +1,9 @@
 import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
+import { findNameMismatches } from "@/lib/groups";
 import { getKstToday } from "@/lib/readingRecord";
 import Member from "@/models/Member";
+import ReadingRecord from "@/models/ReadingRecord";
 import GroupsClient from "./groups-client";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +16,14 @@ export default async function AdminGroupsPage({ searchParams }: { searchParams: 
   const year = typeof yearParam === "string" && /^\d{4}$/.test(yearParam) ? yearParam : String(getKstToday().year);
 
   await dbConnect();
-  const members = await Member.find({ year }).select("name group").lean();
+  const [members, recordNames] = await Promise.all([
+    Member.find({ year }).select("name group").lean(),
+    ReadingRecord.distinct("name") as Promise<string[]>,
+  ]);
+  const mismatches = findNameMismatches(
+    members.map(({ name }) => name),
+    recordNames,
+  );
   // 조 이름에 든 숫자 순서로(1조, 2조, … 10조)
   const groups = Object.entries(
     members.reduce<Record<string, string[]>>((acc, { name, group }) => {
@@ -46,6 +55,25 @@ export default async function AdminGroupsPage({ searchParams }: { searchParams: 
         year={year}
         initialText={groups.flatMap(([group, names]) => names.map((name) => `${name}\t${group}`)).join("\n")}
       />
+      {mismatches.length > 0 && (
+        <section className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-gray-800 [word-break:keep-all]">
+          <h2 className="text-base font-semibold text-gray-900">사이트에서 기록한 적 없는 이름 {mismatches.length}명</h2>
+          <p className="mt-1">
+            아직 사이트를 안 쓰셨거나, 사이트에 다른 이름으로 넣으셨을 수 있어요. 이름이 다르면 조원 버튼과 받은 기도가
+            이어지지 않습니다. 비슷한 이름이 보이면 명단을 그 이름으로 고치거나, 그분께 사이트 이름을 바꿔 달라고 알려 주세요.
+          </p>
+          <ul className="mt-3 space-y-1">
+            {mismatches.map(({ name, similar }) => (
+              <li key={name}>
+                <span className="font-semibold">{name}</span>
+                {similar.length > 0 && (
+                  <span className="text-gray-600"> → 사이트에는 &lsquo;{similar.join("’, ‘")}&rsquo;(으)로 기록돼 있어요</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section>
         <h2 className="text-lg font-semibold text-gray-900">
           지금 명단 {members.length}명 · {groups.length}개 조

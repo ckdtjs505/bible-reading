@@ -48,3 +48,19 @@ export const formatAgo = (at: number, now: number) => {
   if (minutes < 60) return `${minutes}분 전`;
   return `${Math.floor(minutes / 60)}시간 전`;
 };
+
+// 명단 이름 중 사이트에서 기록한 적 없는 이름과, 같은 사람일 수 있는 기록 이름(띄어쓰기만 다르거나 한쪽이 다른 쪽을 품음)
+// 이름이 다르면 조원 버튼도, 받은 기도도 이어지지 않아 관리자가 미리 맞추게 한다
+export const findNameMismatches = (roster: string[], recordNames: string[]) => {
+  const recorded = new Set(recordNames);
+  const bare = (name: string) => name.replace(/\s+/g, "");
+  return roster
+    .filter((name) => !recorded.has(name))
+    .map((name) => ({
+      name,
+      similar: recordNames.filter((other) => {
+        const [a, b] = [bare(name), bare(other)];
+        return a === b || (Math.min(a.length, b.length) >= 2 && (a.includes(b) || b.includes(a)));
+      }),
+    }));
+};
