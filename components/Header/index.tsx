@@ -39,9 +39,12 @@ const Header = () => {
                 <>
                   <span className="truncate font-bold">{userName}</span>
                   <span className="shrink-0">&nbsp;님</span>
-                  <span className="ml-2 shrink-0 text-sm text-muted underline underline-offset-4">
-                    바꾸기
-                  </span>
+                  {/* 받은 기도 버튼이 뜨면 좁은 휴대폰에서 이름이 잘리지 않게 '바꾸기'를 잠시 뺀다. 이름을 눌러도 바꿀 수 있다 */}
+                  {unseen.length === 0 && (
+                    <span className="ml-2 shrink-0 text-sm text-muted underline underline-offset-4">
+                      바꾸기
+                    </span>
+                  )}
                 </>
               ) : (
                 <span className="shrink-0 font-bold text-primary">
