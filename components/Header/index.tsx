@@ -49,15 +49,25 @@ const Header = () => {
                 </span>
               )}
             </button>
-            {/* 안 본 받은 기도가 있을 때만. 누르면 받은 기도가 열린다 */}
-            {unseen.length > 0 && (
+                        {/* 받은 기도는 늘 여기서 연다. 안 본 기도가 있으면 숫자를 붙인다 */}
+            {userName && (
               <button
                 type="button"
                 onClick={() => openDialog("prayersForMe")}
-                aria-label={`받은 기도 ${unseen.length}개 새로 왔어요`}
-                className="min-h-11 shrink-0 rounded-full bg-primary-soft px-3 text-base font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                aria-label={unseen.length > 0 ? `받은 기도, 새로 ${unseen.length}개` : "받은 기도"}
+                className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                  unseen.length > 0 ? "bg-primary-soft" : "hover:bg-surface-muted"
+                }`}
               >
-                💝 {unseen.length}
+                <span aria-hidden="true">🙏</span>
+                {unseen.length > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-on-primary"
+                  >
+                    {unseen.length}
+                  </span>
+                )}
               </button>
             )}
           </div>
