@@ -19,3 +19,28 @@ export const parseRoster = (text: string): { rows: RosterRow[]; errors: string[]
   });
   return { rows: [...byName].map(([name, group]) => ({ name, group })), errors };
 };
+
+// 조원과 오늘 마지막으로 기록한 시각(없으면 null)
+export type GroupMate = { name: string; recordedAt: number | null };
+
+// 오늘 기록한 조원은 최근 순으로 앞에(맨 앞이 단톡방의 바로 앞사람일 가능성이 크다), 나머지는 가나다순
+export const orderGroupMates = (
+  names: string[],
+  todayTimes: { name: string; recordedAt: Date }[],
+): GroupMate[] => {
+  const latest = new Map<string, number>();
+  for (const { name, recordedAt } of todayTimes) {
+    latest.set(name, Math.max(latest.get(name) ?? 0, recordedAt.getTime()));
+  }
+  return names
+    .map((name) => ({ name, recordedAt: latest.get(name) ?? null }))
+    .sort((a, b) => (b.recordedAt ?? -1) - (a.recordedAt ?? -1) || a.name.localeCompare(b.name, "ko"));
+};
+
+// 방금 / 10분 전 / 3시간 전
+export const formatAgo = (at: number, now: number) => {
+  const minutes = Math.floor((now - at) / 60_000);
+  if (minutes < 1) return "방금";
+  if (minutes < 60) return `${minutes}분 전`;
+  return `${Math.floor(minutes / 60)}시간 전`;
+};

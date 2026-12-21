@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import { namePrefixPattern } from "@/lib/readingRecord";
+import { orderGroupMates } from "@/lib/groups";
+import { getKstMidnight, namePrefixPattern } from "@/lib/readingRecord";
 import Member from "@/models/Member";
 import ReadingRecord from "@/models/ReadingRecord";
 
@@ -8,7 +9,7 @@ const MAX_NAMES = 6;
 const byKorean = (a: string, b: string) => a.localeCompare(b, "ko");
 
 // 받는 사람 이름 자동완성. 내 조 사람을 먼저 보여 준다
-// 명단 전체를 내보내지 않게, 글자를 안 쳤을 때는 내 조 사람만 몇 명 돌려준다
+// 명단 전체를 내보내지 않게, 글자를 안 쳤을 때는 내 조 사람만 돌려준다
 export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
@@ -19,22 +20,34 @@ export async function GET(request: Request) {
     await dbConnect();
     // 가장 최근 해 명단에서 내 조를 찾는다
     const mine = me ? await Member.findOne({ name: me }).sort({ year: -1 }).select("year group").lean() : null;
-    const groupNames = mine
-      ? (await Member.find({ year: mine.year, group: mine.group, name: { $ne: me } }).select("name").lean())
-          .map(({ name }) => name)
-          .filter((name) => name.startsWith(q))
-          .sort(byKorean)
+    const mateNames = mine
+      ? (await Member.find({ year: mine.year, group: mine.group, name: { $ne: me } }).select("name").lean()).map(
+          ({ name }) => name,
+        )
       : [];
-    const others: string[] = q
-      ? (await ReadingRecord.distinct("name", { name: namePrefixPattern(q) }))
-          .filter((name: string) => name !== me && !groupNames.includes(name))
-          .sort(byKorean)
-      : [];
+
+    // 글자 없이 부르면 조원 버튼용: 조원마다 오늘 기록 시각을 붙인다. 금방 바뀌어 캐시를 짧게 둔다
+    if (!q) {
+      const todayTimes = mateNames.length
+        ? await ReadingRecord.find({ name: { $in: mateNames }, recordedAt: { $gte: getKstMidnight(new Date()) } })
+            .select("name recordedAt")
+            .lean()
+        : [];
+      return NextResponse.json(
+        { names: [], mates: orderGroupMates(mateNames, todayTimes) },
+        { headers: { "Cache-Control": "public, s-maxage=30" } },
+      );
+    }
+
+    const groupNames = mateNames.filter((name) => name.startsWith(q)).sort(byKorean);
+    const others: string[] = (await ReadingRecord.distinct("name", { name: namePrefixPattern(q) }))
+      .filter((name: string) => name !== me && !groupNames.includes(name))
+      .sort(byKorean);
 
     const names = [
       ...groupNames.map((name) => ({ name, sameGroup: true })),
       ...others.map((name) => ({ name, sameGroup: false })),
-    ].slice(0, q ? MAX_NAMES : 20);
+    ].slice(0, MAX_NAMES);
     return NextResponse.json(
       { names },
       // 같은 요청은 잠깐 CDN이 대신 답한다

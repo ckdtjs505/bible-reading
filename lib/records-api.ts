@@ -1,5 +1,6 @@
 import type { RecordInput } from "@/lib/readingRecord";
 import type { SharedVerse } from "@/lib/footprints";
+import type { GroupMate } from "@/lib/groups";
 
 export const getReadIndexes = async (userName: string, year: string): Promise<string[]> => {
   const params = new URLSearchParams({ userName, year });
@@ -65,4 +66,11 @@ export const fetchNames = async (q: string, me: string): Promise<NameSuggestion[
   const res = await fetch(`/api/names?${new URLSearchParams({ q, me })}`);
   if (!res.ok) throw new Error("이름을 불러오지 못했습니다.");
   return (await res.json()).names;
+};
+
+// 내 조원과 각자 오늘 기록한 시각. 오늘 기록한 사람이 최근 순으로 앞에 온다
+export const fetchGroupMates = async (me: string): Promise<GroupMate[]> => {
+  const res = await fetch(`/api/names?${new URLSearchParams({ q: "", me })}`);
+  if (!res.ok) throw new Error("조원을 불러오지 못했습니다.");
+  return (await res.json()).mates;
 };

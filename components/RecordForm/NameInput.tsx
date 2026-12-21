@@ -26,8 +26,7 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
   const { data: names = [] } = useQuery({
     queryKey: ["names", query, me],
     queryFn: () => fetchNames(query, me),
-    // 칸을 누르기만 해도 내 조 사람을 띄운다
-    enabled: isListOpen && (query.length > 0 || !!me),
+    enabled: isListOpen && query.length > 0,
     staleTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
