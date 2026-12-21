@@ -39,16 +39,17 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
   return (
     <div className="mb-2">
       {/* 고르기 전과 후에 같은 한 줄을 바꿔 써 높이가 바뀌지 않게 한다 */}
-      <p className="text-sm text-muted [word-break:keep-all]">
+      {/* 기도가 받는 사람에게 간다는 핵심 안내라 본문 크기로 또렷하게 쓴다 */}
+      <p className="text-base text-foreground [word-break:keep-all]">
         {value ? (
           <>
-            💌 <span className="font-semibold text-foreground">{value}</span> 님께 이 기도가 전해져요
+            💌 <span className="font-semibold text-primary">{value}</span> 님께 이 기도가 전해져요
           </>
         ) : (
           "누구를 위해 기도할까요? 고른 분께 기도 내용이 전해져요"
         )}
       </p>
-      <div className="mt-1 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         {mates.map(({ name, recordedAt }, i) => {
           const isPicked = name === value;
           const isRecommended = i === 0 && recordedAt !== null;
@@ -81,10 +82,16 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
         <button
           type="button"
           aria-expanded={showSearch}
-          onClick={() => setIsOtherOpen(!isOtherOpen)}
-          className="min-h-11 rounded-full border border-dashed border-border px-3 text-base text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          onClick={() => {
+            // 검색으로 고를 때는 조원 선택을 풀어, 고른 이름이 두 곳에 보이지 않게 한다
+            if (!isOtherOpen && isMate) onChange("");
+            setIsOtherOpen(!isOtherOpen);
+          }}
+          className={`min-h-11 rounded-full border px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            showSearch ? "border-primary bg-primary-soft font-semibold text-foreground" : "border-muted bg-surface text-foreground"
+          }`}
         >
-          다른 사람
+          🔍 다른 사람
         </button>
       </div>
       {showSearch && (
