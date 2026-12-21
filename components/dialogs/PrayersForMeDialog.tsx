@@ -1,7 +1,9 @@
 "use client";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Modal from "./Modal";
 import useStore from "@/hooks/useStore";
+import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import { formatDayHeading } from "@/lib/readingRecord";
 import { fetchPrayersForMe } from "@/lib/records-api";
 import useDialogStore from "@/stores/dialogStore";
@@ -19,6 +21,13 @@ const PrayersForMeDialog = () => {
     enabled: !!userName,
     staleTime: 5 * 60 * 1000,
   });
+
+  // 열면 받은 기도를 모두 본 것으로 친다(헤더와 기록 폼의 숫자가 사라진다)
+  const { markSeen } = useUnseenPrayers();
+  useEffect(() => {
+    if (isDialogOpen) markSeen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDialogOpen]);
 
   const now = new Date();
 

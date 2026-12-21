@@ -7,7 +7,6 @@ import LoadError from "@/components/LoadError";
 import LoginDialog from "@/components/dialogs/LoginDialog";
 import MyWordsDialog from "@/components/dialogs/MyWordsDialog";
 import PrayersForMeDialog from "@/components/dialogs/PrayersForMeDialog";
-import PrayerNotice from "@/components/PrayerNotice";
 import RecordForm from "@/components/RecordForm";
 import ScrollButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
@@ -50,10 +49,6 @@ export default function Home() {
 
           <MyWordsDialog />
 
-          <PrayersForMeDialog />
-
-          <PrayerNotice />
-
           <ScrollButton />
 
           <TodayCount />
@@ -68,6 +63,8 @@ export default function Home() {
       {/* 이름과 사용법 버튼은 일정을 불러오는 동안에도 누를 수 있다 */}
       <LoginDialog />
       <HelpDialog />
+      {/* 헤더의 받은 기도 버튼으로 열려 일정을 불러오는 동안에도 둔다 */}
+      <PrayersForMeDialog />
     </div>
   );
 }
