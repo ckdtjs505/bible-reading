@@ -5,6 +5,7 @@ import MyMessage from "./MyMessage";
 import PrayerField from "./PrayerField";
 import RecordSheet, { type CopyResult } from "./RecordSheet";
 import { useReadRecords } from "@/hooks/useReadRecords";
+import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import useStore from "@/hooks/useStore";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
@@ -28,6 +29,7 @@ const RecordForm = () => {
   const userName = useStore(useUserInfo, (state) => state.userName);
   const { addCompletedIndexList } = useUserInfo();
   useReadRecords();
+  const { unseen } = useUnseenPrayers();
 
   const [isShowPrayForUser, setIsShowPrayForUser] = useState(false);
   const [isShowPray, setIsShowPray] = useState(false);
@@ -135,6 +137,22 @@ const RecordForm = () => {
             onToggle={togglePrayForUser}
             value={prayForUser}
             onChange={(text) => setDraft(currentPlan.date, { prayForUser: text })}
+            extra={
+              <button
+                id="openPrayersForMe"
+                type="button"
+                onClick={() => openDialog("prayersForMe")}
+                className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
+              >
+                받은 기도
+                {unseen.length > 0 && (
+                  <span className="ml-1 inline-block rounded-full bg-primary px-1.5 font-semibold text-on-primary">
+                    {unseen.length}
+                    <span className="sr-only">개 새 기도</span>
+                  </span>
+                )}
+              </button>
+            }
             toName={{
               value: prayForName,
               onChange: (name) => setDraft(currentPlan.date, { prayForName: name }),
@@ -153,14 +171,7 @@ const RecordForm = () => {
             >
               이름 바꾸기
             </button>
-            <button
-              id="openPrayersForMe"
-              type="button"
-              onClick={() => openDialog("prayersForMe")}
-              className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
-            >
-              나를 위한 기도
-            </button>
+
           </div>
 
           <div ref={myMessageRef} className="scroll-my-6">

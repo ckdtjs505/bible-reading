@@ -20,7 +20,7 @@ const PrayersForMeDialog = () => {
   });
 
   return (
-    <Modal open={isDialogOpen} title="나를 위한 기도" onClose={closeDialog} panelClassName="flex max-h-[80vh] flex-col">
+    <Modal open={isDialogOpen} title="내가 받은 기도" onClose={closeDialog} panelClassName="flex max-h-[80vh] flex-col">
       <div className="ph-no-capture mt-4 min-h-0 flex-1 overflow-y-auto pr-1 pb-4">
         <div className="flex flex-col gap-6">
           {!userName ? (

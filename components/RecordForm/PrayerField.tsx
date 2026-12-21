@@ -9,10 +9,12 @@ type PrayerFieldProps = {
   onChange: (text: string) => void;
   // 받는 사람 이름 칸. 넘기면 글 칸 위에 보인다
   toName?: { value: string; onChange: (name: string) => void };
+  // 줄 이름 옆에 붙는 버튼(받은 기도 등)
+  extra?: React.ReactNode;
 };
 
 // 골라서 쓰는 기도 한 줄. 복사되는 자리에 그대로 두고, 안 쓰면 흐리게 보인다. 고른 값은 다음 날에도 이어진다
-const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName }: PrayerFieldProps) => (
+const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName, extra }: PrayerFieldProps) => (
   <div>
     <div className="flex flex-wrap items-center gap-x-3">
       {isOpen ? <label htmlFor={id}>{label}</label> : <span className="text-muted">{label}</span>}
@@ -26,6 +28,7 @@ const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName }: P
       >
         {isOpen ? "빼기" : "쓰기"}
       </button>
+      {extra}
     </div>
     {isOpen && toName && <GroupMateButtons id={`${id}Name`} value={toName.value} onChange={toName.onChange} />}
     {isOpen && (
