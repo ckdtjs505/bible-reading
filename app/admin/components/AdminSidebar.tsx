@@ -9,9 +9,15 @@ type MenuItem = {
     path: string;
     exact?: boolean;
     year?: string;
-    // 있으면 이 메뉴는 이름만 보이고, 아래에 해마다 링크가 들여 쓰여 붙는다
-    years?: string[];
 };
+
+// 해마다 준비하는 화면(일정, 조 명단)은 해 아래에 들여 쓴다
+const yearMenu = (year: string, pages: { name: string; path: string }[]) => ({
+    name: year,
+    children: pages.map((page) => ({ ...page, year })),
+});
+const SCHEDULE = { name: '함온성 일정', path: '/admin/schedule' };
+const GROUPS = { name: '조 명단', path: '/admin/groups' };
 
 const MENU_ITEMS: MenuItem[] = [
     {
@@ -27,26 +33,12 @@ const MENU_ITEMS: MenuItem[] = [
         name: '실시간 기록',
         path: '/admin/records',
     },
-    {
-        name: '조 명단',
-        path: '/admin/groups',
-        years: ['2026', '2027'],
-    },
-    {
-        name: '2025 함온성 일정',
-        path: '/admin/schedule',
-        year: '2025',
-    },
-    {
-        name: '2026 함온성 일정',
-        path: '/admin/schedule',
-        year: '2026',
-    },
-    {
-        name: '2027 함온성 일정',
-        path: '/admin/schedule',
-        year: '2027',
-    },
+];
+
+const YEAR_MENUS = [
+    yearMenu('2025', [SCHEDULE]),
+    yearMenu('2026', [SCHEDULE, GROUPS]),
+    yearMenu('2027', [SCHEDULE, GROUPS]),
 ];
 
 export default function AdminSidebar() {
@@ -72,25 +64,6 @@ export default function AdminSidebar() {
     const NavLinks = () => (
         <nav className="space-y-1">
             {MENU_ITEMS.map((item) => {
-                if (item.years) {
-                    return (
-                        <div key={item.name}>
-                            <p className="mx-2 px-6 pt-3 pb-1 text-sm font-medium text-gray-500">{item.name}</p>
-                            {item.years.map((year) => (
-                                <Link
-                                    key={year}
-                                    href={`${item.path}?year=${year}`}
-                                    className={`block py-2 pl-10 pr-6 text-sm font-medium transition-colors duration-200 rounded-lg mx-2 ${isLinkActive(item.path, year)
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-                                        }`}
-                                >
-                                    {year}
-                                </Link>
-                            ))}
-                        </div>
-                    );
-                }
                 const active = isLinkActive(item.path, item.year, item.exact);
                 const href = item.year ? `${item.path}?year=${item.year}` : item.path;
 
@@ -107,6 +80,23 @@ export default function AdminSidebar() {
                     </Link>
                 );
             })}
+            {YEAR_MENUS.map((group) => (
+                <div key={group.name}>
+                    <p className="mx-2 px-6 pt-3 pb-1 text-sm font-semibold text-gray-500">{group.name}</p>
+                    {group.children.map((item) => (
+                        <Link
+                            key={item.path}
+                            href={`${item.path}?year=${item.year}`}
+                            className={`block py-2 pl-10 pr-6 text-sm font-medium transition-colors duration-200 rounded-lg mx-2 ${isLinkActive(item.path, item.year)
+                                ? 'bg-blue-50 text-blue-700'
+                                : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                                }`}
+                        >
+                            {item.name}
+                        </Link>
+                    ))}
+                </div>
+            ))}
         </nav>
     );
 
