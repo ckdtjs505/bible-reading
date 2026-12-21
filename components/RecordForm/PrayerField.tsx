@@ -1,3 +1,5 @@
+import NameInput from "./NameInput";
+
 type PrayerFieldProps = {
   id: string;
   label: string;
@@ -25,22 +27,7 @@ const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName }: P
         {isOpen ? "빼기" : "쓰기"}
       </button>
     </div>
-    {isOpen && toName && (
-      <div className="mb-2 flex items-center gap-2">
-        <label htmlFor={`${id}Name`} className="shrink-0 text-sm text-muted">
-          받는 사람
-        </label>
-        <input
-          id={`${id}Name`}
-          value={toName.value}
-          onChange={(e) => toName.onChange(e.target.value)}
-          maxLength={50}
-          autoComplete="off"
-          placeholder="이름을 쓰면 그분께 알림이 가요"
-          className="min-h-11 w-full min-w-0 rounded-md border border-muted bg-surface px-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-        />
-      </div>
-    )}
+    {isOpen && toName && <NameInput id={`${id}Name`} value={toName.value} onChange={toName.onChange} />}
     {isOpen && (
       <textarea
         id={id}

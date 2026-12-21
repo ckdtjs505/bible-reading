@@ -57,3 +57,10 @@ export const fetchPrayersForMe = async (userName: string): Promise<PrayerForMe[]
   if (!res.ok) throw new Error("기도를 불러오지 못했습니다.");
   return (await res.json()).prayers;
 };
+
+// 받는 사람 이름 자동완성
+export const fetchNames = async (q: string): Promise<string[]> => {
+  const res = await fetch(`/api/names?${new URLSearchParams({ q })}`);
+  if (!res.ok) throw new Error("이름을 불러오지 못했습니다.");
+  return (await res.json()).names;
+};

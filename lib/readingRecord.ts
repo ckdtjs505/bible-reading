@@ -53,3 +53,7 @@ export const parseRecordInput = (body: unknown): RecordInput | null => {
 
   return { name: name.trim(), year, index, myMessage, pray, prayForUser, prayForName: prayForName.trim() };
 };
+
+// 이름 자동완성: 입력한 글자로 시작하는 이름. 정규식 글자는 글자 그대로 찾는다
+export const namePrefixPattern = (prefix: string) =>
+  new RegExp(`^${prefix.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);

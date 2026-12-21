@@ -44,3 +44,11 @@ test("오늘은 한국 시간 0시에 시작한다", () => {
   assert.equal(getKstMidnight(new Date("2026-12-17T08:59:59+09:00")).toISOString(), midnight);
   assert.equal(getKstMidnight(new Date("2026-12-17T23:59:59+09:00")).toISOString(), midnight);
 });
+
+test("이름 자동완성: 앞글자로 찾고 정규식 글자는 그대로 찾는다", async () => {
+  const { namePrefixPattern } = await import("../lib/readingRecord.ts");
+  assert.ok(namePrefixPattern(" 김 ").test("김철수"));
+  assert.ok(!namePrefixPattern("철").test("김철수"));
+  assert.ok(!namePrefixPattern(".*").test("김철수"));
+  assert.ok(namePrefixPattern("(a").test("(a)"));
+});
