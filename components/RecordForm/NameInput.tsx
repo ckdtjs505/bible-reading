@@ -56,7 +56,7 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
-          placeholder="이름을 쓰면 그분께 알림이 가요"
+          placeholder="이름을 쓰면 그분께 기도가 전해져요"
           className="min-h-11 w-full rounded-md border border-muted bg-surface px-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         />
         {/* 화면 높이가 바뀌지 않게 칸 아래에 겹쳐 띄운다 */}

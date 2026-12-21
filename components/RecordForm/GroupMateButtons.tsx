@@ -38,7 +38,16 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
 
   return (
     <div className="mb-2">
-      <p className="text-sm text-muted">누구를 위해 기도할까요?</p>
+      {/* 고르기 전과 후에 같은 한 줄을 바꿔 써 높이가 바뀌지 않게 한다 */}
+      <p className="text-sm text-muted [word-break:keep-all]">
+        {value ? (
+          <>
+            💌 <span className="font-semibold text-foreground">{value}</span> 님께 이 기도가 전해져요
+          </>
+        ) : (
+          "누구를 위해 기도할까요? 고른 분께 기도 내용이 전해져요"
+        )}
+      </p>
       <div className="mt-1 flex flex-wrap gap-2">
         {mates.map(({ name, recordedAt }, i) => {
           const isPicked = name === value;
