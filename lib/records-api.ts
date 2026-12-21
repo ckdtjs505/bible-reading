@@ -40,3 +40,20 @@ export const fetchTodayCount = async (): Promise<number> => {
   if (!res.ok) throw new Error("오늘 인원을 불러오지 못했습니다.");
   return (await res.json()).count;
 };
+
+export type PrayerForMe = {
+  id: string;
+  from: string;
+  year: string;
+  daycount: string;
+  date: string;
+  at: number;
+  text: string;
+};
+
+// 다른 사람이 나를 위해 쓴 기도. 알림과 모아보기가 같은 캐시(["prayersForMe", 이름])를 쓴다
+export const fetchPrayersForMe = async (userName: string): Promise<PrayerForMe[]> => {
+  const res = await fetch(`/api/prayers?${new URLSearchParams({ userName })}`);
+  if (!res.ok) throw new Error("기도를 불러오지 못했습니다.");
+  return (await res.json()).prayers;
+};

@@ -45,6 +45,9 @@ export async function POST(request: Request) {
     const filledTexts = Object.fromEntries(
       Object.entries(texts).filter(([, text]) => text.trim()),
     );
+    // 받는 사람은 기도와 함께 바뀐다. 새 기도에 이름을 비우면 이전 사람에게 가지 않게 지운다
+    if (texts.prayForUser.trim()) filledTexts.prayForName = texts.prayForName;
+    else delete filledTexts.prayForName;
     await ReadingRecord.updateOne(
       { name, year, index },
       { $set: { ...filledTexts, daycount: schedule.daycount, recordedAt: new Date() } },

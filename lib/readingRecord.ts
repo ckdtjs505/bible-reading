@@ -5,6 +5,8 @@ export type RecordInput = {
   myMessage: string;
   pray: string;
   prayForUser: string;
+  // 앞사람을 위한 기도를 받는 사람 이름. 그 사람 화면에 알림으로 뜬다
+  prayForName: string;
 };
 
 export type StoredRecord = RecordInput & { daycount: string; recordedAt: Date };
@@ -38,7 +40,7 @@ export const formatKstTime = (date: Date) =>
 // 잘못된 입력이면 null
 export const parseRecordInput = (body: unknown): RecordInput | null => {
   if (!body || typeof body !== "object") return null;
-  const { name, year, index, myMessage = "", pray = "", prayForUser = "" } =
+  const { name, year, index, myMessage = "", pray = "", prayForUser = "", prayForName = "" } =
     body as Record<string, unknown>;
 
   if (typeof name !== "string" || !name.trim() || name.trim().length > MAX_NAME) return null;
@@ -47,6 +49,7 @@ export const parseRecordInput = (body: unknown): RecordInput | null => {
   if (typeof myMessage !== "string" || myMessage.length > MAX_TEXT) return null;
   if (typeof pray !== "string" || pray.length > MAX_TEXT) return null;
   if (typeof prayForUser !== "string" || prayForUser.length > MAX_TEXT) return null;
+  if (typeof prayForName !== "string" || prayForName.trim().length > MAX_NAME) return null;
 
-  return { name: name.trim(), year, index, myMessage, pray, prayForUser };
+  return { name: name.trim(), year, index, myMessage, pray, prayForUser, prayForName: prayForName.trim() };
 };

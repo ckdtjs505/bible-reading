@@ -33,7 +33,7 @@ const RecordForm = () => {
   const [isShowPray, setIsShowPray] = useState(false);
   // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
   const { drafts, setDraft } = usePrayerDraft();
-  const { prayForUser = "", pray = "" } = (currentPlan && drafts[currentPlan.date]) || {};
+  const { prayForUser = "", prayForName = "", pray = "" } = (currentPlan && drafts[currentPlan.date]) || {};
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   // 값이 있으면 기록 완료 창이 열린다
@@ -104,6 +104,7 @@ const RecordForm = () => {
       pray: isShowPray ? pray : "",
       myMessage,
       prayForUser: isShowPrayForUser ? prayForUser : "",
+      prayForName: isShowPrayForUser ? prayForName : "",
       year: currentPlan.date.split("-")[0],
       index: currentPlan.index,
     });
@@ -134,6 +135,10 @@ const RecordForm = () => {
             onToggle={togglePrayForUser}
             value={prayForUser}
             onChange={(text) => setDraft(currentPlan.date, { prayForUser: text })}
+            toName={{
+              value: prayForName,
+              onChange: (name) => setDraft(currentPlan.date, { prayForName: name }),
+            }}
           />
 
           <div className="flex flex-wrap items-center gap-x-3">
@@ -147,6 +152,14 @@ const RecordForm = () => {
               className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
             >
               이름 바꾸기
+            </button>
+            <button
+              id="openPrayersForMe"
+              type="button"
+              onClick={() => openDialog("prayersForMe")}
+              className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
+            >
+              나를 위한 기도
             </button>
           </div>
 

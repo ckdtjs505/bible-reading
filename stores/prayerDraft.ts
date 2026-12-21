@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 interface PrayerDraft {
   pray: string;
   prayForUser: string;
+  prayForName?: string;
   updatedAt: number;
 }
 
@@ -14,7 +15,7 @@ interface PrayerDraftState {
   drafts: Drafts;
   setDraft: (
     date: string,
-    patch: Partial<Pick<PrayerDraft, "pray" | "prayForUser">>,
+    patch: Partial<Pick<PrayerDraft, "pray" | "prayForUser" | "prayForName">>,
   ) => void;
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
@@ -51,14 +52,15 @@ export const usePrayerDraft = create<PrayerDraftState>()(
           const nextDraft: PrayerDraft = {
             pray: patch.pray ?? prev.pray,
             prayForUser: patch.prayForUser ?? prev.prayForUser,
+            prayForName: patch.prayForName ?? prev.prayForName ?? "",
             updatedAt: Date.now(),
           };
           const nextDrafts: Drafts = {
             ...state.drafts,
             [date]: nextDraft,
           };
-          // 두 칸이 모두 비어 있으면 해당 날짜 초안을 지운다
-          if (!nextDraft.pray && !nextDraft.prayForUser) {
+          // 칸이 모두 비어 있으면 해당 날짜 초안을 지운다
+          if (!nextDraft.pray && !nextDraft.prayForUser && !nextDraft.prayForName) {
             delete nextDrafts[date];
           }
           return { drafts: filterOldDrafts(nextDrafts) };

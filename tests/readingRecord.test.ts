@@ -6,8 +6,9 @@ const input = { name: " 홍길동 ", year: "2026", index: "5", myMessage: "말�
 
 test("입력: 이름 공백을 떼고 빠진 글은 빈 문자열로 둔다", () => {
   assert.deepEqual(parseRecordInput(input), {
-    name: "홍길동", year: "2026", index: "5", myMessage: "말씀", pray: "", prayForUser: "",
+    name: "홍길동", year: "2026", index: "5", myMessage: "말씀", pray: "", prayForUser: "", prayForName: "",
   });
+  assert.equal(parseRecordInput({ ...input, prayForName: " 김철수 " })?.prayForName, "김철수");
 });
 
 test("입력: 빈 이름, 문자열이 아닌 값, 지나치게 긴 글은 거절한다", () => {
@@ -21,6 +22,8 @@ test("입력: 빈 이름, 문자열이 아닌 값, 지나치게 긴 글은 거�
     { ...input, index: "" },
     { ...input, pray: { $gt: "" } },
     { ...input, myMessage: "가".repeat(50_001) },
+    { ...input, prayForName: "가".repeat(51) },
+    { ...input, prayForName: { $ne: "" } },
   ]) assert.equal(parseRecordInput(bad), null);
 });
 
