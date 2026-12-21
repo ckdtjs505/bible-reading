@@ -8,8 +8,8 @@ import useDialogStore from "@/stores/dialogStore";
 import { usePrayersSeen } from "@/stores/prayersSeen";
 import useUserInfo from "@/stores/userInfo";
 
-// 한 줄이라 짧게 띄운다. 놓쳐도 '받은 기도' 옆 숫자가 남는다
-const SHOW_MS = 4000;
+// 글과 버튼을 보고 누를 만큼만 띄운다. 놓쳐도 '받은 기도' 옆 숫자가 남는다
+const SHOW_MS = 5000;
 
 // 오늘 받은 기도를 아직 안 봤으면 하루에 한 번, 화면 위에 잠깐 띄운다. 저절로 사라져도 본 것으로 치지 않는다
 const PrayerNotice = () => {
