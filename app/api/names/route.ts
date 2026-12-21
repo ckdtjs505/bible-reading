@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { orderGroupMates } from "@/lib/groups";
-import { getKstMidnight, namePrefixPattern } from "@/lib/readingRecord";
+import { getKstMidnight, getKstToday, namePrefixPattern } from "@/lib/readingRecord";
 import Member from "@/models/Member";
 import ReadingRecord from "@/models/ReadingRecord";
 
@@ -18,8 +18,11 @@ export async function GET(request: Request) {
     if (q.length > 50 || me.length > 50) return NextResponse.json({ names: [] });
 
     await dbConnect();
-    // 가장 최근 해 명단에서 내 조를 찾는다
-    const mine = me ? await Member.findOne({ name: me }).sort({ year: -1 }).select("year group").lean() : null;
+    // 올해까지의 명단 중 가장 최근 해에서 내 조를 찾는다. 연말에 미리 넣은 내년 조는 새해부터 쓴다
+    const thisYear = String(getKstToday().year);
+    const mine = me
+      ? await Member.findOne({ name: me, year: { $lte: thisYear } }).sort({ year: -1 }).select("year group").lean()
+      : null;
     const mateNames = mine
       ? (await Member.find({ year: mine.year, group: mine.group, name: { $ne: me } }).select("name").lean()).map(
           ({ name }) => name,

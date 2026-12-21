@@ -19,8 +19,14 @@ const MENU_ITEMS = [
         path: '/admin/records',
     },
     {
-        name: '조 명단',
+        name: '2026 조 명단',
         path: '/admin/groups',
+        year: '2026',
+    },
+    {
+        name: '2027 조 명단',
+        path: '/admin/groups',
+        year: '2027',
     },
     {
         name: '2025 함온성 일정',
