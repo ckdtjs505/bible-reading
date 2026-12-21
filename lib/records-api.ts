@@ -58,9 +58,11 @@ export const fetchPrayersForMe = async (userName: string): Promise<PrayerForMe[]
   return (await res.json()).prayers;
 };
 
-// 받는 사람 이름 자동완성
-export const fetchNames = async (q: string): Promise<string[]> => {
-  const res = await fetch(`/api/names?${new URLSearchParams({ q })}`);
+export type NameSuggestion = { name: string; sameGroup: boolean };
+
+// 받는 사람 이름 자동완성. me를 주면 같은 조 사람이 먼저 온다
+export const fetchNames = async (q: string, me: string): Promise<NameSuggestion[]> => {
+  const res = await fetch(`/api/names?${new URLSearchParams({ q, me })}`);
   if (!res.ok) throw new Error("이름을 불러오지 못했습니다.");
   return (await res.json()).names;
 };

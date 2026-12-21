@@ -1,22 +1,43 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { namePrefixPattern } from "@/lib/readingRecord";
+import Member from "@/models/Member";
 import ReadingRecord from "@/models/ReadingRecord";
 
 const MAX_NAMES = 6;
+const byKorean = (a: string, b: string) => a.localeCompare(b, "ko");
 
-// 받는 사람 이름 자동완성. 명단 전체를 내보내지 않게 한 글자 이상 쳐야 하고 몇 개만 돌려준다
+// 받는 사람 이름 자동완성. 내 조 사람을 먼저 보여 준다
+// 명단 전체를 내보내지 않게, 글자를 안 쳤을 때는 내 조 사람만 몇 명 돌려준다
 export async function GET(request: Request) {
   try {
-    const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
-    if (!q || q.length > 50) return NextResponse.json({ names: [] });
+    const params = new URL(request.url).searchParams;
+    const q = params.get("q")?.trim() ?? "";
+    const me = params.get("me")?.trim() ?? "";
+    if (q.length > 50 || me.length > 50) return NextResponse.json({ names: [] });
 
     await dbConnect();
-    // (name, year, index) 인덱스로 앞글자를 찾는다
-    const names: string[] = await ReadingRecord.distinct("name", { name: namePrefixPattern(q) });
+    // 가장 최근 해 명단에서 내 조를 찾는다
+    const mine = me ? await Member.findOne({ name: me }).sort({ year: -1 }).select("year group").lean() : null;
+    const groupNames = mine
+      ? (await Member.find({ year: mine.year, group: mine.group, name: { $ne: me } }).select("name").lean())
+          .map(({ name }) => name)
+          .filter((name) => name.startsWith(q))
+          .sort(byKorean)
+      : [];
+    const others: string[] = q
+      ? (await ReadingRecord.distinct("name", { name: namePrefixPattern(q) }))
+          .filter((name: string) => name !== me && !groupNames.includes(name))
+          .sort(byKorean)
+      : [];
+
+    const names = [
+      ...groupNames.map((name) => ({ name, sameGroup: true })),
+      ...others.map((name) => ({ name, sameGroup: false })),
+    ].slice(0, q ? MAX_NAMES : 20);
     return NextResponse.json(
-      { names: names.sort((a, b) => a.localeCompare(b, "ko")).slice(0, MAX_NAMES) },
-      // 같은 글자는 잠깐 CDN이 대신 답한다
+      { names },
+      // 같은 요청은 잠깐 CDN이 대신 답한다
       { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } },
     );
   } catch (error) {

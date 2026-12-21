@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import useStore from "@/hooks/useStore";
 import { fetchNames } from "@/lib/records-api";
+import useUserInfo from "@/stores/userInfo";
 
 type NameInputProps = {
   id: string;
@@ -13,6 +15,7 @@ type NameInputProps = {
 // 받는 사람 이름 칸. 치는 동안 기록한 적 있는 이름을 골라 넣을 수 있게 아래에 띄운다
 const NameInput = ({ id, value, onChange }: NameInputProps) => {
   const [isListOpen, setIsListOpen] = useState(false);
+  const me = useStore(useUserInfo, (state) => state.userName) || "";
   // 글자마다 묻지 않게 잠깐 멈췄을 때만 찾는다
   const [query, setQuery] = useState(value.trim());
   useEffect(() => {
@@ -21,16 +24,17 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
   }, [value]);
 
   const { data: names = [] } = useQuery({
-    queryKey: ["names", query],
-    queryFn: () => fetchNames(query),
-    enabled: isListOpen && query.length > 0,
+    queryKey: ["names", query, me],
+    queryFn: () => fetchNames(query, me),
+    // 칸을 누르기만 해도 내 조 사람을 띄운다
+    enabled: isListOpen && (query.length > 0 || !!me),
     staleTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
   // 지난 검색 결과가 잠깐 남아 있어도 지금 친 글자와 맞는 이름만, 이미 다 쓴 이름은 빼고 보여 준다
-  const suggestions = names.filter((name) => name.startsWith(value.trim()) && name !== value.trim());
+  const suggestions = names.filter(({ name }) => name.startsWith(value.trim()) && name !== value.trim());
   const listId = `${id}List`;
-  const showList = isListOpen && value.trim().length > 0 && suggestions.length > 0;
+  const showList = isListOpen && suggestions.length > 0;
 
   return (
     <div className="mb-2 flex items-center gap-2">
@@ -61,9 +65,9 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
           <ul
             id={listId}
             role="listbox"
-            className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-border bg-surface shadow-lg"
+            className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border border-border bg-surface shadow-lg"
           >
-            {suggestions.map((name) => (
+            {suggestions.map(({ name, sameGroup }) => (
               <li key={name} role="option" aria-selected={false}>
                 <button
                   type="button"
@@ -73,9 +77,10 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
                     onChange(name);
                     setIsListOpen(false);
                   }}
-                  className="block min-h-11 w-full px-3 text-left text-base hover:bg-surface-muted focus-visible:bg-surface-muted"
+                  className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-base hover:bg-surface-muted focus-visible:bg-surface-muted"
                 >
                   {name}
+                  {sameGroup && <span className="text-sm text-primary">같은 조</span>}
                 </button>
               </li>
             ))}
