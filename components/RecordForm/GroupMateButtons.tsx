@@ -1,0 +1,90 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import NameInput from "./NameInput";
+import useStore from "@/hooks/useStore";
+import { formatAgo } from "@/lib/groups";
+import { fetchGroupMates } from "@/lib/records-api";
+import useUserInfo from "@/stores/userInfo";
+
+type GroupMateButtonsProps = {
+  id: string;
+  value: string;
+  onChange: (name: string) => void;
+};
+
+// 받는 사람을 조원 버튼으로 고른다. 오늘 가장 최근에 기록한 조원을 맨 앞에 '추천'으로 보여 준다
+// 추천을 미리 골라 두지는 않는다. 틀린 채로 기록하면 엉뚱한 사람에게 알림이 가기 때문이다
+const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
+  const me = useStore(useUserInfo, (state) => state.userName) || "";
+  const [isOtherOpen, setIsOtherOpen] = useState(false);
+  const { data: mates, isError } = useQuery({
+    queryKey: ["groupMates", me],
+    queryFn: () => fetchGroupMates(me),
+    enabled: !!me,
+    // 기도 칸을 열 때마다 새로 물어 방금 기록한 사람을 놓치지 않는다
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  // 이름이 없거나, 조 명단에 내가 없거나, 불러오지 못하면 이름 검색 칸만 보여 기도를 막지 않는다
+  if (!me || isError || (mates && mates.length === 0)) return <NameInput id={id} value={value} onChange={onChange} />;
+  if (!mates) return <p className="mb-2 min-h-11 py-2 text-sm text-muted">조원을 불러오는 중…</p>;
+
+  const isMate = mates.some(({ name }) => name === value);
+  const showSearch = isOtherOpen || (!!value && !isMate);
+  const now = Date.now();
+
+  return (
+    <div className="mb-2">
+      <p className="text-sm text-muted">누구를 위해 기도할까요?</p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {mates.map(({ name, recordedAt }, i) => {
+          const isPicked = name === value;
+          const isRecommended = i === 0 && recordedAt !== null;
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={isPicked}
+              onClick={() => {
+                onChange(isPicked ? "" : name);
+                setIsOtherOpen(false);
+              }}
+              className={`min-h-11 rounded-full border px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                isPicked
+                  ? "border-primary bg-primary font-semibold text-on-primary"
+                  : isRecommended
+                    ? "border-primary bg-primary-soft text-foreground"
+                    : "border-border bg-surface text-foreground"
+              }`}
+            >
+              {name}
+              {recordedAt !== null && (
+                <span className={`ml-1 text-sm ${isPicked ? "" : "text-muted"}`}>
+                  · {isRecommended ? `추천 · ${formatAgo(recordedAt, now)} 기록` : formatAgo(recordedAt, now)}
+                </span>
+              )}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          aria-expanded={showSearch}
+          onClick={() => setIsOtherOpen(!isOtherOpen)}
+          className="min-h-11 rounded-full border border-dashed border-border px-3 text-base text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          다른 사람
+        </button>
+      </div>
+      {showSearch && (
+        <div className="mt-2">
+          <NameInput id={id} value={value} onChange={onChange} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default GroupMateButtons;

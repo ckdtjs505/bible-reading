@@ -1,4 +1,4 @@
-import NameInput from "./NameInput";
+import GroupMateButtons from "./GroupMateButtons";
 
 type PrayerFieldProps = {
   id: string;
@@ -27,7 +27,7 @@ const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName }: P
         {isOpen ? "빼기" : "쓰기"}
       </button>
     </div>
-    {isOpen && toName && <NameInput id={`${id}Name`} value={toName.value} onChange={toName.onChange} />}
+    {isOpen && toName && <GroupMateButtons id={`${id}Name`} value={toName.value} onChange={toName.onChange} />}
     {isOpen && (
       <textarea
         id={id}
