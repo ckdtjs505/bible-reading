@@ -197,17 +197,21 @@ const Verses = () => {
                     bounds &&
                     tts.charIndex >= bounds.start &&
                     tts.charIndex < bounds.end;
-                  const isSelected = Boolean(
-                    messages?.[currentPlan.date]?.some(
-                      (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
-                    ),
-                  );
+                  const isPicked = (c: number, v: number) =>
+                    Boolean(messages?.[currentPlan.date]?.some((msg) => msg.book === book && msg.chapter === c && msg.verse === v));
+                  const isSelected = isPicked(chapter, verse);
                   const toggle = () => {
                     if (isSelected) removeMessage(currentPlan.date, { book, chapter, verse });
                     else addMessage(currentPlan.date, { book, chapter, verse, content: message || "" });
                   };
                   const footprint = footprints.get(verseKey);
                   const sharedCount = shared.get(verseKey);
+                  // 4~6절처럼 이어 담은 절의 사람 수가 같으면 마지막 절 아래에만 한 번 보인다
+                  const next = verses[index + 1];
+                  const repeatsBelow =
+                    next &&
+                    isPicked(next.chapter, next.verse) &&
+                    shared.get(toVerseKey({ book, chapter: next.chapter, verse: next.verse })) === sharedCount;
 
                   return (
                     <div key={index}>
@@ -247,7 +251,7 @@ const Verses = () => {
                               : `${footprint.year}년 ${footprint.month}월의 나도 여기 머물렀어요`}
                           </p>
                         )}
-                        {isSelected && sharedCount && (
+                        {isSelected && sharedCount && !repeatsBelow && (
                           // 절 사이 빈 자리에 겹쳐 놓아 누를 때 아래 절이 밀리지 않게 한다
                           <p role="status" className="absolute left-0 top-full mt-0.5 text-[length:min(0.7em,1.25rem)] leading-snug text-muted">
                             {sharedCount}명이 이 말씀에 머물렀어요
