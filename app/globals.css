@@ -13,6 +13,7 @@
   --app-sunday: #d10000;
   --app-saturday: #0000ff;
   --app-mark: #ffff00; /* 담은 구절 형광펜 */
+  --app-mark-strong: #ffd500; /* 책갈피: 흰 바탕에서 형광펜 색은 묻혀서 더 진하게 */
   --app-danger: #b91c1c;
   --app-danger-soft: #fef2f2;
 }
@@ -24,6 +25,7 @@
   --app-sunday: #ff7b72;
   --app-saturday: #8ab4ff;
   --app-mark: #e6cf3a; /* 어두운 바탕에서 덜 눈부시게 */
+  --app-mark-strong: #e6cf3a;
   --app-danger: #ff8a80;
   --app-danger-soft: rgba(255, 138, 128, 0.12);
 }

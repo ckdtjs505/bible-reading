@@ -9,12 +9,12 @@ import useVerses from "@/stores/verses";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 
-// 스크롤바 자리에 찍는 짧은 막대. 형광펜과 같은 색이다.
+// 스크롤바 자리에 찍는 짧은 막대. 형광펜보다 조금 진한 노랑이다.
 // 흐리게 하면 안 보이고 큰 모양은 읽을 때 거슬려서, 가늘고 진한 막대로 했다
 export const Ribbon = () => (
   <span
     aria-hidden="true"
-    className="block h-1 w-3.5 origin-right rounded-l-full bg-[var(--app-mark)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+    className="block h-1 w-3.5 origin-right rounded-l-full bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
   />
 );
 
