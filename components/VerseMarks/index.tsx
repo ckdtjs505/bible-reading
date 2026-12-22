@@ -9,15 +9,13 @@ import useVerses from "@/stores/verses";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 
-// 책장 옆으로 나온 책갈피. 형광펜과 같은 색이고, 읽는 데 거슬리지 않게 작고 흐리게 두었다가 누르려 할 때 또렷해진다
+// 스크롤바 자리에 찍는 짧은 막대. 형광펜과 같은 색이고, 흰 바탕에 묻히지 않게 옅은 윤곽을 두른다.
+// 흐리게 하면 안 보이고 큰 모양은 읽을 때 거슬려서, 가늘고 진한 막대로 했다
 export const Ribbon = () => (
-  <svg
+  <span
     aria-hidden="true"
-    viewBox="0 0 16 12"
-    className="h-[7px] w-2.5 origin-right opacity-60 transition group-hover:scale-125 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:scale-125 group-active:opacity-100 motion-reduce:transition-none"
-  >
-    <path d="M17 .5H.5L5 6 .5 11.5H17" fill="var(--app-mark)" stroke="rgb(0 0 0 / 0.15)" strokeLinejoin="round" />
-  </svg>
+    className="block h-1 w-3.5 origin-right rounded-l-full bg-[var(--app-mark)] ring-1 ring-black/25 transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+  />
 );
 
 // 화면 오른쪽 끝(스크롤바 자리)에 담은 구절의 위치를 표시한다. 누르면 그 구절로 간다.
