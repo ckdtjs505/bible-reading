@@ -14,8 +14,8 @@ type NameInputProps = {
 
 // 받는 사람 이름 칸. 치는 동안 기록한 적 있는 이름을 골라 넣을 수 있게 아래에 띄운다
 const NameInput = ({ id, value, onChange }: NameInputProps) => {
-  const [isListOpen, setIsListOpen] = useState(false);
-  const me = useStore(useUserInfo, (state) => state.userName) || "";
+  const [isListOpen, setIsListOpen] = useState(false); // 추천 목록을 띄울지
+  const me = useStore(useUserInfo, (state) => state.userName) || ""; // 같은 조를 먼저 보이려고 내 이름을 함께 보낸다
   // 글자마다 묻지 않게 잠깐 멈췄을 때만 찾는다
   const [query, setQuery] = useState(value.trim());
   useEffect(() => {
@@ -26,9 +26,9 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
   const { data: names = [] } = useQuery({
     queryKey: ["names", query, me],
     queryFn: () => fetchNames(query, me),
-    enabled: isListOpen && query.length > 0,
+    enabled: isListOpen && query.length > 0, // 목록이 열려 있고 글자를 쳤을 때만 찾는다
     staleTime: 10 * 60 * 1000,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousData, // 새 결과가 올 때까지 앞 결과를 둬 목록이 깜빡이지 않게
   });
   // 지난 검색 결과가 잠깐 남아 있어도 지금 친 글자와 맞는 이름만, 이미 다 쓴 이름은 빼고 보여 준다
   const suggestions = names.filter(({ name }) => name.startsWith(value.trim()) && name !== value.trim());
@@ -51,7 +51,8 @@ const NameInput = ({ id, value, onChange }: NameInputProps) => {
           onFocus={() => setIsListOpen(true)}
           onBlur={() => setIsListOpen(false)}
           maxLength={50}
-          autoComplete="off"
+          autoComplete="off" // 브라우저 자체 자동완성이 우리 목록을 가리지 않게
+          // 화면 읽기 프로그램에 '목록이 딸린 입력 칸'임을 알린다
           role="combobox"
           aria-expanded={showList}
           aria-controls={listId}

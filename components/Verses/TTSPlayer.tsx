@@ -4,10 +4,11 @@ import { useTTS } from "@/hooks/useTTS";
 import { useState } from "react";
 
 interface TTSPlayerProps {
-  tts: ReturnType<typeof useTTS>;
+  tts: ReturnType<typeof useTTS>; // 본문(Verses)에서 만든 읽기 상태와 조작 함수
   onClose: () => void;
 }
 
+// 초 → "03:07"
 const formatTime = (seconds: number) => {
   if (!seconds || isNaN(seconds)) return "00:00";
   const m = Math.floor(seconds / 60);
@@ -15,6 +16,7 @@ const formatTime = (seconds: number) => {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
 
+// '듣기'를 누르면 화면 아래에 뜨는 재생기: 진행 막대, 속도, 재생/일시정지, 끝내기
 export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
   const { 
     isPlaying, isPaused, progress, rate, 
@@ -22,12 +24,14 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
     resume, pause, stop, changeRate, seekTo 
   } = tts;
 
+  // 막대를 끄는 동안의 위치. 끄는 중에는 읽기 위치를 옮기지 않고 막대만 움직인다
   const [localProgress, setLocalProgress] = useState<number | null>(null);
 
   const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalProgress(Number(e.target.value));
   };
 
+  // 손을 떼면(또는 키를 떼면) 그 위치로 옮겨 읽는다
   const handleSeekEnd = () => {
     if (localProgress !== null) {
       seekTo(localProgress);
@@ -35,7 +39,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
     }
   };
 
-  const displayProgress = localProgress !== null ? localProgress : (progress || 0);
+  const displayProgress = localProgress !== null ? localProgress : (progress || 0); // 끄는 중이면 손 위치, 아니면 읽는 위치
 
   return (
     <div
@@ -62,6 +66,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
           onTouchEnd={handleSeekEnd}
           onKeyUp={handleSeekEnd}
           className="block h-11 w-full cursor-pointer appearance-none rounded-md bg-transparent accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          // 읽은 만큼은 파랗게, 남은 부분은 회색으로 칠한 6px 띠
           style={{
             backgroundImage: `linear-gradient(to right, var(--color-primary) ${displayProgress}%, var(--color-surface-muted) ${displayProgress}%)`,
             backgroundSize: "100% 6px",
@@ -94,6 +99,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
 
         {/* 재생·끝내기 */}
         <div className="flex shrink-0 items-center gap-2">
+          {/* 멈춰 있으면 재생 버튼, 읽는 중이면 일시정지 버튼 */}
           {(!isPlaying || isPaused) ? (
             <button
               type="button"
@@ -122,7 +128,7 @@ export default function TTSPlayer({ tts, onClose }: TTSPlayerProps) {
 
           <button
             type="button"
-            onClick={() => { stop(); onClose(); }}
+            onClick={() => { stop(); onClose(); }} // 읽기를 멈추고 재생기를 닫는다
             className="rounded-full bg-surface-muted p-3 text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             title="듣기 끝내기"
             aria-label="듣기 끝내기"

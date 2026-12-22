@@ -29,26 +29,30 @@ const MonthView = ({
   onLevelChange,
 }: Props) => (
   <RCalendar
-    formatDay={(_, date) => String(date.getDate())}
+    formatDay={(_, date) => String(date.getDate())} // "5일"이 아니라 숫자만
     locale="ko-KR"
-    calendarType="gregory"
-    next2Label={null}
+    calendarType="gregory" // 주를 일요일부터 시작한다
+    next2Label={null} // 한 해씩 넘기는 « » 버튼은 뺀다
     prev2Label={null}
     prevLabel="<"
     nextLabel=">"
     prevAriaLabel="이전"
     nextAriaLabel="다음"
-    showNeighboringMonth={false}
+    showNeighboringMonth={false} // 앞뒤 달 날짜는 비워 둔다
     value={selectedDate}
     view={level}
     onViewChange={({ view }) => onLevelChange(view)}
+    // 보여 줄 달의 1일. 바깥(anchorDate)에서 정한다
     activeStartDate={new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)}
     onActiveStartDateChange={({ activeStartDate }) => activeStartDate && onMove(activeStartDate)}
     onClickDay={onSelect}
+    // 읽을 말씀이 없는 날은 누를 수 없다
     tileDisabled={({ date, view }) => view === "month" && !transformToPlan(date, schedules)}
+    // 날짜 칸 색(읽음, 오늘 등)
     tileClassName={({ date, view }) =>
       view === "month" ? getDayClassName(date, transformToPlan(date, schedules)) : null
     }
+    // 함온성 데이에는 날짜 아래 '데이'를 붙인다
     tileContent={({ date, view }) =>
       view === "month" && isHamonsungDay(date, schedules) ? (
         <span className="meeting-label">

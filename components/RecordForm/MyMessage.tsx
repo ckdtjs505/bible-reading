@@ -16,16 +16,17 @@ type Props = {
 // 본문에서 눌러 담은 구절. 아직 없으면 담는 법을 알려준다
 const MyMessage = ({ verses, isMissing }: Props) => {
   const { currentPlan } = usePlans();
-  const year = currentPlan?.date.split("-")[0] ?? "";
+  const year = currentPlan?.date.split("-")[0] ?? ""; // 분량의 해
   // 저장된 설정을 읽기 전에는 켜진 것으로 본다
   const showShared = useStore(useVerses, (state) => state.showShared) !== false;
   // 함께 머문 말씀: 그날 분량의 절마다 담은 사람 수(3명 이상만)
   const { data: sharedVerses } = useQuery({
     queryKey: ["sharedVerse", year, currentPlan?.index],
     queryFn: () => fetchSharedVerses(year, currentPlan!.index),
-    enabled: showShared && !!currentPlan && currentPlan.index !== "-1",
+    enabled: showShared && !!currentPlan && currentPlan.index !== "-1", // 설정에서 껐으면 부르지 않는다
     staleTime: 5 * 60 * 1000,
   });
+  // 절 이름표 → 담은 사람 수
   const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [verseKey(v), v.count]));
 
   // 지난해 발자국: 작년에도 담았던 구절이면 그때를 알려 준다. 본문(Verses)과 같은 질의를 나눠 쓴다
@@ -36,7 +37,8 @@ const MyMessage = ({ verses, isMissing }: Props) => {
     queryFn: () => fetchMyWords(userName),
     enabled: !!userName,
   });
-  const books = groupByBook(verses);
+  const books = groupByBook(verses); // 담은 구절을 책별로, 성경 순서대로
+  // 절 이름표 → 작년에 담았던 때. 설정에서 껐으면 빈 기록으로 찾아 아무것도 안 나온다
   const footprints = findFootprints(
     showFootprints ? (myWords ?? []) : [],
     books.flatMap(([, list]) => list),
@@ -65,9 +67,10 @@ const MyMessage = ({ verses, isMissing }: Props) => {
             {list.map(({ chapter, verse, content }, i) => {
               runMax = Math.max(runMax, shared.get(verseKey({ book, chapter, verse })) ?? 0);
               const next = list[i + 1];
+              // 다음 담은 절이 바로 뒤 절이 아니면 이어 담은 묶음이 여기서 끝난다
               const runEnds = !next || next.chapter !== chapter || next.verse !== verse + 1;
-              const count = runEnds ? runMax : 0;
-              if (runEnds) runMax = 0;
+              const count = runEnds ? runMax : 0; // 묶음 끝에서만 사람 수를 보인다
+              if (runEnds) runMax = 0; // 다음 묶음을 위해 비운다
               const footprint = footprints.get(verseKey({ book, chapter, verse }));
               return (
                 <div key={`${chapter}:${verse}`}>

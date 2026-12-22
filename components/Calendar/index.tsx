@@ -18,7 +18,7 @@ import { Plan } from "@/type/biblePlan";
 
 // 상태를 쥐고 세 화면(이어 읽기 목록, 한 달, 한 주) 중 하나를 보여준다
 const Calendar: React.FC = () => {
-  const hasHydrated = useStore(useVerses, (state) => state._hasHydrated);
+  const hasHydrated = useStore(useVerses, (state) => state._hasHydrated); // 기기에 저장된 성경 설정을 다 읽었는지
   const { currentPlan, setCurrentPlan, startCatchUp } = usePlans();
   // 밀린 날이 있으면 "오늘" 옆에 이어 읽기 버튼을 둔다. 누르면 달력 자리에 이어 읽을 말씀 목록이 나온다
   const missed = useCatchUp()?.missed ?? [];
@@ -31,12 +31,13 @@ const Calendar: React.FC = () => {
   const { isMonth, setIsMonth } = useCalendarView();
   // 달력 제목을 누르면 연·월을 고르는 화면으로 바뀐다
   const [monthLevel, setMonthLevel] = useState<CalendarLevel>("month");
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => new Date()); // 고른 날(동그라미 표시)
   // 지금 펼쳐 놓은 주(또는 달)에 들어 있는 날짜
   const [anchorDate, setAnchorDate] = useState(() => new Date());
 
-  const weekStart = addDays(anchorDate, -anchorDate.getDay());
-  const weekEnd = addDays(weekStart, 6);
+  const weekStart = addDays(anchorDate, -anchorDate.getDay()); // 그 주 일요일
+  const weekEnd = addDays(weekStart, 6); // 그 주 토요일
+  // 화면에 보이는 첫날과 끝날의 해. 다르면 두 해 일정을 모두 받는다
   const startYear = (isMonth ? anchorDate : weekStart).getFullYear();
   const endYear = (isMonth ? anchorDate : weekEnd).getFullYear();
 
@@ -66,14 +67,16 @@ const Calendar: React.FC = () => {
     const date = new Date(year, month - 1, day);
     setSelectedDate(date);
     setAnchorDate(date);
-    setMonthLevel("month");
+    setMonthLevel("month"); // 연·월 고르기 화면에 있었어도 날짜 화면으로
   }, [currentDate]);
 
+  // 달력에서 날을 누르면 그날 분량을 연다
   const selectDate = (date: Date) => {
     setSelectedDate(date);
     setCurrentPlan(transformToPlan(date, schedules));
   };
 
+  // '이어 읽기' 버튼: 목록을 열고 닫는다. 열 때만 통계를 보낸다
   const toggleMissed = () => {
     if (!isShowingMissed) track({ name: "catch_up_clicked", from: "calendar" });
     setShowMissed(!isShowingMissed);
@@ -85,6 +88,7 @@ const Calendar: React.FC = () => {
     startCatchUp(plan);
   };
 
+  // '오늘' 버튼: 달력과 본문을 모두 오늘로
   const goToToday = () => {
     const today = new Date();
     setAnchorDate(today);
@@ -94,6 +98,7 @@ const Calendar: React.FC = () => {
     setCurrentPlan(transformToPlan(today, todaySchedules ?? []));
   };
 
+  // '한 주'/'한 달' 버튼. 이어 읽기 목록을 보고 있었으면 닫고 달력으로 돌아간다
   const changeView = (nextIsMonth: boolean) => {
     setShowMissed(false);
     if (nextIsMonth === isMonth) return;
@@ -108,6 +113,7 @@ const Calendar: React.FC = () => {
     setIsMonth(nextIsMonth);
   };
 
+  // 날짜 칸에 붙일 클래스(Calendar.css에서 색을 정한다): 일·토요일, 말씀 없는 날, 읽은 날
   const getDayClassName = (date: Date, plan: Plan | null) =>
     [
       date.getDay() === 0 && "sunday",
@@ -120,7 +126,8 @@ const Calendar: React.FC = () => {
 
   // 달력 아래에 보여줄 이번 달 진행 상황. 중간에 들어온 사람은 처음 읽은 날부터 센다
   const firstRead = firstReadDate(schedules, completedIndexList);
-  const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate();
+  const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate(); // 다음 달 0일 = 이번 달 마지막 날
+  // 이번 달 읽는 날 가운데 처음 읽은 날 이후인 것
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
     transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
   ).filter((plan): plan is Plan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
@@ -129,6 +136,7 @@ const Calendar: React.FC = () => {
   return (
     <section className="border-b border-border px-3 pb-3" aria-label="읽기 일정">
       <div className="calendar-body">
+        {/* 이어 읽기 목록 → 한 달 → 한 주 중 하나 */}
         {isShowingMissed ? (
           <MissedList
             missed={missed}
@@ -161,6 +169,7 @@ const Calendar: React.FC = () => {
       {/* 두 보기가 같은 줄을 같은 자리에 쓴다 */}
       <div className="flex min-h-11 items-center gap-1 pl-1 text-sm">
         <div className="flex min-w-0 flex-1 items-center gap-1 [word-break:keep-all]" aria-live="polite">
+          {/* 읽은 날을 못 받았으면 다시 불러오기, 아니면 이번 달 읽은 날 수 */}
           {recordsError && userName ? (
             <button
               type="button"
@@ -195,6 +204,7 @@ const Calendar: React.FC = () => {
           <span className="h-4 w-4 rounded-full bg-today" />
           오늘
         </button>
+        {/* 밀린 날이 있을 때만 */}
         {missed.length > 0 && (
           <button
             type="button"

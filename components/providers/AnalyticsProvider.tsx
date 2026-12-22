@@ -7,16 +7,16 @@ import { useEffect } from "react";
 export default function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-    if (!key || posthog.__loaded) return;
+    if (!key || posthog.__loaded) return; // 이미 띄웠으면 두 번 띄우지 않는다
     posthog.init(key, {
       // Vercel 연동이 넣어 주는 호스트를 따른다(프로젝트 지역과 맞아야 키가 통한다)
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
-      person_profiles: "identified_only",
-      autocapture: true,
-      capture_pageview: true,
-      disable_session_recording: true,
-      mask_all_text: false,
-      session_recording: { maskAllInputs: true },
+      person_profiles: "identified_only", // 사람 프로필을 만들지 않는다(identify를 부르지 않으므로)
+      autocapture: true, // 클릭 등을 자동으로 모은다
+      capture_pageview: true, // 페이지 이동을 모은다
+      disable_session_recording: true, // 화면 녹화는 하지 않는다
+      mask_all_text: false, // 버튼 글자는 모은다. 기도·말씀 영역은 ph-no-capture로 뺀다
+      session_recording: { maskAllInputs: true }, // 녹화를 켜더라도 입력 칸은 가린다
     });
   }, []);
 

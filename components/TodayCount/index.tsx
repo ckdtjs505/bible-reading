@@ -20,15 +20,16 @@ const TodayCount = () => {
   const { data: count } = useQuery({
     queryKey: ["todayCount"],
     queryFn: fetchTodayCount,
-    enabled: isOn,
+    enabled: isOn, // 설정에서 껐으면 부르지도 않는다
   });
-  const completedIndexList = useUserInfo((state) => state.completedIndexList);
+  const completedIndexList = useUserInfo((state) => state.completedIndexList); // 내가 오늘 읽었는지 보려고
   const now = new Date();
   const today = kstDateKey(now);
   const { data: schedules = [] } = useSchedules(today.split("-")[0]);
 
-  const isReady = isOn && count !== undefined;
+  const isReady = isOn && count !== undefined; // 인원을 받았으면 띄울 준비가 된 것
   const [isVisible, setIsVisible] = useState(false);
+  // 준비되면 올렸다가 7초 뒤 내린다
   useEffect(() => {
     if (!isReady) return;
     setIsVisible(true);
@@ -39,7 +40,8 @@ const TodayCount = () => {
     };
   }, [isReady]);
 
-  const plan = planOnKey(today, schedules);
+  const plan = planOnKey(today, schedules); // 오늘 분량(없으면 null)
+  // 인원, 오늘 본문 유무, 내가 읽었는지, 지금 시각으로 제목과 한마디를 고른다
   const message =
     count === undefined
       ? null
@@ -54,6 +56,7 @@ const TodayCount = () => {
     // 자리를 차지하지 않게 띄운다
     <div
       role="status"
+      // 숨길 때는 아래로 내려 화면 밖으로 뺀다(translate-y-full)
       className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl transition-[transform,visibility] duration-500 ease-out motion-reduce:transition-none ${
         isVisible ? "visible translate-y-0" : "invisible translate-y-full"
       }`}
@@ -68,7 +71,7 @@ const TodayCount = () => {
             className="relative block w-full bg-primary-soft px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-center text-foreground [word-break:keep-all] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
           >
             <span className="block text-lg font-semibold">
-              {/* 인원만 파랗게 */}
+              {/* 인원만 파랗게: "N명"으로 쪼개면 홀수 번째 조각이 인원이다 */}
               {message.title.split(/(\d+명)/).map((part, i) =>
                 i % 2 ? (
                   <span key={i} className="text-primary">

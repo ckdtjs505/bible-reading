@@ -7,6 +7,7 @@ import { usePlans } from "@/stores/plan";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyWords } from "@/lib/records-api";
 
+// '내 말씀 모아보기' 창: 그해 기록에 담은 말씀을 일차별로 보여 준다
 const MyWordsDialog: React.FC = () => {
   const { isOpen, dialogType, openDialog, closeDialog } = useDialogStore();
   const isMyWordsOpen = isOpen && dialogType === "myWords";
@@ -34,8 +35,10 @@ const MyWordsDialog: React.FC = () => {
 
   return (
     <Modal open={isMyWordsOpen} title={`${year}년 말씀 모아보기`} onClose={closeDialog} panelClassName="flex max-h-[80vh] flex-col">
+      {/* 목록만 스크롤되고 아래 닫기 버튼은 늘 보인다. ph-no-capture: 말씀 글은 통계로 보내지 않는다 */}
       <div className="ph-no-capture mt-4 min-h-0 flex-1 overflow-y-auto pr-1 pb-4">
         <div className="flex flex-col gap-6">
+          {/* 이름 없음 → 불러오는 중 → 오류 → 빈 목록 → 목록 순으로 하나만 보인다 */}
           {!userName ? (
             <div className="py-8 text-center">
               <p className="text-base text-muted [word-break:keep-all]">

@@ -21,6 +21,7 @@ const PREVIEW: Record<Bible, [string, string]> = {
   newHangul: ["처음에 하나님이 하늘과 땅을 창조하셨다.", "하나님이 말씀하셨다. “빛이 생기기를!” 그러자 빛이 생겼다."],
 };
 
+// 창 안에서 고르는 중인 값. '적용' 전까지는 여기에만 있다
 type Draft = {
   bible: Bible;
   level: number;
@@ -32,6 +33,7 @@ type Draft = {
   showTodayCount: boolean;
 };
 
+// 테마가 밝은지 어두운지(light/dark)
 const schemeOf = (id: string) => themes.find((t) => t.id === id)?.scheme ?? "light";
 
 // 지금 설정을 읽는다. 테마·글꼴은 layout의 스크립트가 <html>에 붙여 둔 값이다
@@ -43,6 +45,7 @@ const readCurrent = (): Draft => {
     level: useFontLevel.getState().level,
     theme: dataset.theme ?? DEFAULT_THEME,
     font: dataset.font ?? DEFAULT_FONT,
+    // 예전에 저장돼 값이 없으면(undefined) 켜진 것으로 본다
     showShared: showShared !== false,
     showFootprints: showFootprints !== false,
     showMarks: showMarks !== false,
@@ -52,6 +55,7 @@ const readCurrent = (): Draft => {
 
 // 고른 값을 화면에 반영한다. 테마 저장 키는 sonia-ui와 같은 "theme"
 const applyDraft = (draft: Draft, bibleLocked: boolean) => {
+  // <html data-theme data-scheme data-font>를 바꾸면 CSS가 곧바로 색과 글꼴을 바꾼다
   const { dataset } = document.documentElement;
   dataset.theme = draft.theme;
   dataset.scheme = schemeOf(draft.theme);
@@ -59,14 +63,14 @@ const applyDraft = (draft: Draft, bibleLocked: boolean) => {
   try {
     localStorage.setItem("theme", draft.theme);
     localStorage.setItem("font", draft.font);
-  } catch {}
+  } catch {} // 저장이 막혀도 이번 화면에는 반영된다
   useFontLevel.getState().setFontLevel(draft.level);
   useVerses.setState({
     showShared: draft.showShared,
     showFootprints: draft.showFootprints,
     showMarks: draft.showMarks,
     showTodayCount: draft.showTodayCount,
-    ...(bibleLocked ? {} : { bible: draft.bible }),
+    ...(bibleLocked ? {} : { bible: draft.bible }), // 듣는 중이면 번역본은 그대로
   });
 };
 
@@ -74,11 +78,13 @@ const applyDraft = (draft: Draft, bibleLocked: boolean) => {
 // 기도 칸처럼 복사 글에 들어가는 설정은 여기 두지 않는다
 const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
   const [draft, setDraft] = useState<Draft | null>(null);
+  // 열 때마다 지금 설정에서 시작하고, 닫으면 고르던 값을 버린다
   useEffect(() => {
     setDraft(open ? readCurrent() : null);
   }, [open]);
-  const change = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+  const change = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d)); // 바꾼 칸만 덮어쓴다
 
+  // 글자 크기 버튼과 고르는 칸의 공통 모양
   const sizeButton =
     "min-h-11 w-12 border border-border text-center text-base transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40";
   const choice = (selected: boolean) =>

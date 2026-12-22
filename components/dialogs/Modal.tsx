@@ -2,6 +2,7 @@
 import { ReactNode } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 
+// 창 오른쪽 위 X 버튼. 누르는 자리는 44px
 export const CloseButton = ({ onClose }: { onClose: () => void }) => (
   <button
     type="button"
@@ -19,13 +20,15 @@ type ModalProps = {
   open: boolean;
   title: ReactNode;
   onClose: () => void;
-  panelClassName?: string;
+  panelClassName?: string; // 창마다 너비 등을 바꿀 때 덧붙이는 클래스
   children: ReactNode;
 };
 
 // 화면 가운데 뜨는 창: 제목과 오른쪽 위 닫기 버튼
 const Modal = ({ open, title, onClose, panelClassName = "", children }: ModalProps) => (
+  // headlessui Dialog: 바깥을 누르거나 Esc를 누르면 onClose, 열린 동안 포커스를 창 안에 가둔다
   <Dialog open={open} as="div" onClose={onClose} className="relative z-50 focus:outline-none">
+    {/* 반투명 검은 배경. 창이 화면보다 길면 이 안에서 스크롤된다 */}
     <div className="fixed inset-0 z-50 w-screen overflow-y-auto bg-black bg-opacity-50">
       <div className="flex min-h-full items-center justify-center p-4">
         <DialogPanel

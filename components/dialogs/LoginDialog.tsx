@@ -6,12 +6,13 @@ import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
 import { track } from "@/lib/analytics";
 
+// 이름을 넣거나 바꾸는 창. 로그인은 없고 이 이름으로만 기록을 구분한다
 const LoginDialog: React.FC = () => {
   const { isOpen, dialogType, closeDialog } = useDialogStore();
   const isLoginOpen = isOpen && dialogType === "login";
-  const userName = useStore(useUserInfo, (state) => state.userName) || "";
-  const [inputName, setInputName] = useState("");
-  const [isEmptyError, setIsEmptyError] = useState(false);
+  const userName = useStore(useUserInfo, (state) => state.userName) || ""; // 지금 저장된 이름
+  const [inputName, setInputName] = useState(""); // 칸에 치고 있는 이름
+  const [isEmptyError, setIsEmptyError] = useState(false); // 빈 이름으로 넣으려 했는지
   const { setUserName } = useUserInfo();
 
   // 열 때마다 지금 이름에서 시작한다 (지난번에 쓰다 만 글자를 남기지 않는다)

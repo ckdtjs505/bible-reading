@@ -17,10 +17,12 @@ type Props = {
   onClose: () => void;
 };
 
+// 창 안 큰 버튼의 공통 모양과 파란 버튼
 const BUTTON =
   "min-h-12 min-w-48 rounded-md px-6 text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 const PRIMARY_BUTTON = `${BUTTON} bg-primary text-on-primary hover:opacity-90 focus-visible:outline-primary`;
 
+// 복사 결과와 공유 기능 유무에 따라 제목 아래 안내 한 줄
 const getMessage = (copyResult: CopyResult | null, canShare: boolean) => {
   if (copyResult === "blocked") return "이 기기에서는 복사가 막혀 있어요. 창을 닫고 글을 길게 눌러 복사해 주세요.";
   if (copyResult === "failed") return "글 복사는 안 됐어요. 아래 버튼을 눌러 주세요.";
@@ -30,6 +32,7 @@ const getMessage = (copyResult: CopyResult | null, canShare: boolean) => {
 
 // 기록한 뒤 화면 아래에서 올라오는 창. 기록 뒤에 나오는 것은 모두 여기에 두어 메인 화면 높이를 바꾸지 않는다
 const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) => {
+  // 휴대폰 공유창(Web Share API)을 쓸 수 있는지. 대개 휴대폰에서만 된다
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   // 공유창에서 카톡 단톡방을 바로 고르면 붙여넣기를 건너뛸 수 있다. 취소해도 이미 복사돼 있으니 오류는 넘긴다
@@ -40,6 +43,7 @@ const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) =>
     } catch {}
   };
 
+  // 처음 복사가 실패했을 때 버튼으로 다시 복사한다. 또 실패하면 길게 눌러 복사하라고 안내한다
   const retryCopy = async () => {
     track({ name: "share_clicked", method: "copy" });
     try {
@@ -50,6 +54,7 @@ const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) =>
     }
   };
 
+  // 큰 버튼 하나: 공유창이 있으면 카톡으로 보내기, 복사가 실패했으면 다시 복사, 아니면 확인
   const renderMainButton = () => {
     if (canShare)
       return (
@@ -71,8 +76,10 @@ const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) =>
   };
 
   return (
+    // 복사 결과가 생기면(= 기록을 마치면) 열린다
     <Dialog open={copyResult !== null} as="div" onClose={onClose} className="relative z-50 focus:outline-none">
       <div className="fixed inset-0 z-50 w-screen overflow-y-auto bg-black bg-opacity-50">
+        {/* items-end: 화면 아래에 붙는다. 아이폰 아래 홈 막대(safe-area)만큼 여백을 둔다 */}
         <div className="flex min-h-full items-end justify-center">
           <DialogPanel className="relative w-full max-w-md rounded-t-2xl bg-surface px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8 text-center text-foreground motion-safe:animate-[sheet-up_250ms_ease-out]">
             <CloseButton onClose={onClose} />

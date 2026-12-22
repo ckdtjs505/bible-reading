@@ -17,7 +17,9 @@ type PrayerFieldProps = {
 const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName, extra }: PrayerFieldProps) => (
   <div>
     <div className="flex flex-wrap items-center gap-x-3">
+      {/* 열려 있을 때만 글 칸과 이어진 label이 된다 */}
       {isOpen ? <label htmlFor={id}>{label}</label> : <span className="text-muted">{label}</span>}
+      {/* 쓰기/빼기 전환 버튼 */}
       <button
         type="button"
         onClick={onToggle}
@@ -30,6 +32,7 @@ const PrayerField = ({ id, label, isOpen, onToggle, value, onChange, toName, ext
       </button>
       {extra}
     </div>
+    {/* 받는 사람 고르기(조원 버튼과 이름 칸) */}
     {isOpen && toName && <GroupMateButtons id={`${id}Name`} value={toName.value} onChange={toName.onChange} />}
     {isOpen && (
       <textarea

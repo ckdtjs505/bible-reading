@@ -18,7 +18,7 @@ type GroupMateButtonsProps = {
 // 추천을 미리 골라 두지는 않는다. 틀린 채로 기록하면 엉뚱한 사람에게 알림이 가기 때문이다
 const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
   const me = useStore(useUserInfo, (state) => state.userName) || "";
-  const [isOtherOpen, setIsOtherOpen] = useState(false);
+  const [isOtherOpen, setIsOtherOpen] = useState(false); // '다른 사람' 검색 칸을 열었는지
   const { data: mates, isError } = useQuery({
     queryKey: ["groupMates", me],
     queryFn: () => fetchGroupMates(me),
@@ -32,7 +32,8 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
   if (!me || isError || (mates && mates.length === 0)) return <NameInput id={id} value={value} onChange={onChange} />;
   if (!mates) return <p className="mb-2 min-h-11 py-2 text-sm text-muted">조원을 불러오는 중…</p>;
 
-  const isMate = mates.some(({ name }) => name === value);
+  const isMate = mates.some(({ name }) => name === value); // 고른 이름이 조원인지
+  // 검색 칸을 열었거나, 조원이 아닌 이름이 이미 들어 있으면(지난 초안 등) 검색 칸을 보인다
   const showSearch = isOtherOpen || (!!value && !isMate);
   const now = Date.now();
 
@@ -52,6 +53,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
       <div className="mt-2 flex flex-wrap gap-2">
         {mates.map(({ name, recordedAt }, i) => {
           const isPicked = name === value;
+          // 목록이 '오늘 최근 기록 순'이라 첫째가 오늘 기록했으면 추천이다
           const isRecommended = i === 0 && recordedAt !== null;
           return (
             <button
@@ -59,7 +61,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
               type="button"
               aria-pressed={isPicked}
               onClick={() => {
-                onChange(isPicked ? "" : name);
+                onChange(isPicked ? "" : name); // 고른 사람을 다시 누르면 풀린다
                 setIsOtherOpen(false);
               }}
               className={`min-h-11 rounded-full border px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
@@ -71,6 +73,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
               }`}
             >
               {name}
+              {/* 오늘 기록한 조원은 언제 기록했는지 붙인다 */}
               {recordedAt !== null && (
                 <span className={`ml-1 text-sm ${isPicked ? "" : "text-muted"}`}>
                   · {isRecommended ? `추천 · ${formatAgo(recordedAt, now)} 기록` : formatAgo(recordedAt, now)}

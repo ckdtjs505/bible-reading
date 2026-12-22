@@ -4,7 +4,7 @@ import useDialogStore from "@/stores/dialogStore";
 
 // 함온성 기본 사용법 안내 창
 const HelpDialog: React.FC = () => {
-  const { isOpen, dialogType, closeDialog } = useDialogStore();
+  const { isOpen, dialogType, closeDialog } = useDialogStore(); // 'help' 창일 때만 연다
 
   return (
     <Modal open={isOpen && dialogType === "help"} title="함온성 사용법" onClose={closeDialog}>

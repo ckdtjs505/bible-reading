@@ -19,6 +19,7 @@ const MissedList = ({ missed, currentDate, getDayClassName, onSelect }: Props) =
     {/* 한 주 화면 높이를 넘으면 목록 안에서 스크롤해, 아래 말씀이 밀리지 않는다 */}
     <ul className="max-h-[19.25rem] overflow-y-auto">
       {missed.map((plan) => {
+        // "2026-1-5"를 Date로(월은 0부터)
         const [year, month, day] = plan.date.split("-").map(Number);
         const date = new Date(year, month - 1, day);
         const isSelected = plan.date === currentDate;

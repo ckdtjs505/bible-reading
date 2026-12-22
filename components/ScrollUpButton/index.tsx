@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// 오른쪽 아래 '맨 위로' 버튼. 위로 올리는 중일 때만 나타난다
 const ScrollButton = () => {
   const [showButton, setShowButton] = useState(false);
-  const lastScrollY = useRef(0);
+  const lastScrollY = useRef(0); // 바로 전 스크롤 위치. 올리는지 내리는지 비교한다
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      // 스크롤 위치가 300px 이상일 때 버튼 표시
+      // 위로 올리는 중이고 맨 위에서 300px 넘게 내려와 있을 때만 버튼 표시
       if (currentScrollY < lastScrollY.current && currentScrollY > 300) {
         setShowButton(true);
       } else {

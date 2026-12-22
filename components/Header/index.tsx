@@ -11,7 +11,7 @@ const Header = () => {
   const { openDialog } = useDialogStore();
   // 저장된 이름을 읽기 전에는 undefined
   const userName = useStore(useUserInfo, (state) => state.userName);
-  const { unseen } = useUnseenPrayers();
+  const { unseen } = useUnseenPrayers(); // 오늘 받았는데 아직 안 본 기도
 
   return (
     <section id="todayReading" className="px-5 pb-3 pt-2">
@@ -28,8 +28,10 @@ const Header = () => {
             사용법
           </button>
         </div>
+        {/* 저장된 이름을 읽은 뒤에만 그려, '이름 입력하기'가 잠깐 비치지 않게 한다 */}
         {userName !== undefined && (
           <div className="flex min-w-0 items-center gap-1">
+            {/* 이름 버튼. 이름이 없으면 '이름 입력하기', 누르면 이름 창이 열린다. ph-no-capture: 이름은 통계로 보내지 않는다 */}
             <button
               type="button"
               onClick={() => openDialog("login")}

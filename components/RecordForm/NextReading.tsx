@@ -11,10 +11,11 @@ const SHEET_LINK =
 const NextReading = ({ onClose }: { onClose: () => void }) => {
   const { currentPlan, isCatchingUp, setCurrentPlan, startCatchUp } = usePlans();
   const catchUp = useCatchUp();
-  if (!currentPlan || !catchUp) return null;
+  if (!currentPlan || !catchUp) return null; // 기록을 아직 못 받았으면 아무것도 권하지 않는다
 
   const { missed, todayPlan } = catchUp;
 
+  // 평소처럼 읽은 경우: 밀린 날이 있으면 가장 이른 날부터 이어 읽기를 권한다
   if (!isCatchingUp) {
     if (missed.length === 0) return null;
     return (
@@ -32,6 +33,7 @@ const NextReading = ({ onClose }: { onClose: () => void }) => {
     );
   }
 
+  // 이어 읽는 중인 경우: 다음 밀린 날과 오늘 중에서 고르게 한다
   const nextPlan = nextMissed(missed, currentPlan.date);
 
   const goToToday = () => {
@@ -39,6 +41,7 @@ const NextReading = ({ onClose }: { onClose: () => void }) => {
     if (todayPlan) {
       openPlanAndScroll(() => setCurrentPlan(todayPlan));
     } else {
+      // 오늘 읽을 말씀이 없으면 빈 날 안내가 보이는 맨 위로 간다
       setCurrentPlan(null);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

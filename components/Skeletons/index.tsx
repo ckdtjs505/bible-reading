@@ -34,8 +34,10 @@ const VERSE_LINES = [
   ["95%", "70%"],
 ];
 
+// 본문 자리표시. 적어도 화면 높이만큼 자리를 잡는다
 export const VersesSkeleton = () => (
   <div aria-hidden className="min-h-screen p-4">
+    {/* mask-image: 위는 진하고 아래로 갈수록 투명해진다 */}
     <div className="space-y-9 [mask-image:linear-gradient(black,transparent)]">
       <div className="flex h-11 items-center">
         <div className="skeleton h-5 w-28 rounded-full" />
