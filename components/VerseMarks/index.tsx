@@ -11,11 +11,12 @@ const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 
 // 화면 끝에 붙은 짧은 세로 선. 형광펜보다 조금 진한 노랑이다.
 // 흐리게 하면 안 보이고, 가로로 길면 본문 쪽을 차지해서 폭 4px짜리 세로 선으로 했다.
-// 이어서 담은 절이 많으면 그 범위만큼 길어진다(최소 12px)
+// 이어서 담은 절이 많으면 그 범위만큼 길어진다(최소 16px).
+// 모서리는 2px만 굴려 알약처럼 보이지 않게 하고, 누르려 하면 길이는 두고 폭만 넓어진다
 export const Ribbon = () => (
   <span
     aria-hidden="true"
-    className="block h-full min-h-3 w-1 origin-right bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+    className="block h-full min-h-4 w-1 origin-right rounded-l-sm bg-[var(--app-mark-strong)] transition-transform duration-150 group-hover:scale-x-150 group-focus-visible:scale-x-150 group-active:scale-x-150 motion-reduce:transition-none"
   />
 );
 
@@ -78,12 +79,12 @@ const VerseMarks = () => {
           type="button"
           aria-label={`담은 구절 ${label}로 가기`}
           onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" })}
-          // 누르는 자리는 선 위아래로 8px씩 넉넉하게, 적어도 28px
+          // 누르는 자리는 선 위아래로 6px씩 넉넉하게, 적어도 28px
           style={{
             top: `${((ratio + end) / 2) * 100}%`,
-            height: `max(1.75rem, calc(${(end - ratio) * 100}% + 1rem))`,
+            height: `max(1.75rem, calc(${(end - ratio) * 100}% + 0.75rem))`,
           }}
-          className="group pointer-events-auto absolute right-0 flex w-6 -translate-y-1/2 items-center justify-end py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="group pointer-events-auto absolute right-0 flex w-6 -translate-y-1/2 items-center justify-end py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           <Ribbon />
         </button>
