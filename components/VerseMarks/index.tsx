@@ -9,14 +9,14 @@ import useVerses from "@/stores/verses";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 
-// 화면 끝에 붙은 짧은 세로 선. 형광펜보다 조금 진한 노랑이다.
+// 화면 끝에 붙은 짧은 세로 선. 형광펜과 같은 색이다.
 // 흐리게 하면 안 보이고, 가로로 길면 본문 쪽을 차지해서 폭 4px짜리 세로 선으로 했다.
 // 이어서 담은 절이 많으면 그 범위만큼 길어진다(최소 16px).
 // 모서리는 2px만 굴려 알약처럼 보이지 않게 하고, 누르려 하면 길이는 두고 폭만 넓어진다
 export const Ribbon = () => (
   <span
     aria-hidden="true"
-    className="block h-full min-h-4 w-1 origin-right rounded-l-sm bg-[var(--app-mark-strong)] transition-transform duration-150 group-hover:scale-x-150 group-focus-visible:scale-x-150 group-active:scale-x-150 motion-reduce:transition-none"
+    className="block h-full min-h-4 w-1 origin-right rounded-l-sm bg-[var(--app-mark)] transition-transform duration-150 group-hover:scale-x-150 group-focus-visible:scale-x-150 group-active:scale-x-150 motion-reduce:transition-none"
   />
 );
 
