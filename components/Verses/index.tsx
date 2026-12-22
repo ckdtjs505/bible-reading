@@ -229,8 +229,8 @@ const Verses = () => {
                           <span className="verse-number">{verse}</span>
                           {message}
                         </span>
-                        {/* 골라 둔 절의 발자국은 '오늘 내게 주신 말씀'에서 보여 준다 */}
-                        {footprint?.label && !isSelected && (
+                        {/* 골라도 문구를 바꾸거나 숨기지 않는다. 줄이 생기고 사라지면 아래 본문이 움찔거린다 */}
+                        {footprint?.label && (
                           <p role="status" className="ph-no-capture mt-1 text-[0.7em] leading-snug text-primary">
                             {footprint.year}년 {footprint.month}월의 나도 여기 머물렀어요
                           </p>
