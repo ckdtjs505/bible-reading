@@ -14,7 +14,7 @@ import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
 import useUserInfo from "@/stores/userInfo";
-import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
+import { fetchMyWords } from "@/lib/records-api";
 import { cleanBook } from "@/lib/planText";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
 
@@ -98,7 +98,6 @@ const Verses = () => {
   });
   const planYear = currentPlan?.date.split("-")[0] ?? "";
   // 저장된 설정을 읽기 전에는 켜진 것으로 본다
-  const showShared = useStore(useVerses, (state) => state.showShared) !== false;
   const showFootprints = useStore(useVerses, (state) => state.showFootprints) !== false;
 
   // 올해 그날 담아 저장한 구절을 하이라이트로 가져온다. 이 기기에서 그날을 이미 만졌으면 그대로 둔다
@@ -120,15 +119,6 @@ const Verses = () => {
       ),
     [myWords, content, planYear, showFootprints],
   );
-
-  // 함께 머문 말씀: 그날 분량의 절마다 담은 사람 수. 내가 담은 절 아래에 보여 준다
-  const { data: sharedVerses } = useQuery({
-    queryKey: ["sharedVerse", planYear, currentPlan?.index],
-    queryFn: () => fetchSharedVerses(planYear, currentPlan!.index),
-    enabled: showShared && !!currentPlan && currentPlan.index !== "-1",
-    staleTime: 5 * 60 * 1000,
-  });
-  const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [toVerseKey(v), v.count]));
 
   if (currentPlan === undefined || isLoading) return <VersesSkeleton />;
 
@@ -197,23 +187,16 @@ const Verses = () => {
                     bounds &&
                     tts.charIndex >= bounds.start &&
                     tts.charIndex < bounds.end;
-                  const isPicked = (c: number, v: number) =>
-                    Boolean(messages?.[currentPlan.date]?.some((msg) => msg.book === book && msg.chapter === c && msg.verse === v));
-                  const isSelected = isPicked(chapter, verse);
+                  const isSelected = Boolean(
+                    messages?.[currentPlan.date]?.some(
+                      (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
+                    ),
+                  );
                   const toggle = () => {
                     if (isSelected) removeMessage(currentPlan.date, { book, chapter, verse });
                     else addMessage(currentPlan.date, { book, chapter, verse, content: message || "" });
                   };
                   const footprint = footprints.get(verseKey);
-                  // 4~6절처럼 이어 담은 절은 마지막 절 아래에만 한 번, 그 가운데 가장 큰 사람 수로 보인다
-                  const next = verses[index + 1];
-                  let sharedCount = 0;
-                  if (isSelected && !(next && isPicked(next.chapter, next.verse))) {
-                    for (let i = index; i >= 0 && isPicked(verses[i].chapter, verses[i].verse); i--) {
-                      const key = toVerseKey({ book, chapter: verses[i].chapter, verse: verses[i].verse });
-                      sharedCount = Math.max(sharedCount, shared.get(key) ?? 0);
-                    }
-                  }
 
                   return (
                     <div key={index}>
@@ -223,7 +206,7 @@ const Verses = () => {
                           {book === "시편" ? "편" : "장"}
                         </h3>
                       )}
-                      <div className="relative mb-[1.3em]">
+                      <div className="mb-[1.3em]">
                         <span
                           id={`verse-${verseKey}`}
                           role="button"
@@ -251,12 +234,6 @@ const Verses = () => {
                             {isSelected
                               ? `${footprint.year}년 ${footprint.month}월에도, 오늘도 같은 말씀을 담으셨어요.`
                               : `${footprint.year}년 ${footprint.month}월의 나도 여기 머물렀어요`}
-                          </p>
-                        )}
-                        {sharedCount > 0 && (
-                          // 절 사이 빈 자리에 겹쳐 놓아 누를 때 아래 절이 밀리지 않게 한다
-                          <p role="status" className="absolute left-0 top-full mt-0.5 text-[length:min(0.7em,1.25rem)] leading-snug text-muted">
-                            {sharedCount}명이 이 말씀에 머물렀어요
                           </p>
                         )}
                       </div>
