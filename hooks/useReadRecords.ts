@@ -20,11 +20,12 @@ export const useReadRecords = () => {
         const thisYear = new Date().getFullYear();
         const years = [thisYear - 1, thisYear, thisYear + 1].map(String);
         const lists = await Promise.all(years.map((year) => getReadIndexes(userName, year)));
+        // 해마다 분량 번호가 겹치므로 "해-번호" 모양으로 합쳐 넣는다
         if (!isStale)
           setCompletedIndexList(lists.flatMap((indexes, i) => indexes.map((index) => readKey(years[i], index))));
       } catch (err) {
         console.log(err);
-        if (!isStale) setRecordsError(true);
+        if (!isStale) setRecordsError(true); // 화면에 '다시 불러오기'를 띄운다
       }
     };
 
@@ -32,5 +33,6 @@ export const useReadRecords = () => {
     return () => {
       isStale = true;
     };
+    // recordsRetry가 오르면(다시 불러오기) 다시 실행된다
   }, [userName, hasHydrated, recordsRetry, setCompletedIndexList, setRecordsError]);
 };

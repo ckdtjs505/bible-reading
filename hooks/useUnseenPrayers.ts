@@ -12,7 +12,7 @@ export const useUnseenPrayers = () => {
     queryKey: ["prayersForMe", userName],
     queryFn: () => fetchPrayersForMe(userName),
     enabled: !!userName,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 5 * 60 * 1000, // 5분 동안은 다시 묻지 않는다
   });
   // 저장된 값을 읽기 전(첫 그림)에는 아무것도 새것으로 치지 않는다
   const seenAt = useStore(usePrayersSeen, (state) => state.seenAt[userName] ?? 0);
