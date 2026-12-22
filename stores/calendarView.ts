@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 type CalendarView = {
-  isMonth: boolean;
+  isMonth: boolean; // true면 한 달, false면 한 주
   setIsMonth: (isMonth: boolean) => void;
 };
 
@@ -14,7 +14,7 @@ export const useCalendarView = create<CalendarView>()(
       setIsMonth: (isMonth) => set({ isMonth }),
     }),
     {
-      name: "calendarView",
+      name: "calendarView", // 이 기기 localStorage에 저장하는 키
     },
   ),
 );

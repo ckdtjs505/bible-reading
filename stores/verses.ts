@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+// 번역본: 개역개정, 우리말, 새한글
 export type Bible = "revised" | "woorimal" | "newHangul";
 
 interface VersesState {
@@ -16,6 +17,7 @@ interface VersesState {
   showTodayCount: boolean;
 }
 
+// 성경 설정 창에서 고르는 값. 이 기기에 저장한다
 const useVerses = create<VersesState>()(
   persist(
     (set) => ({
@@ -25,12 +27,13 @@ const useVerses = create<VersesState>()(
           _hasHydrated: state,
         });
       },
-      bible: "woorimal",
+      bible: "woorimal", // 처음엔 우리말 성경
       setBible: (bible: Bible) => {
         set(() => ({
           bible: bible,
         }));
       },
+      // 처음엔 모두 켜 둔다
       showShared: true,
       showFootprints: true,
       showMarks: true,
@@ -41,6 +44,7 @@ const useVerses = create<VersesState>()(
       onRehydrateStorage: (state) => {
         return () => state.setHasHydrated(true);
       },
+      // 설정 값만 저장한다(_hasHydrated는 빼고)
       partialize: ({ bible, showShared, showFootprints, showMarks, showTodayCount }) => ({
         bible,
         showShared,

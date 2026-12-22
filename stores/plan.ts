@@ -11,6 +11,7 @@ interface PlansState {
   startCatchUp: (plan: Plan) => void;
 }
 
+// 지금 화면에 연 날의 분량. 저장하지 않아 새로 열면 다시 오늘로 고른다
 export const usePlans = create<PlansState>((set) => ({
   currentPlan: undefined,
   isCatchingUp: false,

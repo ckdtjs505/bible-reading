@@ -4,8 +4,9 @@ import { usePrayerDraft } from "@/stores/prayerDraft";
 import { usePickedVerses } from "@/stores/pickedVerses";
 
 type userInfoParam = {
-  userName: string;
+  userName: string; // 사용자가 입력한 이름. 로그인 대신 이 이름으로 사람을 구분한다
   setUserName: (data: string) => void;
+  // 읽은 분량 목록(readKey 모양 "2026-12"). 달력의 읽음 표시에 쓴다
   completedIndexList: string[];
   setCompletedIndexList: (indices: string[]) => void;
   addCompletedIndexList: (index: string) => void;
@@ -20,15 +21,17 @@ type userInfoParam = {
   setHasHydrated: (data: boolean) => void;
 };
 
+// 읽음 목록과 함께 쓰는 곳이 많아 여기서도 내보낸다
 export { readKey } from "@/lib/planDays";
 
+// 사용자 이름과 읽음 기록. 이 기기에 저장한다
 const useUserInfo = create<userInfoParam>()(
   persist(
     (set, get) => ({
       userName: "",
       setUserName: (userName: string) => {
         const prev = get().userName;
-        if (prev === userName) return;
+        if (prev === userName) return; // 같은 이름이면 아무것도 비우지 않는다
         // 이름이 바뀌면 앞사람의 담은 구절과 기도 초안도 비운다. 남겨 두면 새 이름의 기록으로 저장될 수 있다.
         // 처음 이름을 넣을 때는 이름 없이 담아 둔 구절과 초안을 살린다
         if (prev) {
@@ -52,6 +55,7 @@ const useUserInfo = create<userInfoParam>()(
           recordsError: false,
         }));
       },
+      // 방금 기록한 분량을 서버를 다시 부르지 않고 바로 읽음으로 표시한다
       addCompletedIndexList: (index: string) => {
         set((state) => ({
           completedIndexList: [...state.completedIndexList, index],
@@ -63,6 +67,7 @@ const useUserInfo = create<userInfoParam>()(
       setRecordsError: (recordsError: boolean) => {
         set({ recordsError });
       },
+      // 횟수를 올리면 useReadRecords가 기록을 다시 불러온다
       retryRecords: () => {
         set((state) => ({
           recordsError: false,
@@ -77,11 +82,12 @@ const useUserInfo = create<userInfoParam>()(
       },
     }),
     {
-      name: "userName",
+      name: "userName", // localStorage 키
       onRehydrateStorage: (state) => {
         return () => state.setHasHydrated(true);
       },
       storage: createJSONStorage(() => localStorage),
+      // 이름과 읽음 목록만 저장한다. 불러오기 상태는 새로 열 때마다 처음부터
       partialize: ({ userName, completedIndexList }) => ({ userName, completedIndexList }),
       version: 1,
     },

@@ -2,16 +2,17 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 /**
- * 오늘 내게 주신 말씀.
+ * 본문에서 골라 담은 구절('오늘 내게 주신 말씀').
  */
 interface PickedVerse {
   book: string;
   chapter: number;
   verse: number;
-  content: string; // The text content of the verse
-  createAt: number;
+  content: string; // 그 절의 본문 글
+  createAt: number; // 담은 시각(ms). 30일이 지나면 지운다
 }
 
+// 날짜("2026-1-5") → 그날 담은 구절 목록
 type VersesByDate = Record<string, PickedVerse[]>;
 
 interface PickedVersesState {
@@ -56,7 +57,7 @@ export const usePickedVerses = create<PickedVersesState>()(
         set((state) => {
           const currentVerses = state.verses[date] || [];
 
-          // Check for duplicates based on ID (book, chapter, verse)
+          // 같은 책·장·절을 이미 담았으면 다시 넣지 않는다
           const exists = currentVerses.some(
             (m) =>
               m.book === newVerse.book &&
@@ -76,10 +77,12 @@ export const usePickedVerses = create<PickedVersesState>()(
             ],
           };
 
+          // 담을 때마다 30일 지난 구절을 함께 치운다
           const filteredVerses = filterOldVerses(newVerses);
           return { verses: filteredVerses };
         });
       },
+      // 그날 목록에서 같은 책·장·절을 뺀다
       removeVerse: (date, verseToRemove) => {
         set((state) => {
           const updatedVerses = (state.verses[date] || []).filter(
@@ -98,6 +101,7 @@ export const usePickedVerses = create<PickedVersesState>()(
           return { verses: newVerses };
         });
       },
+      // 그날 담은 구절을 모두 비운다. 빈 목록을 남겨 '이 날은 이미 만졌다'는 표시가 된다
       clearVerses: (date: string) =>
         set((state) => {
           const newVerses = {

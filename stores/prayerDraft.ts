@@ -3,12 +3,13 @@ import { persist } from "zustand/middleware";
 
 // 날짜별로 쓰던 기도 초안
 interface PrayerDraft {
-  pray: string;
-  prayForUser: string;
-  prayForName?: string;
-  updatedAt: number;
+  pray: string; // 한줄기도
+  prayForUser: string; // 앞사람을 위한 기도
+  prayForName?: string; // 기도를 받는 사람 이름
+  updatedAt: number; // 마지막으로 고친 시각. 30일이 지나면 지운다
 }
 
+// 날짜("2026-1-5") → 그날 초안
 type Drafts = Record<string, PrayerDraft>;
 
 interface PrayerDraftState {
@@ -42,6 +43,7 @@ export const usePrayerDraft = create<PrayerDraftState>()(
         set({ _hasHydrated: state });
       },
       drafts: {},
+      // 바뀐 칸(patch)만 고치고 나머지 칸은 이전 초안 값을 둔다
       setDraft: (date, patch) => {
         set((state) => {
           const prev = state.drafts[date] ?? {
@@ -69,7 +71,8 @@ export const usePrayerDraft = create<PrayerDraftState>()(
     }),
     {
       name: "prayerDraft",
-      partialize: ({ drafts }) => ({ drafts }),
+      partialize: ({ drafts }) => ({ drafts }), // 초안만 저장한다
+      // 기기에 저장된 초안을 다 읽었으면 _hasHydrated를 켠다
       onRehydrateStorage: (state) => {
         return () => state?.setHasHydrated(true);
       },
