@@ -55,7 +55,7 @@ const MyMessage = ({ verses, isMissing }: Props) => {
               return (
                 <div key={`${chapter}:${verse}`}>
                   {chapter}:{verse} {content}
-                  {count > 0 && <p className="text-sm text-muted">👥 {count}명이 이 말씀에 함께 머물렀어요</p>}
+                  {count > 0 && <p className="text-sm text-muted">👥 오늘 {count}명이 나와 같은 말씀을 담았어요</p>}
                 </div>
               );
             })}
