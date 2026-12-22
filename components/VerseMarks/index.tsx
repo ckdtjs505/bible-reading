@@ -14,7 +14,7 @@ const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 export const Ribbon = () => (
   <span
     aria-hidden="true"
-    className="block h-3 w-1 origin-right rounded-l-full bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+    className="block h-3 w-1 origin-right bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
   />
 );
 
