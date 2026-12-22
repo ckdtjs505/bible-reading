@@ -9,11 +9,13 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const year = searchParams.get("year") ?? "";
     const index = searchParams.get("index") ?? "";
+    // 해는 네 자리, 분량 번호는 1~4자리 숫자만 받는다
     if (!/^\d{4}$/.test(year) || !/^\d{1,4}$/.test(index)) {
       return NextResponse.json({ error: "year와 index 파라미터가 필요합니다." }, { status: 400 });
     }
 
     await dbConnect();
+    // 그 분량에 말씀을 담은 기록들의 '내 말씀' 글만 가져온다
     const records = await ReadingRecord.find({ year, index, myMessage: { $nin: ["", null] } })
       .select("myMessage")
       .lean();

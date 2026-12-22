@@ -10,7 +10,7 @@ export async function deleteRecord(id: string): Promise<{ ok: boolean; message?:
   if (!(await isAdmin((await cookies()).get(ADMIN_COOKIE)?.value))) {
     return { ok: false, message: "다시 로그인해 주세요." };
   }
-  if (!isValidObjectId(id)) return { ok: false, message: "잘못된 기록입니다." };
+  if (!isValidObjectId(id)) return { ok: false, message: "잘못된 기록입니다." }; // MongoDB id 모양이 아니면 거절
   await ReadingRecord.deleteOne({ _id: id });
   return { ok: true };
 }

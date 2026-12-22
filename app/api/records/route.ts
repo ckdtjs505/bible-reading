@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     }
 
     await dbConnect();
-    const records = await ReadingRecord.find({ name, year }).select("index").lean();
+    const records = await ReadingRecord.find({ name, year }).select("index").lean(); // 분량 번호만
     return NextResponse.json({ indexes: records.map(({ index }) => index) });
   } catch (error) {
     console.error("Failed to fetch records:", error);
@@ -27,15 +27,18 @@ export async function GET(request: Request) {
   }
 }
 
+// 기록 저장. 같은 사람·분량이면 고쳐 쓰고, 없으면 새로 만든다(upsert)
 export async function POST(request: Request) {
   try {
+    // JSON이 아니거나 칸이 어긋나면 null
     const input = parseRecordInput(await request.json().catch(() => null));
     if (!input) {
       return NextResponse.json({ error: "기록 내용이 올바르지 않습니다." }, { status: 400 });
     }
 
     await dbConnect();
-    const { name, year, index, ...texts } = input;
+    const { name, year, index, ...texts } = input; // texts: 말씀·기도 글 칸들
+    // 일차(daycount)는 브라우저 값을 믿지 않고 일정에서 가져온다
     const schedule = await Schedule.findOne({ year, index }).select("daycount").lean();
     if (!schedule) {
       return NextResponse.json({ error: "일정에 없는 분량입니다." }, { status: 400 });
@@ -48,6 +51,7 @@ export async function POST(request: Request) {
     // 받는 사람은 기도와 함께 바뀐다. 새 기도에 이름을 비우면 이전 사람에게 가지 않게 지운다
     if (texts.prayForUser.trim()) filledTexts.prayForName = texts.prayForName;
     else delete filledTexts.prayForName;
+    // 기록 시각은 다시 기록할 때마다 지금으로 바뀐다
     await ReadingRecord.updateOne(
       { name, year, index },
       { $set: { ...filledTexts, daycount: schedule.daycount, recordedAt: new Date() } },

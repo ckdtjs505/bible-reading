@@ -13,15 +13,16 @@ export async function GET(request: Request) {
 
     await dbConnect();
     const records = await ReadingRecord.find({
-      prayForName: name,
-      name: { $ne: name },
-      prayForUser: { $nin: ["", null] },
+      prayForName: name, // 받는 사람이 나
+      name: { $ne: name }, // 나 자신에게 쓴 것은 빼고
+      prayForUser: { $nin: ["", null] }, // 기도 글이 있는 것만
     })
       .select("name year daycount recordedAt prayForUser")
       .sort({ recordedAt: -1, _id: -1 })
-      .limit(300)
+      .limit(300) // 너무 많이 내보내지 않게 최근 300개까지
       .lean();
 
+    // 화면에서 쓰는 모양(PrayerForMe)으로 바꾼다
     return NextResponse.json({
       prayers: records.map((r) => ({
         id: String(r._id),

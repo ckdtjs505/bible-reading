@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic';
 // 한 해 기록을 모두 읽어 기본 제한(10초)을 넘을 수 있다
 export const maxDuration = 60;
 
+// 관리자 현황: 그해 사람별 읽은 날을 모아 표로 보낸다(?year=로 해를 고른다)
 export default async function AdminStatusPage({
     searchParams,
 }: {
@@ -20,9 +21,10 @@ export default async function AdminStatusPage({
     await requireAdmin();
     const { year: yearParam } = await searchParams;
     const thisYear = String(getKstToday().year);
-    const year = typeof yearParam === 'string' && /^\d{4}$/.test(yearParam) ? yearParam : thisYear;
+    const year = typeof yearParam === 'string' && /^\d{4}$/.test(yearParam) ? yearParam : thisYear; // 잘못된 값이면 올해
 
     await dbConnect();
+    // 해 고르기 목록, 그해 일정, 그해 기록을 한꺼번에 읽는다
     const [recordYears, schedules, records] = await Promise.all([
         ReadingRecord.distinct('year'),
         Schedule.find({ year }).select('index date daycount start').lean(),
@@ -38,13 +40,13 @@ export default async function AdminStatusPage({
 
     return (
         <AdminStatusClient
-            key={year}
+            key={year} // 해가 바뀌면 화면 상태를 처음부터
             year={year}
             years={[...new Set([...recordYears, thisYear])].sort()}
             days={pastDays}
             members={members.map((member) => ({
                 ...member,
-                completedDays: member.completedDays.filter((day) => day < pastDays.length),
+                completedDays: member.completedDays.filter((day) => day < pastDays.length), // 미리 읽은 앞날 칸은 뺀다
             }))}
         />
     );

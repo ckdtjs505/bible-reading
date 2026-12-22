@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+// 관리자 로그인 화면. 성공하면 서버가 쿠키를 심고, 관리자 첫 화면으로 간다
 export default function AdminLogin() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -10,7 +11,7 @@ export default function AdminLogin() {
     const router = useRouter();
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+        e.preventDefault(); // 폼이 페이지를 새로 고치지 않게
         setError('');
 
         try {
@@ -26,11 +27,12 @@ export default function AdminLogin() {
 
             if (data.success) {
                 router.push('/admin');
-                router.refresh();
+                router.refresh(); // 새 쿠키로 서버 화면을 다시 그리게 한다
             } else {
                 setError(data.message || 'Login failed');
             }
         } catch {
+            // 인터넷이 끊겼거나 서버 응답이 JSON이 아닐 때
             setError('An error occurred. Please try again.');
         }
     };

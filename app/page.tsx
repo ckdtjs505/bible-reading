@@ -17,10 +17,12 @@ import VerseMarks from "@/components/VerseMarks";
 import { YoutubeVideo } from "@/components/YoutubeVideo";
 import { useSchedules } from "@/hooks/useSchedules";
 
+// 첫 화면: 헤더, 달력, 영상, 요약 그림, 본문, 기록 폼, 창들을 위에서 아래로 잇는다
 export default function Home() {
   const currentYear = new Date().getFullYear().toString();
-  const { data: schedules, isError, refetch } = useSchedules(currentYear);
+  const { data: schedules, isError, refetch } = useSchedules(currentYear); // 올해 일정
 
+  // 일정을 한 번도 못 받았으면 다시 시도 화면
   if (!schedules && isError) {
     return <LoadError message="읽기 일정을 불러오지 못했어요" onRetry={refetch} />;
   }
@@ -30,6 +32,7 @@ export default function Home() {
     <div className="mx-auto max-w-2xl">
       <Header />
 
+      {/* 일정을 받으면 내용, 받는 중이면 자리표시 */}
       {schedules ? (
         <>
           <Calendar></Calendar>
@@ -39,10 +42,12 @@ export default function Home() {
 
           <SummaryImg />
 
+          {/* id="verses": 이어 읽기 스크롤과 책갈피 표시가 본문 위치를 찾는 기준 */}
           <div id="verses">
             <Verses />
           </div>
 
+          {/* 화면 오른쪽 끝 책갈피 선 */}
           <VerseMarks />
 
           <RecordForm />

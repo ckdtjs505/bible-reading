@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { deleteRecord } from "./actions";
 
-const REFRESH_MS = 10_000;
+const REFRESH_MS = 10_000; // 10초마다 새 기록을 확인한다
 
+// 표 한 줄(서버 page.tsx가 만들어 준다)
 type Row = {
   id: string;
   no: number;
@@ -20,14 +21,17 @@ type Row = {
 };
 
 const HEADERS = ["번호", "기록한 때", "이름", "일차", "말씀", "한줄기도", "앞사람을 위한 기도", "삭제"];
+// 표 칸 공통 모양
 const CELL = "border-b border-r border-gray-300 px-3 py-2 align-top";
 
+// 기록 목록: 휴대폰은 카드, 넓은 화면은 표. 줄마다 삭제 버튼이 있다
 export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[]; total: number; checkedAt: string }) {
   const router = useRouter();
-  const [isWide, setIsWide] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [isWide, setIsWide] = useState(false); // '글 전체 보기'. 끄면 칸마다 두 줄까지만
+  const [deletingId, setDeletingId] = useState<string | null>(null); // 지우는 중인 기록
   const [, startTransition] = useTransition();
 
+  // 한 번 더 묻고 지운 뒤 목록을 새로 읽는다
   const remove = (row: Row) => {
     if (!confirm(`${row.name}님의 ${row.daycount}일차 기록을 지울까요? 되돌릴 수 없습니다.`)) return;
     setDeletingId(row.id);
@@ -57,7 +61,7 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
       if (document.visibilityState === "visible") router.refresh();
     };
     const timer = setInterval(refresh, REFRESH_MS);
-    document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("visibilitychange", refresh); // 다른 탭에 있다 돌아오면 바로 확인
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
@@ -98,7 +102,7 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
             </div>
             <dl className="mt-1 space-y-1 text-sm">
               {([["말씀", row.myMessage], ["한줄기도", row.pray], ["앞사람을 위한 기도", row.prayForUser]] as const)
-                .filter(([, value]) => value)
+                .filter(([, value]) => value) // 빈 칸은 빼고
                 .map(([label, value]) => (
                   <div key={label}>
                     <dt className="font-medium text-gray-600">{label}</dt>
@@ -110,6 +114,7 @@ export default function RecordsClient({ rows, total, checkedAt }: { rows: Row[];
         ))}
         {rows.length === 0 && <li className="p-8 text-center text-gray-600">기록이 없습니다.</li>}
       </ul>
+      {/* 넓은 화면의 표. 표 안에서 스크롤하고 머리줄은 위에 붙어 있다. tabIndex: 키보드로도 스크롤 */}
       <div className="hidden max-h-[70vh] overflow-auto border md:block border-gray-300 bg-white" tabIndex={0} role="region" aria-label="기록 표">
         <table className="w-full min-w-[60rem] border-separate border-spacing-0 text-sm">
           <thead>

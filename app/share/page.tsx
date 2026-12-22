@@ -21,6 +21,7 @@ const getPlan = unstable_cache(
   { revalidate: 3600 },
 );
 
+// 오늘(한국 시간) 분량으로 공유 카드를 만든다. 실패하면 기본 카드
 export async function generateMetadata(): Promise<Metadata> {
   try {
     return { openGraph: planShareCard(await getPlan(kstDateKey(new Date()))) };
@@ -30,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+// 화면 내용은 쓰이지 않는다(카드만 쓴다). 혹시 사람이 오면 첫 화면으로 가는 링크
 export default function SharePage() {
   return <Link href="/">함온성</Link>;
 }

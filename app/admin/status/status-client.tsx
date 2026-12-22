@@ -12,22 +12,26 @@ interface AdminStatusClientProps {
   members: MemberProgress[]; // 많이 읽은 순
 }
 
+// 정렬 방법과 화면에 보일 이름
 const SORTS = {
   most: "많이 읽은 순",
   recent: "최근 기록한 순",
   name: "이름순",
 };
 
+// 달 칸 색: 다 읽음 파랑, 하나도 안 읽음 회색, 그 사이 노랑
 const cellColor = (read: number, total: number) => {
   if (read === total) return "bg-blue-100 text-blue-900";
   return read === 0 ? "bg-gray-200 text-gray-700" : "bg-amber-200 text-amber-950";
 };
 
+// 진행 현황 표: 사람마다 달별 읽은 날 수. 줄을 누르면 빠진 날이 펼쳐진다
 export default function AdminStatusClient({ year, years, days, members }: AdminStatusClientProps) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<keyof typeof SORTS>("most");
 
-  const months = groupByMonth(days);
+  const months = groupByMonth(days); // 달마다 읽는 날의 위치
+  // 이름 검색(대소문자 무시). 'most'는 서버가 이미 그 순서로 준다
   const shown = members.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()));
   if (sort === "recent") shown.sort((a, b) => dateNum(b.lastActive) - dateNum(a.lastActive));
   if (sort === "name") shown.sort((a, b) => a.name.localeCompare(b.name, "ko"));
@@ -76,12 +80,14 @@ export default function AdminStatusClient({ year, years, days, members }: AdminS
       <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
         {shown.map(({ name, completedDays, lastActive }) => {
           const done = new Set(completedDays);
+          // 달마다 안 읽은 날. 빠진 날이 있는 달만 남긴다
           const missed = months
             .map(({ month, indexes }) => ({ month, left: indexes.filter((i) => !done.has(i)) }))
             .filter(({ left }) => left.length > 0);
 
           return (
             <li key={name}>
+              {/* details/summary: 누르면 펼쳐지는 기본 HTML. 스크립트 없이 열고 닫힌다 */}
               <details>
                 <summary className="grid cursor-pointer list-none gap-x-6 gap-y-2 px-4 py-3 hover:bg-gray-50 md:grid-cols-[14rem_1fr] md:items-center">
                   <span className="flex items-center justify-between gap-3">
@@ -116,6 +122,7 @@ export default function AdminStatusClient({ year, years, days, members }: AdminS
                       <p className="font-medium text-gray-900">빠진 날 {days.length - completedDays.length}일</p>
                       <ul className="mt-1 leading-7">
                         {missed.map(({ month, left }) => (
+                          // "3월 4, 11, 18일": 날짜에서 '일'만 뽑아 잇는다
                           <li key={month}>{month}월 {left.map((i) => days[i].date.split("-")[2]).join(", ")}일</li>
                         ))}
                       </ul>

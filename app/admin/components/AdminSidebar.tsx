@@ -7,8 +7,8 @@ import { useState, useEffect } from 'react';
 type MenuItem = {
     name: string;
     path: string;
-    exact?: boolean;
-    year?: string;
+    exact?: boolean; // 주소가 똑같을 때만 고른 것으로 표시
+    year?: string; // 있으면 ?year= 까지 맞아야 고른 것
 };
 
 // 해마다 준비하는 화면(일정, 조 명단)은 해 아래에 들여 쓴다
@@ -19,6 +19,7 @@ const yearMenu = (year: string, pages: { name: string; path: string }[]) => ({
 const SCHEDULE = { name: '함온성 일정', path: '/admin/schedule' };
 const GROUPS = { name: '조 명단', path: '/admin/groups' };
 
+// 해와 상관없는 메뉴
 const MENU_ITEMS: MenuItem[] = [
     {
         name: 'HOME',
@@ -35,15 +36,17 @@ const MENU_ITEMS: MenuItem[] = [
     },
 ];
 
+// 해마다의 메뉴. 새해가 오면 여기에 한 줄 더한다(2025년은 조 명단이 없었다)
 const YEAR_MENUS = [
     yearMenu('2025', [SCHEDULE]),
     yearMenu('2026', [SCHEDULE, GROUPS]),
     yearMenu('2027', [SCHEDULE, GROUPS]),
 ];
 
+// 관리자 왼쪽 메뉴. 휴대폰에서는 위 막대의 버튼으로 여닫는다
 export default function AdminSidebar() {
     const pathname = usePathname();
-    const searchParams = useSearchParams();
+    const searchParams = useSearchParams(); // ?year= 를 읽으려고. 그래서 layout에서 Suspense로 감싼다
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     // 라우트 변경 시 모바일 메뉴 닫기
@@ -51,6 +54,7 @@ export default function AdminSidebar() {
         setIsMobileMenuOpen(false);
     }, [pathname, searchParams]);
 
+    // 지금 화면이 이 메뉴인지(파란 배경으로 표시)
     const isLinkActive = (itemPath: string, itemYear?: string, exact?: boolean) => {
         if (exact) {
             return pathname === itemPath;
@@ -61,6 +65,7 @@ export default function AdminSidebar() {
         return pathname === itemPath;
     };
 
+    // 메뉴 링크 묶음. 휴대폰 메뉴와 넓은 화면 메뉴가 함께 쓴다
     const NavLinks = () => (
         <nav className="space-y-1">
             {MENU_ITEMS.map((item) => {
@@ -166,7 +171,7 @@ export default function AdminSidebar() {
                     <div className="flex-1 flex flex-col px-2 pb-4 overflow-y-auto">
                         <NavLinks />
                     </div>
-                    {/* 선택 사항: 사용자 정보 또는 하단 로그아웃 */}
+                    {/* 멤버 화면(첫 화면)으로 나가기. 로그아웃은 하지 않는다 */}
                     <div className="p-4 border-t border-gray-200">
                         <Link href="/" className="block px-4 py-2 text-sm text-gray-600 hover:text-gray-900">
                             Exit Admin

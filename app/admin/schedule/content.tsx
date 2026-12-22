@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { toDateKey } from '@/lib/planDays';
 import type { ScheduleItem } from '@/type/biblePlan';
 
+// 표 한 줄. 해는 주소로 정하고, _id는 저장할 때 서버가 새로 만든다
 type PlanItem = Omit<ScheduleItem, '_id' | 'year'>;
 
 // 표의 칸 순서
@@ -21,9 +22,10 @@ const COLUMNS: { key: keyof PlanItem; label: string; minWidth: string; placehold
 ];
 const TH = 'px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider';
 
+// 일정 편집 표: 그해 일정을 불러와 칸마다 고치고, '저장하기'로 한꺼번에 보낸다
 export default function ScheduleContent() {
     const searchParams = useSearchParams();
-    const year = searchParams?.get('year') || '2026';
+    const year = searchParams?.get('year') || '2026'; // ?year= 가 없으면 2026
 
     const [schedule, setSchedule] = useState<PlanItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -36,7 +38,7 @@ export default function ScheduleContent() {
     };
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'index', direction: 'asc' });
 
-    // Fetch initial data
+    // 해가 바뀔 때마다 그해 일정을 불러온다
     useEffect(() => {
         setIsLoading(true);
         fetch(`/api/admin/schedule?year=${year}`)
@@ -56,6 +58,7 @@ export default function ScheduleContent() {
             });
     }, [year]);
 
+    // 머리칸을 누르면 그 칸으로 정렬. 같은 칸을 또 누르면 거꾸로
     const handleSort = (key: keyof PlanItem) => {
         let direction: 'asc' | 'desc' = 'asc';
         if (sortConfig.key === key && sortConfig.direction === 'asc') {
@@ -68,27 +71,28 @@ export default function ScheduleContent() {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
 
-        // Handle numeric sorting for index and daycount
+        // index와 daycount는 글자로 들어 있어 숫자로 바꿔 비교한다("10"이 "9" 뒤에 오게)
         if (sortConfig.key === 'index' || sortConfig.key === 'daycount') {
             return sortConfig.direction === 'asc'
                 ? Number(aValue) - Number(bValue)
                 : Number(bValue) - Number(aValue);
         }
 
-        // Default string sorting
+        // 나머지 칸은 글자 순서
         if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
         if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
         return 0;
     });
 
+    // 맨 끝에 한 줄 더한다. 번호는 하나씩 늘리고, 책과 영상은 마지막 줄을 따라간다
     const handleAddRow = () => {
         const maxOf = (key: 'index' | 'daycount') => Math.max(0, ...schedule.map((item) => Number(item[key]) || 0));
         const maxIndex = maxOf('index');
 
-        // Find the item with the max index to use as the previous item (for copying book, date, etc.)
+        // 번호가 가장 큰 줄(마지막 줄). 책, 날짜, 영상을 여기서 따온다
         const lastItem = schedule.find((item) => Number(item.index) === maxIndex);
 
-        // Auto-increment date if possible
+        // 마지막 줄 날짜가 있으면 그다음 날로
         let newDate = "";
         if (lastItem && lastItem.date) {
             const dateObj = new Date(lastItem.date);
@@ -102,22 +106,24 @@ export default function ScheduleContent() {
                 index: String(maxIndex + 1),
                 daycount: String(maxOf('daycount') + 1),
                 date: newDate,
-                lang: "kor", // default
+                lang: "kor", // 기본값
                 book: lastItem ? lastItem.book : "창세기",
                 start: "",
                 end: "",
-                img: "", // default empty or placeholder
+                img: "", // 요약 그림은 따로 넣는다
                 videoId: lastItem ? lastItem.videoId : ""
             }
         ]);
     };
 
+    // 화면에서만 지운다. '저장하기'를 눌러야 DB에 반영된다
     const handleRemoveRow = (index: string) => {
         if (confirm('정말 삭제하시겠습니까?')) {
             setSchedule(schedule.filter((item) => item.index !== index));
         }
     };
 
+    // index가 같은 줄의 한 칸만 바꾼다
     const handleChange = (index: string, field: keyof PlanItem, value: string) => {
         setSchedule(
             schedule.map((item) =>
@@ -126,6 +132,7 @@ export default function ScheduleContent() {
         );
     };
 
+    // 표 전체를 보낸다. 서버는 그해 일정을 통째로 이것으로 바꾼다
     const handleSave = async () => {
         setIsSaving(true);
         setMessage('');

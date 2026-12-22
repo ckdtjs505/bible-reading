@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 /**
- * 관리지 페이지의 보안(로그인 체크)를 위해 추가 
+ * 관리자 페이지의 보안(로그인 체크)를 위해 추가
  * /admin 페이지 보여주기 전에 먼저 검사. 
  * 
  * 로그인 안한 사람은 절대 들어오지 못하게 막는 안전장치로서 가장 앞단에 배치
@@ -31,6 +31,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
 }
 
+// /admin 아래 주소에서만 이 미들웨어를 돌린다
 export const config = {
     matcher: '/admin/:path*',
 }

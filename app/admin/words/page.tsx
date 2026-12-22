@@ -20,18 +20,20 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
   const year = /^\d{4}$/.test(text(params.year)) ? text(params.year) : String(getKstToday().year);
   const name = text(params.name).slice(0, 50);
 
+  // 말씀이나 한줄기도 중 하나라도 쓴 기록
   const written = { year, $or: [{ myMessage: { $nin: ["", null] } }, { pray: { $nin: ["", null] } }] };
 
   await dbConnect();
+  // 이름 목록은 늘 읽고, 고른 사람의 기록과 그해 일정은 이름을 골랐을 때만 읽는다
   const [names, records, schedules] = await Promise.all([
     ReadingRecord.distinct("name", written),
     name ? ReadingRecord.find({ ...written, name }).select("index daycount myMessage pray recordedAt").lean() : [],
     name ? Schedule.find({ year }).select("index book start end").lean() : [],
   ]);
   names.sort((a, b) => a.localeCompare(b, "ko"));
-  const at = names.indexOf(name);
+  const at = names.indexOf(name); // 고른 사람이 몇 번째인지(이전/다음 링크용). 없으면 -1
   const hrefOf = (who: string) => `/admin/words?${new URLSearchParams({ year, name: who })}`;
-  const list = records.sort((a, b) => Number(a.index) - Number(b.index));
+  const list = records.sort((a, b) => Number(a.index) - Number(b.index)); // 분량 순서대로
 
   // 한 분량에 여러 책이 있으면 일정 문서가 여러 개다
   const passages = new Map<string, string[]>();
@@ -43,8 +45,10 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-3xl">
+      {/* 인쇄 용지와 여백 */}
       <style>{"@page { size: A4; margin: 18mm 16mm; }"}</style>
 
+      {/* 고르기·인쇄 버튼은 인쇄하지 않는다 */}
       <div className="mb-8 print:hidden">
         <h1 className="text-2xl font-bold text-gray-800">말씀 모아보기 인쇄</h1>
         <p className="mt-1 text-gray-700">
@@ -76,6 +80,7 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
 
       {name && list.length === 0 && <p className="text-gray-600">{name}님이 {year}년에 담은 말씀이나 기도가 없습니다.</p>}
 
+      {/* 인쇄되는 부분: 이름과 기간, 일차별 말씀과 기도. break-inside-avoid로 한 일차가 두 쪽에 갈리지 않게 */}
       {list.length > 0 && (
         <section className="ph-no-capture text-gray-900">
           <header className="mb-8 border-b-2 border-gray-900 pb-4">

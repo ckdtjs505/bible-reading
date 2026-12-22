@@ -4,4 +4,5 @@ import allThemes from "sonia-ui/themes.json";
 const READING_THEMES = ["hamonseong", "sepia", "dark"];
 
 export const DEFAULT_THEME = "hamonseong";
+// 위 순서대로 sonia-ui 테마 정보(이름, 밝기 등)를 꺼낸다
 export const themes = READING_THEMES.map((id) => allThemes.find((t) => t.id === id)!);

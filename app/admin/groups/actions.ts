@@ -19,6 +19,7 @@ export async function saveRoster(year: string, text: string): Promise<{ ok: bool
   if (!rows.length) return { ok: false, message: "명단이 비어 있습니다." };
 
   await dbConnect();
+  // 그해 명단을 지우고 새로 넣는다
   await Member.deleteMany({ year });
   await Member.insertMany(rows.map((row) => ({ ...row, year })));
   return { ok: true, message: `${year}년 조 명단 ${rows.length}명을 저장했습니다.` };

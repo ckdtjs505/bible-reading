@@ -5,19 +5,21 @@ import { useState, useTransition } from "react";
 import { parseRoster } from "@/lib/groups";
 import { saveRoster } from "./actions";
 
+// 조 명단 붙여 넣기 칸과 저장 버튼. initialText는 지금 저장된 명단("이름\t조" 줄들)
 export default function GroupsClient({ year, initialText }: { year: string; initialText: string }) {
   const router = useRouter();
   const [text, setText] = useState(initialText);
-  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
-  const [isSaving, startTransition] = useTransition();
-  const { rows, errors } = parseRoster(text);
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null); // 저장 결과 안내
+  const [isSaving, startTransition] = useTransition(); // 서버 액션이 끝날 때까지 isSaving이 true
+  const { rows, errors } = parseRoster(text); // 치는 동안 바로 읽어 몇 명인지, 틀린 줄이 있는지 보여 준다
 
   const save = () => {
+    // 명단을 통째로 바꾸므로 한 번 더 묻는다
     if (!confirm(`${year}년 조 명단을 ${rows.length}명으로 바꿀까요?`)) return;
     startTransition(async () => {
       const saved = await saveRoster(year, text);
       setResult(saved);
-      if (saved.ok) router.refresh();
+      if (saved.ok) router.refresh(); // 아래 '지금 명단'을 새로 읽어 그린다
     });
   };
 
@@ -41,7 +43,7 @@ export default function GroupsClient({ year, initialText }: { year: string; init
         <button
           type="button"
           onClick={save}
-          disabled={isSaving || rows.length === 0 || errors.length > 0}
+          disabled={isSaving || rows.length === 0 || errors.length > 0} // 저장 중이거나, 비었거나, 틀린 줄이 있으면 못 누른다
           className="min-h-11 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {isSaving ? "저장하는 중…" : "명단 저장"}

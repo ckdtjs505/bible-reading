@@ -9,6 +9,7 @@ const notoSans = Noto_Sans_KR({ subsets: ["latin"], weight: "variable", variable
 
 export const DEFAULT_FONT = "hahmlet";
 
+// id는 <html data-font>와 localStorage에 저장하는 값, name은 설정 창에 보이는 이름
 export const fonts = [
   { id: "hahmlet", name: "함렛", font: hahmlet },
   { id: "gowunBatang", name: "고운바탕", font: gowunBatang },

@@ -18,10 +18,11 @@ const formatDay = (date: string) => {
   return `${month}월 ${day}일 (${"일월화수목금토"[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]})`;
 };
 
+// 관리자 첫 화면: 오늘 읽은 사람 수, 그해 참여 현황, 최근 2주 막대그래프, 연락해 볼 사람
 export default async function AdminDashboard() {
   await requireAdmin();
   const now = getKstToday();
-  const today = `${now.year}-${now.month}-${now.day}`;
+  const today = `${now.year}-${now.month}-${now.day}`; // 일정 date 모양("2026-1-5")
 
   await dbConnect();
   // 연말에는 다음 읽는 날을, 새해 첫 읽는 날 전에는 지난해 결과를 보여주려고 앞뒤 해까지 읽는다
@@ -32,24 +33,27 @@ export default async function AdminDashboard() {
   const readings = schedules
     .filter(({ start }) => Number(start) > 0)
     .sort((a, b) => Number(a.year) - Number(b.year) || Number(a.index) - Number(b.index));
-  const year = seasonYear(readings, today);
+  const year = seasonYear(readings, today); // 화면에 보일 해
   const records = await ReadingRecord.find({ year }).select("name index recordedAt").lean();
+  // 사람별 진도를 만들고, 그것으로 첫 화면 숫자들을 계산한다(lib/readingProgress.ts)
   const { days, members } = buildProgress(readings.filter((r) => r.year === year), records, formatKstDate);
   const { ended, recentDays, todayCount, waiting, readingCount, stopped, restingCount, briefCount, perfectCount } =
     buildOverview(days, members, today);
 
+  // 그날 읽을 본문 글자("창세기 1-3장, 마태복음 1장")
   const passageOf = (date: string) =>
     readings
       .filter((r) => r.date === date)
       .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`)
       .join(", ");
-  const next = readings.find(({ date }) => dateNum(date) > dateNum(today));
-  const maxCount = Math.max(1, ...recentDays.map(({ count }) => count));
+  const next = readings.find(({ date }) => dateNum(date) > dateNum(today)); // 다음 읽는 날
+  const maxCount = Math.max(1, ...recentDays.map(({ count }) => count)); // 막대 높이 기준(0으로 나누지 않게 최소 1)
 
   return (
     <div className="max-w-5xl">
       <h1 className="text-2xl font-bold text-gray-800">{formatDay(today)}</h1>
 
+      {/* 오늘 카드: 읽는 날이 아니면 다음 일정을, 읽는 날이면 읽은 사람 수를 */}
       <section className="mt-4 rounded-lg border border-gray-200 bg-white p-5">
         {todayCount === null ? (
           <>
@@ -93,6 +97,7 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
+      {/* 네 칸: [이름, 사람 수, 설명, 색]. 일정이 끝났으면(ended) 말을 바꾼다 */}
       <dl className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 md:grid-cols-4">
         {[
           ended
@@ -129,6 +134,7 @@ export default async function AdminDashboard() {
           <h2 className="text-lg font-bold text-gray-900">최근 읽은 사람 수</h2>
           <p className="text-sm text-gray-600">읽는 날 기준 {ended ? "마지막" : "최근"} 2주</p>
           <ol className="mt-3 flex h-56 items-end gap-1">
+            {/* recentDays는 최신이 먼저라 뒤집어 왼쪽이 오래된 날이 되게 한다 */}
             {[...recentDays].reverse().map(({ date, count }) => {
               const [, month, day] = date.split("-");
               return (

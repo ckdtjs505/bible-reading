@@ -10,16 +10,19 @@ export const dynamic = "force-dynamic";
 
 type Params = Record<string, string | string[] | undefined>;
 
+// 조 명단 관리 화면(?year=로 해를 고른다)
 export default async function AdminGroupsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireAdmin();
   const { year: yearParam } = await searchParams;
-  const year = typeof yearParam === "string" && /^\d{4}$/.test(yearParam) ? yearParam : String(getKstToday().year);
+  const year = typeof yearParam === "string" && /^\d{4}$/.test(yearParam) ? yearParam : String(getKstToday().year); // 잘못된 값이면 올해
 
   await dbConnect();
+  // 그해 명단과, 사이트에서 기록한 적 있는 모든 이름
   const [members, recordNames] = await Promise.all([
     Member.find({ year }).select("name group").lean(),
     ReadingRecord.distinct("name") as Promise<string[]>,
   ]);
+  // 명단에는 있는데 기록에는 없는 이름(이름을 다르게 썼을 수 있다)
   const mismatches = findNameMismatches(
     members.map(({ name }) => name),
     recordNames,
@@ -50,6 +53,7 @@ export default async function AdminGroupsPage({ searchParams }: { searchParams: 
           저장하면 {year}년 명단을 통째로 바꿉니다.
         </p>
       </div>
+      {/* 지금 명단을 "이름\t조" 줄로 바꿔 붙여 넣기 칸에 미리 채운다 */}
       <GroupsClient
         key={year}
         year={year}
