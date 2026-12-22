@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { verseKey } from "@/lib/footprints";
-import { groupMarks, type VerseMark } from "@/lib/verseMarks";
+import { groupMarks, type MarkGroup } from "@/lib/verseMarks";
 import { usePlans } from "@/stores/plan";
 import { useReceivedMessages } from "@/stores/todayMessage";
 import useVerses from "@/stores/verses";
@@ -10,11 +10,12 @@ import useVerses from "@/stores/verses";
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 
 // 화면 끝에 붙은 짧은 세로 선. 형광펜보다 조금 진한 노랑이다.
-// 흐리게 하면 안 보이고, 가로로 길면 본문 쪽을 차지해서 폭 4px짜리 세로 선으로 했다
+// 흐리게 하면 안 보이고, 가로로 길면 본문 쪽을 차지해서 폭 4px짜리 세로 선으로 했다.
+// 이어서 담은 절이 많으면 그 범위만큼 길어진다(최소 12px)
 export const Ribbon = () => (
   <span
     aria-hidden="true"
-    className="block h-3 w-1 origin-right bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+    className="block h-full min-h-3 w-1 origin-right bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
   />
 );
 
@@ -23,7 +24,7 @@ export const Ribbon = () => (
 const VerseMarks = () => {
   const { currentPlan } = usePlans();
   const messages = useReceivedMessages((state) => state.messages);
-  const [marks, setMarks] = useState<VerseMark[]>([]);
+  const [marks, setMarks] = useState<MarkGroup[]>([]);
   const [isReading, setIsReading] = useState(false);
   const showMarks = useVerses((state) => state.showMarks);
   const picked = currentPlan ? messages[currentPlan.date] : undefined;
@@ -71,14 +72,18 @@ const VerseMarks = () => {
         isReading ? "visible opacity-100" : "invisible opacity-0"
       }`}
     >
-      {marks.map(({ id, label, ratio }) => (
+      {marks.map(({ id, label, ratio, end }) => (
         <button
           key={id}
           type="button"
           aria-label={`담은 구절 ${label}로 가기`}
           onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" })}
-          style={{ top: `${ratio * 100}%` }}
-          className="group pointer-events-auto absolute right-0 flex h-7 w-6 -translate-y-1/2 items-center justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          // 누르는 자리는 선 위아래로 8px씩 넉넉하게, 적어도 28px
+          style={{
+            top: `${((ratio + end) / 2) * 100}%`,
+            height: `max(1.75rem, calc(${(end - ratio) * 100}% + 1rem))`,
+          }}
+          className="group pointer-events-auto absolute right-0 flex w-6 -translate-y-1/2 items-center justify-end py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           <Ribbon />
         </button>
