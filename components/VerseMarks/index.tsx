@@ -9,12 +9,12 @@ import useVerses from "@/stores/verses";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 
-// 스크롤바 자리에 찍는 작은 점. 형광펜보다 조금 진한 노랑이다.
-// 흐리게 하면 안 보이고 큰 모양은 읽을 때 거슬려서, 작고 진한 점으로 했다
+// 화면 끝에 붙은 짧은 세로 선. 형광펜보다 조금 진한 노랑이다.
+// 흐리게 하면 안 보이고, 가로로 길면 본문 쪽을 차지해서 폭 4px짜리 세로 선으로 했다
 export const Ribbon = () => (
   <span
     aria-hidden="true"
-    className="mr-1 block size-2 rounded-full bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
+    className="block h-3 w-1 origin-right rounded-l-full bg-[var(--app-mark-strong)] transition-transform group-hover:scale-125 group-active:scale-125 motion-reduce:transition-none"
   />
 );
 
