@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
-import { verseKey } from "@/lib/footprints";
+import { findFootprints, verseKey } from "@/lib/footprints";
 import { groupByBook } from "@/lib/recordText";
-import { fetchSharedVerses } from "@/lib/records-api";
+import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
 import { usePlans } from "@/stores/plan";
+import useUserInfo from "@/stores/userInfo";
 import useVerses from "@/stores/verses";
 
 type Props = {
@@ -27,6 +28,21 @@ const MyMessage = ({ verses, isMissing }: Props) => {
   });
   const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [verseKey(v), v.count]));
 
+  // 지난해 발자국: 작년에도 담았던 구절이면 그때를 알려 준다. 본문(Verses)과 같은 질의를 나눠 쓴다
+  const userName = useStore(useUserInfo, (state) => state.userName) || "";
+  const showFootprints = useStore(useVerses, (state) => state.showFootprints) !== false;
+  const { data: myWords } = useQuery({
+    queryKey: ["myWords", userName],
+    queryFn: () => fetchMyWords(userName),
+    enabled: !!userName,
+  });
+  const books = groupByBook(verses);
+  const footprints = findFootprints(
+    showFootprints ? (myWords ?? []) : [],
+    books.flatMap(([, list]) => list),
+    year,
+  );
+
   return (
     <div id="myMessage">
       {/* 두 안내를 같은 자리에 겹쳐 두고 하나만 보인다. 줄 수가 달라도 높이가 변하지 않는다 */}
@@ -40,7 +56,7 @@ const MyMessage = ({ verses, isMissing }: Props) => {
           </span>
         </div>
       )}
-      {groupByBook(verses).map(([book, list]) => {
+      {books.map(([book, list]) => {
         // 4~6절처럼 이어 담은 절은 마지막 절 아래에 한 번, 그 가운데 가장 큰 사람 수로 보인다
         let runMax = 0;
         return (
@@ -52,9 +68,15 @@ const MyMessage = ({ verses, isMissing }: Props) => {
               const runEnds = !next || next.chapter !== chapter || next.verse !== verse + 1;
               const count = runEnds ? runMax : 0;
               if (runEnds) runMax = 0;
+              const footprint = footprints.get(verseKey({ book, chapter, verse }));
               return (
                 <div key={`${chapter}:${verse}`}>
                   {chapter}:{verse} {content}
+                  {footprint?.label && (
+                    <p className="text-sm text-primary">
+                      👣 {footprint.year}년 {footprint.month}월에도 이 말씀을 담으셨어요
+                    </p>
+                  )}
                   {count > 0 && <p className="text-sm text-muted">👥 오늘 {count}명이 나와 같은 말씀을 담았어요</p>}
                 </div>
               );
