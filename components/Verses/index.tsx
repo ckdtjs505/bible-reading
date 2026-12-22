@@ -229,11 +229,10 @@ const Verses = () => {
                           <span className="verse-number">{verse}</span>
                           {message}
                         </span>
-                        {footprint && (isSelected || footprint.label) && (
+                        {/* 골라 둔 절의 발자국은 '오늘 내게 주신 말씀'에서 보여 준다 */}
+                        {footprint?.label && !isSelected && (
                           <p role="status" className="ph-no-capture mt-1 text-[0.7em] leading-snug text-primary">
-                            {isSelected
-                              ? `${footprint.year}년 ${footprint.month}월에도, 오늘도 같은 말씀을 담으셨어요.`
-                              : `${footprint.year}년 ${footprint.month}월의 나도 여기 머물렀어요`}
+                            {footprint.year}년 {footprint.month}월의 나도 여기 머물렀어요
                           </p>
                         )}
                       </div>
