@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePrayerDraft } from "@/stores/prayerDraft";
-import { useReceivedMessages } from "@/stores/todayMessage";
+import { usePickedVerses } from "@/stores/pickedVerses";
 
 type userInfoParam = {
   userName: string;
@@ -32,7 +32,7 @@ const useUserInfo = create<userInfoParam>()(
         // 이름이 바뀌면 앞사람의 담은 구절과 기도 초안도 비운다. 남겨 두면 새 이름의 기록으로 저장될 수 있다.
         // 처음 이름을 넣을 때는 이름 없이 담아 둔 구절과 초안을 살린다
         if (prev) {
-          useReceivedMessages.setState({ messages: {} });
+          usePickedVerses.setState({ verses: {} });
           usePrayerDraft.setState({ drafts: {} });
         }
         // 이름이 바뀌면 앞사람의 읽음 표시를 바로 비운다

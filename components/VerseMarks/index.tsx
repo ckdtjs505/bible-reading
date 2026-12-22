@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { verseKey } from "@/lib/footprints";
 import { groupMarks, type MarkGroup } from "@/lib/verseMarks";
 import { usePlans } from "@/stores/plan";
-import { useReceivedMessages } from "@/stores/todayMessage";
+import { usePickedVerses } from "@/stores/pickedVerses";
 import useVerses from "@/stores/verses";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
@@ -26,11 +26,11 @@ export const Ribbon = () => (
 // 휴대폰 스크롤바에는 표시를 넣을 수 없어 따로 겹쳐 그린다
 const VerseMarks = () => {
   const { currentPlan } = usePlans(); // 지금 보고 있는 날 일정
-  const messages = useReceivedMessages((state) => state.messages); // 날짜별로 담은 구절
+  const pickedVerses = usePickedVerses((state) => state.verses); // 날짜별로 담은 구절
   const [marks, setMarks] = useState<MarkGroup[]>([]); // 그릴 선 목록
   const [isReading, setIsReading] = useState(false); // 화면 가운데에 본문이 있는지
   const showMarks = useVerses((state) => state.showMarks); // 설정에서 표시를 켰는지
-  const picked = currentPlan ? messages[currentPlan.date] : undefined; // 오늘 담은 구절
+  const picked = currentPlan ? pickedVerses[currentPlan.date] : undefined; // 오늘 담은 구절
 
   // 담은 구절마다 페이지 안 위치를 재서 선 목록을 만든다
   useEffect(() => {

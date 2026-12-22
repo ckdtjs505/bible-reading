@@ -15,7 +15,7 @@ import { saveRecord } from "@/lib/records-api";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
 import { usePrayerDraft } from "@/stores/prayerDraft";
-import { useReceivedMessages } from "@/stores/todayMessage";
+import { usePickedVerses } from "@/stores/pickedVerses";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 
 // noMessage: 담은 구절 없이 기록하려 했다
@@ -24,7 +24,7 @@ type SaveStatus = "idle" | "saving" | "noMessage";
 // 그날 담은 말씀과 기도를 기록하고 카톡에 보낼 글을 복사한다
 const RecordForm = () => {
   const { currentPlan } = usePlans();
-  const { messages } = useReceivedMessages();
+  const { verses: pickedVerses } = usePickedVerses();
   const { openDialog } = useDialogStore();
   const userName = useStore(useUserInfo, (state) => state.userName);
   const { addCompletedIndexList } = useUserInfo();
@@ -59,7 +59,7 @@ const RecordForm = () => {
 
   if (!currentPlan) return <div className="border-t border-border" />;
 
-  const verses = messages[currentPlan.date] ?? [];
+  const verses = pickedVerses[currentPlan.date] ?? [];
   const day = Number(currentPlan.daycount || 0);
   const isSaving = saveStatus === "saving";
 

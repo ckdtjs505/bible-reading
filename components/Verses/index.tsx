@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useDailyVerse, type DailyVerseData } from "@/hooks/useDailyVerse";
 import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
-import { useReceivedMessages } from "@/stores/todayMessage";
+import { usePickedVerses } from "@/stores/pickedVerses";
 import useStore from "@/hooks/useStore";
 import useVerses from "@/stores/verses";
 import { useTTS } from "@/hooks/useTTS";
@@ -85,12 +85,12 @@ const Verses = () => {
     }
   }, [tts.charIndex, tts.isPlaying, verseIndexMap]);
 
-  const messages = useStore(useReceivedMessages, (state) => state.messages);
-  const { addMessage, removeMessage } = useReceivedMessages();
+  const pickedVerses = useStore(usePickedVerses, (state) => state.verses);
+  const { addVerse, removeVerse } = usePickedVerses();
 
   // 서버에 저장한 내 말씀. 못 불러오면 하이라이트·발자국만 빠지고 본문은 그대로 보인다
   const userName = useStore(useUserInfo, (state) => state.userName) || "";
-  const messagesHydrated = useReceivedMessages((state) => state._hasHydrated);
+  const pickedHydrated = usePickedVerses((state) => state._hasHydrated);
   const { data: myWords } = useQuery({
     queryKey: ["myWords", userName],
     queryFn: () => fetchMyWords(userName),
@@ -102,12 +102,12 @@ const Verses = () => {
 
   // 올해 그날 담아 저장한 구절을 하이라이트로 가져온다. 이 기기에서 그날을 이미 만졌으면 그대로 둔다
   useEffect(() => {
-    if (!currentPlan || !myWords || !messagesHydrated) return;
-    if (useReceivedMessages.getState().messages[currentPlan.date]) return;
+    if (!currentPlan || !myWords || !pickedHydrated) return;
+    if (usePickedVerses.getState().verses[currentPlan.date]) return;
     for (const { book, chapter, verse, content } of dayRecordVerses(myWords, planYear, currentPlan.index)) {
-      addMessage(currentPlan.date, { book, chapter, verse, content });
+      addVerse(currentPlan.date, { book, chapter, verse, content });
     }
-  }, [currentPlan, planYear, myWords, messagesHydrated, addMessage]);
+  }, [currentPlan, planYear, myWords, pickedHydrated, addVerse]);
 
   // 지난해 담았던 구절은 발자국으로
   const footprints = useMemo(
@@ -188,13 +188,13 @@ const Verses = () => {
                     tts.charIndex >= bounds.start &&
                     tts.charIndex < bounds.end;
                   const isSelected = Boolean(
-                    messages?.[currentPlan.date]?.some(
+                    pickedVerses?.[currentPlan.date]?.some(
                       (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
                     ),
                   );
                   const toggle = () => {
-                    if (isSelected) removeMessage(currentPlan.date, { book, chapter, verse });
-                    else addMessage(currentPlan.date, { book, chapter, verse, content: message || "" });
+                    if (isSelected) removeVerse(currentPlan.date, { book, chapter, verse });
+                    else addVerse(currentPlan.date, { book, chapter, verse, content: message || "" });
                   };
                   const footprint = footprints.get(verseKey);
 
