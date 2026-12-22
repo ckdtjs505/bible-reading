@@ -2,6 +2,9 @@ import type { RecordInput } from "@/lib/readingRecord";
 import type { SharedVerse } from "@/lib/footprints";
 import type { GroupMate } from "@/lib/groups";
 
+// 브라우저에서 서버 API를 부르는 함수 모음. 실패하면 부른 쪽이 알 수 있게 오류를 던진다
+
+// 그해 내가 기록한 분량 번호 목록(달력의 읽음 표시)
 export const getReadIndexes = async (userName: string, year: string): Promise<string[]> => {
   const params = new URLSearchParams({ userName, year });
   const res = await fetch(`/api/records?${params}`);
@@ -9,6 +12,7 @@ export const getReadIndexes = async (userName: string, year: string): Promise<st
   return (await res.json()).indexes;
 };
 
+// 기록 하나를 저장한다. 같은 분량을 다시 보내면 새 글로 바꾸고, 비워 보낸 칸은 이전 글을 둔다
 export const saveRecord = async (record: RecordInput) => {
   const res = await fetch("/api/records", {
     method: "POST",
@@ -18,7 +22,8 @@ export const saveRecord = async (record: RecordInput) => {
   if (!res.ok) throw new Error("기록을 저장하지 못했습니다.");
 };
 
-type MyWord = { year: string; index: string; daycnt: string; Timestamp: string; myMessage: string };
+// 모아보기 한 줄: 분량, 일차, 담은 날, 내 말씀 글
+type MyWord ={ year: string; index: string; daycnt: string; Timestamp: string; myMessage: string };
 
 // 모아보기와 본문(그날 하이라이트·발자국)이 같은 캐시(["myWords", 이름])를 함께 쓴다
 export const fetchMyWords = async (userName: string): Promise<MyWord[]> => {
@@ -42,13 +47,14 @@ export const fetchTodayCount = async (): Promise<number> => {
   return (await res.json()).count;
 };
 
+// 받은 기도 하나
 export type PrayerForMe = {
   id: string;
-  from: string;
+  from: string; // 기도를 쓴 사람
   year: string;
   daycount: string;
   date: string;
-  at: number;
+  at: number; // 쓴 시각(ms). 안 본 기도를 가릴 때 쓴다
   text: string;
 };
 

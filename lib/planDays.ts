@@ -5,8 +5,10 @@ import { formatKstDate } from "./readingRecord.ts";
 export const toDateKey = (date: Date) =>
   `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
+// Date.getDay() 순서(일요일이 0)
 export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
+// 날짜에 며칠을 더한다(빼려면 음수). 시각은 버리고 그날 0시로 만든다
 export const addDays = (date: Date, days: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
@@ -28,6 +30,7 @@ export const formatMonthDay = (date: string) => {
 // 분량 번호는 해마다 1부터 다시 시작하므로 읽음 표시는 해와 함께 기억한다
 export const readKey = (date: string, index: string) => `${date.split("-")[0]}-${index}`;
 
+// 일정 한 줄을 하루 분량에 더한다. 읽을 범위는 쌓고, 나머지 값은 이 줄 것으로 덮는다
 const addItem = (plan: Plan | undefined, item: ScheduleItem): Plan => ({
   index: item.index,
   daycount: item.daycount,
@@ -52,6 +55,7 @@ export const isHamonsungDay = (date: Date, schedules: ScheduleItem[]) =>
 export const planOnKey = (key: string, schedules: ScheduleItem[]): Plan | null =>
   schedules.filter((item) => item.date === key && isReading(item)).reduce<Plan | null>((plan, item) => addItem(plan ?? undefined, item), null);
 
+// 날짜(Date)로 그날 분량을 찾는다. 없으면 null
 export const transformToPlan = (date: Date, schedules: ScheduleItem[]) => planOnKey(toDateKey(date), schedules);
 
 // 날짜 순으로 정렬한 하루 분량 목록
@@ -61,6 +65,7 @@ const plansByDate = (schedules: ScheduleItem[]) => {
   return [...map.values()].sort((a, b) => dateNum(a.date) - dateNum(b.date));
 };
 
+// 그날 분량을 읽었는지(completed는 readKey 목록)
 const isRead = (plan: Plan, completed: Set<string>) => completed.has(readKey(plan.date, plan.index));
 
 // 처음 읽은 본문의 날짜. 중간에 들어온 사람은 그 앞을 밀린 날로 세지 않는다

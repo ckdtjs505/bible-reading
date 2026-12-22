@@ -6,6 +6,7 @@ export const formatRange = (start: string | number, end: string | number) => {
   return Number(start) === Number(end) ? `${start}장` : `${start}-${end}장`;
 };
 
+// 일정에 들어 있는 줄바꿈("\n" 글자 또는 진짜 줄바꿈)을 책 이름에서 지운다
 export const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
 
 // 줄이 바뀌어도 책 이름과 장은 떨어지지 않게 붙임 공백을 쓴다

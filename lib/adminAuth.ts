@@ -3,7 +3,9 @@ import { redirect } from 'next/navigation';
 import dbConnect from '@/lib/db';
 import Admin from '@/models/Admin';
 
+// 관리자 로그인 토큰을 담는 쿠키 이름
 export const ADMIN_COOKIE = 'admin_session';
+// 로그인은 하루 동안 유지된다
 export const SESSION_SECONDS = 60 * 60 * 24;
 
 // 쿠키의 토큰이 로그인 때 DB에 남긴 것이고 아직 만료되지 않았을 때만 관리자다

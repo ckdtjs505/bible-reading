@@ -7,6 +7,7 @@ type WordRecord = { year: string; index: string; Timestamp: string; myMessage: s
 // label: 이 절 아래에 "…나도 여기 머물렀어요" 문구를 다는지
 type Footprint = { year: number; month: number; label: boolean };
 
+// 절 하나를 가리키는 이름표: "창세기-1-3". 화면 요소 id와 비교용 키로 쓴다
 export const verseKey = ({ book, chapter, verse }: VerseRef) => `${book}-${chapter}-${verse}`;
 
 // "시편\n23:4 본문…" 블록을 빈 줄로 이은 글에서 구절을 읽는다. 모르는 책이나 줄은 건너뛴다
@@ -75,6 +76,7 @@ export type SharedVerse = VerseRef & { count: number };
 export const countSharedVerses = (myMessages: string[], minPeople = SHARED_MIN_PEOPLE): SharedVerse[] => {
   const counts = new Map<string, SharedVerse>();
   for (const message of myMessages) {
+    // 한 사람이 같은 절을 두 번 적어도 한 번만 센다
     const refs = new Map(parseVerses(message).map((ref) => [verseKey(ref), ref]));
     for (const [key, { book, chapter, verse }] of refs) {
       const entry = counts.get(key) ?? { book, chapter, verse, count: 0 };
