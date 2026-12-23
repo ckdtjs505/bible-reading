@@ -6,7 +6,7 @@ import useStore from "@/hooks/useStore";
 import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import useUserInfo from "@/stores/userInfo";
 
-// 첫 화면 맨 위: 사이트 이름, 사용법, 이름 버튼과 고른 날(처음엔 오늘) 읽을 말씀
+// 첫 화면 맨 위: 사이트 이름, 사용법, 이름 버튼(누르면 이름 창), 새 기도 알림과 고른 날(처음엔 오늘) 읽을 말씀
 const Header = () => {
   const { openDialog } = useDialogStore();
   // 저장된 이름을 읽기 전에는 undefined
@@ -41,12 +41,6 @@ const Header = () => {
                 <>
                   <span className="truncate font-bold">{userName}</span>
                   <span className="shrink-0">&nbsp;님</span>
-                  {/* 받은 기도 버튼이 뜨면 좁은 휴대폰에서 이름이 잘리지 않게 '바꾸기'를 잠시 뺀다. 이름을 눌러도 바꿀 수 있다 */}
-                  {unseen.length === 0 && (
-                    <span className="ml-2 shrink-0 text-sm text-muted underline underline-offset-4">
-                      바꾸기
-                    </span>
-                  )}
                 </>
               ) : (
                 <span className="shrink-0 font-bold text-primary">
@@ -54,7 +48,7 @@ const Header = () => {
                 </span>
               )}
             </button>
-                        {/* 헤더가 붐비지 않게 안 본 기도가 있을 때만 띄운다. 지난 기도는 기록 폼의 '받은 기도'에서 본다 */}
+            {/* 헤더가 붐비지 않게 안 본 기도가 있을 때만 띄운다. 지난 기도는 기록 폼의 '받은 기도'에서 본다 */}
             {userName && unseen.length > 0 && (
               <button
                 type="button"
