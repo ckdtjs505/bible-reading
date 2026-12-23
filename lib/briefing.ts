@@ -103,3 +103,10 @@ export const createBriefingCache = (ttlMs: number, now = () => Date.now(), maxSi
     },
   };
 };
+
+// 브리핑을 점 목록으로 보이려고 문장마다 나눈다. "21:6"처럼 점 뒤에 띄어쓰기가 없는 곳은 자르지 않는다
+export const splitSentences = (text: string) =>
+  text
+    .split(/(?<=[.!?。])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);

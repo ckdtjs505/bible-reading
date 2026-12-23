@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing, formatReading } from "../lib/briefing.ts";
+import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing, formatReading, splitSentences } from "../lib/briefing.ts";
 
 const plan = { daycount: "71", ranges: [{ book: "요한계시록", start: "19", end: "22" }] };
 const shared = [
@@ -97,4 +97,11 @@ test("같은 사실이면 캐시에서 꺼내고, 시간이 지나면 버린다"
   assert.equal(cache.get("a"), "글");
   now = 1001;
   assert.equal(cache.get("a"), undefined);
+});
+
+test("브리핑을 문장마다 한 줄로 나눈다", () => {
+  assert.deepEqual(
+    splitSentences("오늘 2명이 함께 말씀을 기록했어요. 가장 많은 마음에 닿은 말씀은 요한계시록 21:6(84명)이에요.\n내일도 함께해요!"),
+    ["오늘 2명이 함께 말씀을 기록했어요.", "가장 많은 마음에 닿은 말씀은 요한계시록 21:6(84명)이에요.", "내일도 함께해요!"],
+  );
 });

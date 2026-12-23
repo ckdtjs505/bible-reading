@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { splitSentences } from "@/lib/briefing";
 import { fetchBriefing } from "@/lib/records-api";
 
 export type BriefingInput = { year: string; index: string; myMessage: string };
@@ -17,19 +18,18 @@ const Briefing = ({ year, index, myMessage }: BriefingInput) => {
   return (
     // 제목 없이 문장만 둔다. 첫 문장("오늘 N명이 함께…")이 무슨 글인지 말해 준다. 화면 낭독기에는 이름을 알려 준다
     <section aria-label="오늘 함온성 소식" className="mt-4 text-left">
-      {/* ph-no-capture: 담은 말씀이 들어갈 수 있어 통계로 보내지 않는다 */}
-      <p
-        aria-live="polite"
-        className="ph-no-capture min-h-[11rem] text-base leading-relaxed [word-break:keep-all]"
-      >
+      {/* ph-no-capture: 담은 말씀이 들어갈 수 있어 통계로 보내지 않는다. 문장마다 점을 찍어 한 줄씩 */}
+      <div aria-live="polite" className="ph-no-capture min-h-[11rem] text-base leading-relaxed [word-break:keep-all]">
         {isPending ? (
-          <span className="text-muted">오늘 함온성 소식을 모으는 중…</span>
-        ) : isError ? (
-          "오늘도 함께해 주셔서 고맙습니다."
+          <p className="text-muted">오늘 함온성 소식을 모으는 중…</p>
         ) : (
-          data
+          <ul className="list-disc space-y-1 pl-5 marker:text-primary">
+            {(isError ? ["오늘도 함께해 주셔서 고맙습니다."] : splitSentences(data)).map((sentence, i) => (
+              <li key={i}>{sentence}</li>
+            ))}
+          </ul>
         )}
-      </p>
+      </div>
     </section>
   );
 };
