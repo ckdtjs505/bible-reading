@@ -8,6 +8,7 @@ export type BriefingFacts = {
   reading: string; // 오늘 분량 "요한계시록 19-22장"
   top: { ref: string; count: number } | null; // 가장 많이 담은 구절(3명 이상일 때만)
   mine: { ref: string; count: number }[]; // 내가 담은 구절 가운데 다른 사람도 담은 것
+  myVerses: { ref: string; content: string }[]; // 내가 담은 구절과 본문(성경 글). AI가 한마디 권할 때 쓴다
   tomorrow: string | null; // 내일(한국 시간) 일정. 내일 일정이 없으면 null
 };
 
@@ -42,12 +43,17 @@ export const buildBriefingFacts = (input: {
     const hit = sharedByKey.get(verseKey(v));
     return hit ? [{ ref: refOf(v), count: hit.count }] : [];
   });
+  // 프롬프트가 길어지지 않게 3절, 한 절 200자까지만
+  const myVerses = parseVerses(myMessage)
+    .slice(0, 3)
+    .map((v) => ({ ref: refOf(v), content: v.content.slice(0, 200) }));
   return {
     day: Number(plan.daycount),
     readerCount,
     reading: formatReadings(plan.ranges),
     top: top && { ref: refOf(top), count: top.count },
     mine,
+    myVerses,
     tomorrow: next && next.length ? formatReadings(next) : null,
   };
 };
@@ -61,6 +67,9 @@ export const briefingPrompt = (f: BriefingFacts) =>
     f.mine.length
       ? `이 분이 담은 구절 중 다른 사람도 담은 것: ${f.mine.map((m) => `${m.ref} (${m.count}명)`).join(", ")}`
       : "이 분이 담은 구절 중 다른 사람도 담은 것: 없음",
+    f.myVerses.length
+      ? `이 분이 오늘 담은 말씀:\n${f.myVerses.map((v) => `${v.ref} ${v.content}`).join("\n")}`
+      : "이 분이 오늘 담은 말씀: 없음",
     !f.tomorrow
       ? "내일 일정: 없음(내일 이야기는 하지 않습니다)"
       : f.tomorrow === HAMONSUNG_DAY

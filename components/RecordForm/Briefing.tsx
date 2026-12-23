@@ -5,7 +5,7 @@ import { fetchBriefing } from "@/lib/records-api";
 export type BriefingInput = { year: string; index: string; myMessage: string };
 
 // 기록 완료 창의 "오늘 함온성 소식". 오늘 몇 명이 함께했는지, 많이 담은 말씀, 내일 분량을 AI가 몇 문장으로 전한다.
-// 기다리는 동안 자리를 잡아 두어 글이 와도 창이 크게 튀지 않는다(AI에는 120자 안팎으로 쓰게 한다)
+// 기다리는 동안 자리를 잡아 두어 글이 와도 창이 크게 튀지 않는다(AI에는 160자 안팎으로 쓰게 한다)
 const Briefing = ({ year, index, myMessage }: BriefingInput) => {
   const { data, isPending, isError } = useQuery({
     queryKey: ["briefing", year, index, myMessage],

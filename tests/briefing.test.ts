@@ -22,6 +22,7 @@ test("가장 많이 담은 구절과 내가 담은 구절의 수를 고른다", 
     reading: "요한계시록 19-22장",
     top: { ref: "요한계시록 19:1", count: 32 },
     mine: [{ ref: "요한계시록 21:4", count: 11 }],
+    myVerses: [{ ref: "요한계시록 21:4", content: "모든 눈물을 그 눈에서 닦아 주시니" }],
     tomorrow: "창세기 1-3장",
   });
 });
@@ -110,4 +111,17 @@ test("브리핑을 문장마다 한 줄로 나눈다", () => {
     splitSentences("오늘 2명이 함께 말씀을 기록했어요. 가장 많은 마음에 닿은 말씀은 요한계시록 21:6(84명)이에요.\n내일도 함께해요!"),
     ["오늘 2명이 함께 말씀을 기록했어요.", "가장 많은 마음에 닿은 말씀은 요한계시록 21:6(84명)이에요.", "내일도 함께해요!"],
   );
+});
+
+test("내가 담은 말씀 본문을 프롬프트에 넣어 한마디 권하게 한다", () => {
+  const p = briefingPrompt(facts);
+  assert.match(p, /요한계시록 21:4 모든 눈물을 그 눈에서 닦아 주시니/);
+});
+
+test("담은 말씀은 3절까지, 한 절은 200자까지만 보낸다", () => {
+  const long = "가".repeat(300);
+  const msg = "요한계시록\n" + [1, 2, 3, 4].map((v) => `20:${v} ${long}`).join("\n");
+  const f = buildBriefingFacts({ plan, next: null, readerCount: 1, shared: [], myMessage: msg });
+  assert.equal(f.myVerses.length, 3);
+  assert.equal(f.myVerses[0].content.length, 200);
 });
