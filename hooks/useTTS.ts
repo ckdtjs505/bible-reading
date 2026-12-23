@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import useUserInfo, { NAME_HASH } from "@/stores/userInfo";
 
 // 한국어 기본 읽기 속도 추정 (1.0x 기준 초당 약 12~15 글자)
 const CHARS_PER_SECOND = 14;
@@ -278,8 +279,16 @@ export const useTTS = () => {
       const ua = navigator.userAgent.toLowerCase();
       // 카카오톡 인앱 브라우저 감지
       if (ua.includes("kakaotalk")) {
-        const targetUrl = window.location.href;
-        alert("카카오톡 내부에서는 음성이 지원되지 않습니다. 외부 브라우저(크롬/사파리)로 이동합니다.");
+        // 바깥 브라우저는 저장된 이름을 모르므로 이름을 주소에 실어 보낸다
+        const { userName } = useUserInfo.getState();
+        const targetUrl =
+          window.location.origin +
+          window.location.pathname +
+          window.location.search +
+          (userName ? "#" + new URLSearchParams({ [NAME_HASH]: userName }) : "");
+        alert(
+          "카카오톡 안에서는 듣기가 되지 않아요. 크롬·사파리로 옮겨 갑니다.\n이름은 그대로 옮겨 가지만, 쓰던 기도는 옮겨 가지 않아요.",
+        );
         // 카카오톡이 지금 주소를 바깥 브라우저로 열게 하는 주소
         window.location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(targetUrl);
         return false;

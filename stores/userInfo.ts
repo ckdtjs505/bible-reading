@@ -24,6 +24,18 @@ type userInfoParam = {
 // 읽음 목록과 함께 쓰는 곳이 많아 여기서도 내보낸다
 export { readKey } from "@/lib/planDays";
 
+// 카톡에서 바깥 브라우저로 넘길 때 주소 끝(#name=)에 이름을 실어 보낸다(useTTS).
+// 해시는 서버로 가지 않는다. 통계가 주소를 모으기 전에(모듈을 읽을 때) 바로 지운다
+export const NAME_HASH = "name";
+function takeNameFromHash(state: userInfoParam) {
+  if (typeof window === "undefined") return;
+  const name = new URLSearchParams(window.location.hash.slice(1)).get(NAME_HASH)?.trim();
+  if (name === undefined) return;
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  // 이 브라우저에 이미 이름이 있으면 그대로 둔다
+  if (name && !state.userName) state.setUserName(name);
+}
+
 // 사용자 이름과 읽음 기록. 이 기기에 저장한다
 const useUserInfo = create<userInfoParam>()(
   persist(
@@ -84,7 +96,10 @@ const useUserInfo = create<userInfoParam>()(
     {
       name: "userName", // localStorage 키
       onRehydrateStorage: (state) => {
-        return () => state.setHasHydrated(true);
+        return () => {
+          takeNameFromHash(state);
+          state.setHasHydrated(true);
+        };
       },
       storage: createJSONStorage(() => localStorage),
       // 이름과 읽음 목록만 저장한다. 불러오기 상태는 새로 열 때마다 처음부터
