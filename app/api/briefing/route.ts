@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing } from "@/lib/briefing";
 import dbConnect from "@/lib/db";
@@ -88,20 +87,36 @@ export async function POST(request: Request) {
   }
 }
 
-// 키가 없거나, 5초 안에 못 쓰거나, 거절하면 null(정해진 문장으로 대신한다)
+// Google Gemini(generateContent REST)로 쓴다. 모델은 GEMINI_MODEL로 바꿀 수 있다
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+// 키가 없거나, 5초 안에 못 쓰거나, 막히면 null(정해진 문장으로 대신한다)
 const writeWithAI = async (prompt: string) => {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
   try {
-    const client = new Anthropic({ timeout: 5000, maxRetries: 0 });
-    const response = await client.messages.create({
-      model: "claude-haiku-5-5",
-      max_tokens: 1024,
-      output_config: { effort: "low" },
-      system: SYSTEM,
-      messages: [{ role: "user", content: prompt }],
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 1024 },
+      }),
+      signal: AbortSignal.timeout(5000),
     });
-    if (response.stop_reason !== "end_turn") return null;
-    const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
+    if (!res.ok) {
+      console.error("Briefing AI failed:", res.status, (await res.text()).slice(0, 300));
+      return null;
+    }
+    const data = await res.json();
+    const candidate = data.candidates?.[0];
+    // 끝까지 쓴 글만 쓴다(안전 필터로 막히거나 길이에서 잘리면 버린다)
+    if (candidate?.finishReason !== "STOP") return null;
+    const text = (candidate.content?.parts ?? [])
+      .map((part: { text?: string; thought?: boolean }) => (part.thought ? "" : (part.text ?? "")))
+      .join("")
+      .trim();
     return text || null;
   } catch (error) {
     console.error("Briefing AI failed:", error);
