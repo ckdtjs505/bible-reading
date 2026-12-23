@@ -15,14 +15,12 @@ const Briefing = ({ year, index, myMessage }: BriefingInput) => {
   });
 
   return (
-    <section aria-labelledby="briefingTitle" className="mt-4 text-left">
-      <h3 id="briefingTitle" className="text-sm text-muted">
-        오늘 함온성 소식
-      </h3>
+    // 제목 없이 문장만 둔다. 첫 문장("오늘 N명이 함께…")이 무슨 글인지 말해 준다. 화면 낭독기에는 이름을 알려 준다
+    <section aria-label="오늘 함온성 소식" className="mt-4 text-left">
       {/* ph-no-capture: 담은 말씀이 들어갈 수 있어 통계로 보내지 않는다 */}
       <p
         aria-live="polite"
-        className="ph-no-capture mt-1 min-h-[11rem] text-base leading-relaxed [word-break:keep-all]"
+        className="ph-no-capture min-h-[11rem] text-base leading-relaxed [word-break:keep-all]"
       >
         {isPending ? (
           <span className="text-muted">오늘 함온성 소식을 모으는 중…</span>
