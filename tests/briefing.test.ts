@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { briefingPrompt, buildBriefingFacts, fallbackBriefing, formatReading } from "../lib/briefing.ts";
+
+const plan = { daycount: "71", book: "요한계시록", start: "19", end: "22" };
+const shared = [
+  { book: "요한계시록", chapter: 19, verse: 1, count: 32 },
+  { book: "요한계시록", chapter: 21, verse: 4, count: 11 },
+];
+const facts = buildBriefingFacts({
+  plan,
+  next: { book: "창세기", start: "1", end: "3" },
+  todayCount: 172,
+  shared,
+  myMessage: "요한계시록\n21:4 모든 눈물을 그 눈에서 닦아 주시니",
+});
+
+test("가장 많이 담은 구절과 내가 담은 구절의 수를 고른다", () => {
+  assert.deepEqual(facts, {
+    day: 71,
+    todayCount: 172,
+    reading: "요한계시록 19-22장",
+    top: { ref: "요한계시록 19:1", count: 32 },
+    mine: [{ ref: "요한계시록 21:4", count: 11 }],
+    tomorrow: "창세기 1-3장",
+  });
+});
+
+test("mine이 비어도 사실 묶음이 만들어진다", () => {
+  const f = buildBriefingFacts({ plan, next: null, todayCount: 5, shared: [], myMessage: "요한계시록\n20:1 또 내가 보매" });
+  assert.deepEqual(f.mine, []);
+  assert.equal(f.top, null);
+});
+
+test("다음 분량이 함온성 데이면 이름만", () => {
+  const f = buildBriefingFacts({ plan, next: { book: "함온성데이", start: "", end: "" }, todayCount: 5, shared, myMessage: "" });
+  assert.equal(f.tomorrow, "함온성 데이");
+});
+
+test("다음 분량이 없으면 null", () => {
+  const f = buildBriefingFacts({ plan, next: null, todayCount: 5, shared, myMessage: "" });
+  assert.equal(f.tomorrow, null);
+});
+
+test("한 장만 읽는 날은 범위 없이", () => {
+  assert.equal(formatReading({ book: "룻기", start: "1", end: "1" }), "룻기 1장");
+});
+
+test("정해진 문장에는 받은 숫자만 들어간다", () => {
+  const text = fallbackBriefing(facts);
+  assert.match(text, /172명/);
+  assert.match(text, /32명/);
+  assert.match(text, /창세기 1-3장/);
+});
+
+test("정해진 문장은 없는 사실을 빼고 쓴다", () => {
+  const text = fallbackBriefing({ ...facts, top: null, tomorrow: null });
+  assert.doesNotMatch(text, /가장 많은/);
+  assert.doesNotMatch(text, /내일은/);
+});
+
+test("프롬프트에 이름 칸이 없고 숫자가 들어간다", () => {
+  const p = briefingPrompt(facts);
+  assert.match(p, /172/);
+  assert.match(p, /요한계시록 21:4/);
+  assert.doesNotMatch(p, /이름/);
+});
+
+test("받침에 맞춰 을/를을 붙인다", () => {
+  assert.match(fallbackBriefing(facts), /19-22장을 함께/);
+  assert.match(fallbackBriefing({ ...facts, tomorrow: "함온성 데이" }), /함온성 데이를 읽어요/);
+});
