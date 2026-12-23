@@ -1,4 +1,4 @@
-import { parseVerses, verseKey, type SharedVerse } from "./footprints.ts";
+import { countSharedVerses, parseVerses, verseKey, type SharedVerse } from "./footprints.ts";
 
 // 기록 완료 창의 "오늘 함온성 소식"에 쓰는 사실. 숫자는 모두 서버가 센 값이고, AI는 이걸로 문장만 쓴다.
 // 이름과 기도 글은 담지 않는다
@@ -6,8 +6,8 @@ export type BriefingFacts = {
   day: number; // 몇 일차
   readerCount: number; // 이 분량을 지금까지 기록한 사람 수(밀린 분량을 읽어도 맞는 숫자)
   reading: string; // 오늘 분량 "요한계시록 19-22장"
-  top: { ref: string; count: number } | null; // 가장 많이 담은 구절(3명 이상일 때만)
-  mine: { ref: string; count: number }[]; // 내가 담은 구절 가운데 다른 사람도 담은 것
+  // 이 분량에서 가장 많이 담은 구절과 본문(3명 이상일 때만). AI에 주지 않고 화면에 그대로 보인다(말씀 글자가 바뀌지 않게)
+  top: { ref: string; content: string; count: number } | null;
   myVerses: { ref: string; content: string }[]; // 내가 담은 구절과 본문(성경 글). AI가 한마디 권할 때 쓴다
   tomorrow: string | null; // 내일(한국 시간) 일정. 내일 일정이 없으면 null
 };
@@ -33,16 +33,16 @@ export const buildBriefingFacts = (input: {
   plan: { daycount: string; ranges: Reading[] };
   next: Reading[] | null;
   readerCount: number;
-  shared: SharedVerse[];
+  messages: string[]; // 이 분량 기록들의 '내 말씀' 글(한 사람에 하나)
   myMessage: string;
 }): BriefingFacts => {
-  const { plan, next, readerCount, shared, myMessage } = input;
-  const sharedByKey = new Map(shared.map((v) => [verseKey(v), v]));
-  const top = shared.reduce<SharedVerse | null>((best, v) => (!best || v.count > best.count ? v : best), null);
-  const mine = parseVerses(myMessage).flatMap((v) => {
-    const hit = sharedByKey.get(verseKey(v));
-    return hit ? [{ ref: refOf(v), count: hit.count }] : [];
-  });
+  const { plan, next, readerCount, messages, myMessage } = input;
+  const top = countSharedVerses(messages).reduce<SharedVerse | null>(
+    (best, v) => (!best || v.count > best.count ? v : best),
+    null,
+  );
+  // 본문은 그 구절을 담은 기록에서 꺼낸다(기록에 본문이 그대로 들어 있다)
+  const topContent = top && messages.flatMap(parseVerses).find((v) => verseKey(v) === verseKey(top))?.content;
   // 프롬프트가 길어지지 않게 3절, 한 절 200자까지만
   const myVerses = parseVerses(myMessage)
     .slice(0, 3)
@@ -51,8 +51,7 @@ export const buildBriefingFacts = (input: {
     day: Number(plan.daycount),
     readerCount,
     reading: formatReadings(plan.ranges),
-    top: top && { ref: refOf(top), count: top.count },
-    mine,
+    top: top && topContent ? { ref: refOf(top), content: topContent, count: top.count } : null,
     myVerses,
     tomorrow: next && next.length ? formatReadings(next) : null,
   };
@@ -63,10 +62,6 @@ export const briefingPrompt = (f: BriefingFacts) =>
   [
     `오늘은 함온성 ${f.day}일차, 분량은 ${f.reading}입니다.`,
     `이 분량을 지금까지 함께 읽은 사람: ${f.readerCount}명`,
-    f.top ? `이 분량을 읽은 사람들이 가장 많이 담은 구절: ${f.top.ref} (${f.top.count}명)` : "많이 담은 구절: 아직 없음",
-    f.mine.length
-      ? `이 분이 담은 구절 중 다른 사람도 담은 것: ${f.mine.map((m) => `${m.ref} (${m.count}명)`).join(", ")}`
-      : "이 분이 담은 구절 중 다른 사람도 담은 것: 없음",
     f.myVerses.length
       ? `이 분이 오늘 담은 말씀:\n${f.myVerses.map((v) => `${v.ref} ${v.content}`).join("\n")}`
       : "이 분이 오늘 담은 말씀: 없음",
@@ -87,7 +82,6 @@ const withEul = (word: string) => {
 export const fallbackBriefing = (f: BriefingFacts) =>
   [
     `${f.reading}은 지금까지 ${f.readerCount}명이 함께 읽었어요.`,
-    f.top && `가장 많은 마음에 닿은 말씀은 ${f.top.ref}(${f.top.count}명)이에요.`,
     !f.tomorrow
       ? "함께 읽어 주셔서 고맙습니다."
       : f.tomorrow === HAMONSUNG_DAY

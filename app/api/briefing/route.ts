@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing } from "@/lib/briefing";
 import dbConnect from "@/lib/db";
-import { countSharedVerses } from "@/lib/footprints";
 import { dateNum, kstDateKey } from "@/lib/planDays";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
@@ -13,6 +12,7 @@ const SYSTEM = `당신은 교회 공동체가 함께 성경을 읽는 '함온성
 방금 오늘 말씀을 기록한 분께 오늘 함온성 소식을 전합니다.
 - 높임말로, 3~4문장, 모두 합쳐 160자 안팎의 쉬운 말로 씁니다.
 - 받은 숫자와 구절만 씁니다. 받지 않은 숫자나 사실을 지어내지 않습니다.
+- 가장 많이 담긴 말씀은 화면에 따로 보이므로 쓰지 않습니다. "~를 적어 주셨네요"처럼 이 분이 담은 구절을 짚는 말도 하지 않습니다.
 - 마지막 문장은 이 분이 오늘 담은 말씀과 이어 줍니다. "오늘 담으신 말씀처럼"으로 시작해 그 구절의 짧은 말을 그대로 빌려 오고, 오늘 하루 할 수 있는 작고 구체적인 행동 하나를 부드럽게 권합니다.
   예: 오늘 담으신 말씀처럼 '서로 사랑하라'는 마음으로, 오늘 한 사람에게 따뜻한 안부를 건네 보는 건 어떨까요?
   "믿음을 지키세요", "인내하는 마음을 가지세요"처럼 마음가짐을 요구하거나 가르치는 말은 쓰지 않습니다.
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       plan: { daycount: today.daycount, ranges: todayRows },
       next,
       readerCount: names.length,
-      shared: countSharedVerses(records.map((r) => r.myMessage)),
+      messages: records.map((r) => r.myMessage),
       myMessage,
     });
     const prompt = briefingPrompt(facts);
@@ -78,7 +78,8 @@ export async function POST(request: Request) {
       if (written) aiCache.set(prompt, written);
       text = written ?? fallbackBriefing(facts);
     }
-    return NextResponse.json({ text });
+    // 가장 많이 담은 말씀은 AI를 거치지 않고 본문 그대로 준다
+    return NextResponse.json({ text, top: facts.top });
   } catch (error) {
     console.error("Failed to make briefing:", error);
     return NextResponse.json({ error: "오늘 소식을 만들지 못했습니다." }, { status: 500 });

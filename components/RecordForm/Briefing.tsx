@@ -24,11 +24,24 @@ const Briefing = ({ year, index, myMessage }: BriefingInput) => {
           // 기다리는 동안만 보통 글 길이(5줄쯤)만큼 자리를 잡아 둔다. em이라 글자 크기 설정을 따라간다
           <p className="min-h-[8em] text-muted">오늘 함온성 소식을 모으는 중…</p>
         ) : (
-          <ul className="list-disc space-y-1 pl-5 marker:text-primary">
-            {(isError ? ["오늘도 함께해 주셔서 고맙습니다."] : splitSentences(data)).map((sentence, i) => (
-              <li key={i}>{sentence}</li>
-            ))}
-          </ul>
+          <>
+            <ul className="list-disc space-y-1 pl-5 marker:text-primary">
+              {(isError ? ["오늘도 함께해 주셔서 고맙습니다."] : splitSentences(data.text)).map((sentence, i) => (
+                <li key={i}>{sentence}</li>
+              ))}
+            </ul>
+            {/* 가장 많이 담긴 말씀. AI를 거치지 않은 본문 그대로라 글자가 바뀌지 않는다 */}
+            {!isError && data.top && (
+              <figure className="mt-3 rounded-xl border border-border bg-surface-muted p-3">
+                <figcaption className="text-sm text-muted">
+                  오늘 분량에서 가장 많이 담긴 말씀 · {data.top.count}명
+                </figcaption>
+                <blockquote className="mt-1">
+                  <span className="font-bold">{data.top.ref}</span> {data.top.content}
+                </blockquote>
+              </figure>
+            )}
+          </>
         )}
       </div>
     </section>

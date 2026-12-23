@@ -41,14 +41,15 @@ export const fetchSharedVerses = async (year: string, index: string): Promise<Sh
 };
 
 // 기록 완료 창의 "오늘 함온성 소식" 몇 문장. 이름과 기도 글은 보내지 않는다
-export const fetchBriefing = async (input: { year: string; index: string; myMessage: string }): Promise<string> => {
+export type BriefingResult = { text: string; top: { ref: string; content: string; count: number } | null };
+export const fetchBriefing = async (input: { year: string; index: string; myMessage: string }): Promise<BriefingResult> => {
   const res = await fetch("/api/briefing", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
   if (!res.ok) throw new Error("오늘 소식을 불러오지 못했습니다.");
-  return (await res.json()).text;
+  return res.json();
 };
 
 // 오늘 기록한 사람 수
