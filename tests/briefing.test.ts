@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { briefingPrompt, buildBriefingFacts, fallbackBriefing, formatReading } from "../lib/briefing.ts";
 
-const plan = { daycount: "71", book: "요한계시록", start: "19", end: "22" };
+const plan = { daycount: "71", ranges: [{ book: "요한계시록", start: "19", end: "22" }] };
 const shared = [
   { book: "요한계시록", chapter: 19, verse: 1, count: 32 },
   { book: "요한계시록", chapter: 21, verse: 4, count: 11 },
 ];
 const facts = buildBriefingFacts({
   plan,
-  next: { book: "창세기", start: "1", end: "3" },
+  next: [{ book: "창세기", start: "1", end: "3" }],
   todayCount: 172,
   shared,
   myMessage: "요한계시록\n21:4 모든 눈물을 그 눈에서 닦아 주시니",
@@ -33,7 +33,7 @@ test("mine이 비어도 사실 묶음이 만들어진다", () => {
 });
 
 test("다음 분량이 함온성 데이면 이름만", () => {
-  const f = buildBriefingFacts({ plan, next: { book: "함온성데이", start: "", end: "" }, todayCount: 5, shared, myMessage: "" });
+  const f = buildBriefingFacts({ plan, next: [{ book: "함온성데이", start: "", end: "" }], todayCount: 5, shared, myMessage: "" });
   assert.equal(f.tomorrow, "함온성 데이");
 });
 
@@ -44,6 +44,11 @@ test("다음 분량이 없으면 null", () => {
 
 test("한 장만 읽는 날은 범위 없이", () => {
   assert.equal(formatReading({ book: "룻기", start: "1", end: "1" }), "룻기 1장");
+});
+
+test("오늘 인원은 그 분량을 읽은 수처럼 말하지 않는다", () => {
+  assert.match(fallbackBriefing(facts), /오늘 172명이 함께 말씀을 기록했어요/);
+  assert.doesNotMatch(fallbackBriefing(facts), /172명이 요한계시록/);
 });
 
 test("정해진 문장에는 받은 숫자만 들어간다", () => {
@@ -67,6 +72,13 @@ test("프롬프트에 이름 칸이 없고 숫자가 들어간다", () => {
 });
 
 test("받침에 맞춰 을/를을 붙인다", () => {
-  assert.match(fallbackBriefing(facts), /19-22장을 함께/);
   assert.match(fallbackBriefing({ ...facts, tomorrow: "함온성 데이" }), /함온성 데이를 읽어요/);
+});
+
+test("여러 권을 읽는 날은 쉼표로 잇는다", () => {
+  const f = buildBriefingFacts({
+    plan: { daycount: "3", ranges: [{ book: "룻기", start: "4", end: "4" }, { book: "사무엘상", start: "1", end: "2" }] },
+    next: null, todayCount: 1, shared: [], myMessage: "",
+  });
+  assert.equal(f.reading, "룻기 4장, 사무엘상 1-2장");
 });

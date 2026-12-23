@@ -22,9 +22,12 @@ export const formatReading = ({ book, start, end }: Reading) => {
 const refOf = ({ book, chapter, verse }: { book: string; chapter: number; verse: number }) =>
   `${book} ${chapter}:${verse}`;
 
+// 여러 권을 읽는 날은 일정이 여러 줄이라 쉼표로 잇는다
+const formatReadings = (ranges: Reading[]) => ranges.map(formatReading).join(", ");
+
 export const buildBriefingFacts = (input: {
-  plan: Reading & { daycount: string };
-  next: Reading | null;
+  plan: { daycount: string; ranges: Reading[] };
+  next: Reading[] | null;
   todayCount: number;
   shared: SharedVerse[];
   myMessage: string;
@@ -39,10 +42,10 @@ export const buildBriefingFacts = (input: {
   return {
     day: Number(plan.daycount),
     todayCount,
-    reading: formatReading(plan),
+    reading: formatReadings(plan.ranges),
     top: top && { ref: refOf(top), count: top.count },
     mine,
-    tomorrow: next && formatReading(next),
+    tomorrow: next && next.length ? formatReadings(next) : null,
   };
 };
 
@@ -50,8 +53,8 @@ export const buildBriefingFacts = (input: {
 export const briefingPrompt = (f: BriefingFacts) =>
   [
     `오늘은 함온성 ${f.day}일차, 분량은 ${f.reading}입니다.`,
-    `오늘 기록한 사람: ${f.todayCount}명`,
-    f.top ? `가장 많은 사람이 담은 구절: ${f.top.ref} (${f.top.count}명)` : "많이 담은 구절: 아직 없음",
+    `오늘 함온성에 기록한 사람(어느 분량이든): ${f.todayCount}명`,
+    f.top ? `이 분량을 읽은 사람들이 가장 많이 담은 구절: ${f.top.ref} (${f.top.count}명)` : "많이 담은 구절: 아직 없음",
     f.mine.length
       ? `이 분이 담은 구절 중 다른 사람도 담은 것: ${f.mine.map((m) => `${m.ref} (${m.count}명)`).join(", ")}`
       : "이 분이 담은 구절 중 다른 사람도 담은 것: 없음",
@@ -67,8 +70,8 @@ const withEul = (word: string) => {
 // AI를 못 쓸 때 같은 사실로 만드는 정해진 문장
 export const fallbackBriefing = (f: BriefingFacts) =>
   [
-    `오늘 ${f.todayCount}명이 ${withEul(f.reading)} 함께 읽었어요.`,
-    f.top && `가장 많은 마음에 닿은 말씀은 ${f.top.ref}(${f.top.count}명)이에요.`,
+    `오늘 ${f.todayCount}명이 함께 말씀을 기록했어요.`,
+    f.top && `${f.reading}에서 가장 많은 마음에 닿은 말씀은 ${f.top.ref}(${f.top.count}명)이에요.`,
     f.tomorrow ? `내일은 ${withEul(f.tomorrow)} 읽어요. 내일도 함께해요.` : "끝까지 함께해 주셔서 고맙습니다.",
   ]
     .filter(Boolean)
