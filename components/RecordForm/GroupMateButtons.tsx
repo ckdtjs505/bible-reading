@@ -50,7 +50,8 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
           "누구를 위해 기도할까요? 고른 분께 기도 내용이 전해져요"
         )}
       </p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      {/* 버튼은 기록 카드의 다른 알약 버튼과 같은 크기. 누르는 자리가 위아래로 6px씩 넓어서 줄 간격을 12px 둔다 */}
+      <div className="mt-2 flex flex-wrap gap-x-2 gap-y-3">
         {mates.map(({ name, recordedAt }, i) => {
           const isPicked = name === value;
           // 목록이 '오늘 최근 기록 순'이라 첫째가 오늘 기록했으면 추천이다
@@ -64,7 +65,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
                 onChange(isPicked ? "" : name); // 고른 사람을 다시 누르면 풀린다
                 setIsOtherOpen(false);
               }}
-              className={`min-h-11 rounded-full border px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`relative inline-flex h-8 items-center rounded-full border px-3 text-sm after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 isPicked
                   ? "border-primary bg-primary font-semibold text-on-primary"
                   : isRecommended
@@ -75,7 +76,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
               {name}
               {/* 오늘 기록한 조원은 언제 기록했는지 붙인다 */}
               {recordedAt !== null && (
-                <span className={`ml-1 text-sm ${isPicked ? "" : "text-muted"}`}>
+                <span className={`ml-1 text-xs ${isPicked ? "" : "text-muted"}`}>
                   · {isRecommended ? `추천 · ${formatAgo(recordedAt, now)} 기록` : formatAgo(recordedAt, now)}
                 </span>
               )}
@@ -90,7 +91,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
             if (!isOtherOpen && isMate) onChange("");
             setIsOtherOpen(!isOtherOpen);
           }}
-          className={`min-h-11 rounded-full border px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          className={`relative inline-flex h-8 items-center rounded-full border px-3 text-sm after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
             showSearch ? "border-primary bg-primary-soft font-semibold text-foreground" : "border-muted bg-surface text-foreground"
           }`}
         >
