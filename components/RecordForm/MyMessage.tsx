@@ -75,12 +75,13 @@ const MyMessage = ({ verses, isMissing }: Props) => {
               return (
                 <div key={`${chapter}:${verse}`}>
                   {chapter}:{verse} {content}
+                  {/* 구절 끝에 짧게. 구절마다 같은 문장이 반복되지 않게 숫자만 다르게 붙인다 */}
+                  {count > 0 && <span className={`${PEN} ml-2 whitespace-nowrap`}>{count}명의 마음에도 닿았어요</span>}
                   {footprint?.label && (
-                    <p className="text-sm text-primary">
-                      👣 {footprint.year}년 {footprint.month}월에도 이 말씀을 담으셨어요
+                    <p className={PEN}>
+                      {footprint.year}년 {footprint.month}월에도 이 말씀에 머무셨네요 👣
                     </p>
                   )}
-                  {count > 0 && <p className="text-sm text-muted">👥 오늘 {count}명이 나와 같은 말씀을 담았어요</p>}
                 </div>
               );
             })}
@@ -90,5 +91,8 @@ const MyMessage = ({ verses, isMissing }: Props) => {
     </div>
   );
 };
+
+// 담은 말씀 아래 한 줄: 선생님이 따뜻한 주황 펜으로 옆에 조용히 적어 준 것처럼 손글씨로 쓴다. 말씀보다 앞서지 않게 본문 크기로
+const PEN = "font-pen text-xl leading-tight text-amber-600";
 
 export default MyMessage;

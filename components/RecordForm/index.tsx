@@ -160,28 +160,25 @@ const RecordForm = () => {
                     <span className="sr-only">개 새 기도</span>
                   </span>
                 )}
-                <span aria-hidden="true"> ›</span>
+                <span aria-hidden="true" className="ml-0.5 text-muted">›</span>
               </button>
             }
           />
 
           <div className="flex min-h-11 items-center justify-between gap-2">
             <p className="min-w-0">
-              🌸 이름 <span id="name" className="ml-2 font-semibold">{userName}</span>
+              🌸 이름 : <span id="name">{userName}</span>
             </p>
             <button id="changeName" type="button" onClick={() => openDialog("login")} className={linkClass}>
-              이름 바꾸기<span aria-hidden="true"> ›</span>
+              이름 바꾸기<span aria-hidden="true" className="ml-0.5 text-muted">›</span>
             </button>
           </div>
 
           <div ref={myMessageRef} className="scroll-my-6">
             <div className="flex min-h-11 items-center justify-between gap-2">
-              <p className="min-w-0">
-                📖 오늘 내게 주신 말씀
-                {verses.length > 0 && <span className="ml-2 text-sm text-muted">담은 구절 {verses.length}</span>}
-              </p>
+              <p className="min-w-0">📖 오늘 내게 주신 말씀</p>
               <button id="openMyWords" type="button" onClick={() => openDialog("myWords")} className={linkClass}>
-                모아보기<span aria-hidden="true"> ›</span>
+                모아보기<span aria-hidden="true" className="ml-0.5 text-muted">›</span>
               </button>
             </div>
             <MyMessage verses={verses} isMissing={saveStatus === "noMessage"} />
@@ -230,8 +227,9 @@ const RecordForm = () => {
   );
 };
 
-// 줄 오른쪽 끝의 창 여는 버튼(받은 기도, 이름 바꾸기, 모아보기)
+// 줄 오른쪽 끝의 창 여는 버튼(받은 기도, 이름 바꾸기, 모아보기). 테두리 있는 작은 알약이라 버튼으로 보인다.
+// 보이는 크기는 32px, 누르는 영역은 after로 위아래를 늘려 44px
 const linkClass =
-  "min-h-11 rounded-md px-2 text-sm text-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+  "relative inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-surface px-3 text-sm text-foreground hover:border-primary hover:text-primary after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export default RecordForm;

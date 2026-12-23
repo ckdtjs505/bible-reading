@@ -5,7 +5,7 @@ import "./globals.css";
 import QueryProvider from "@/components/providers/QueryProvider";
 import AnalyticsProvider from "@/components/providers/AnalyticsProvider";
 import { shareCard } from "@/lib/shareCard";
-import { DEFAULT_FONT, fonts } from "./fonts";
+import { DEFAULT_FONT, fonts, penFont } from "./fonts";
 import { DEFAULT_THEME, themes } from "./themes";
 
 // 브라우저 탭 제목과 기본 공유 카드
@@ -33,7 +33,7 @@ export default function RootLayout({
       data-theme={DEFAULT_THEME}
       data-scheme="light"
       data-font={DEFAULT_FONT}
-      className={fonts.map(({ font }) => font.variable).join(" ")} // 글꼴마다 CSS 변수를 깐다
+      className={[...fonts.map(({ font }) => font.variable), penFont.variable].join(" ")} // 글꼴마다 CSS 변수를 깐다
       suppressHydrationWarning // 위 스크립트가 data-* 값을 먼저 바꿔도 경고하지 않게
     >
       <head>

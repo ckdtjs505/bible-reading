@@ -7,6 +7,8 @@ export default {
   ],
   theme: {
     extend: {
+      // 손글씨(선생님 펜). app/fonts.ts의 penFont
+      fontFamily: { pen: ["var(--font-pen)", "cursive"] },
       // 색은 역할 이름으로만 쓴다. 값은 sonia-ui 테마(<html data-theme>)가 정한다
       colors: {
         background: "var(--color-background)",
