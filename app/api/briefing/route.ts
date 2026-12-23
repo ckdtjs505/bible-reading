@@ -3,7 +3,6 @@ import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefi
 import dbConnect from "@/lib/db";
 import { countSharedVerses } from "@/lib/footprints";
 import { dateNum, kstDateKey } from "@/lib/planDays";
-import { getKstMidnight } from "@/lib/readingRecord";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 
@@ -16,6 +15,7 @@ const SYSTEM = `당신은 교회 공동체가 함께 성경을 읽는 '함온성
 - 받은 숫자와 구절만 씁니다. 받지 않은 숫자나 사실을 지어내지 않습니다.
 - 성경 해설, 설교, 평가, 재촉은 하지 않습니다.
 - "함께 읽고 있구나, 내일도 함께해야지" 하는 마음이 들게 씁니다.
+- 내일 일정이 없으면 내일 분량이나 날짜 이야기를 하지 않습니다.
 - 이모지는 쓰지 않거나 하나만 씁니다. 제목, 목록, 따옴표 없이 문장만 씁니다.`;
 
 const MAX_MESSAGE = 2000;
@@ -38,19 +38,16 @@ export async function POST(request: Request) {
 
   try {
     await dbConnect();
-    const y = Number(year);
-    const todayKey = kstDateKey(new Date());
-    const thisYear = Number(todayKey.split("-")[0]);
+    // 한국 시간 내일. 날짜는 0을 채우지 않은 "2026-12-24" 꼴
+    const tomorrowKey = kstDateKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
+    const tomorrowYear = tomorrowKey.split("-")[0];
     const [schedules, names, records] = await Promise.all([
-      // 기록한 분량의 해와, 내일 일정을 찾을 올해·내년(연말)
-      Schedule.find({ year: { $in: [year, String(thisYear), String(thisYear + 1)] } })
+      // 기록한 분량의 해와, 내일 일정이 있을 해(연말이면 다음 해)
+      Schedule.find({ year: { $in: [year, tomorrowYear] } })
         .select("year index daycount date book start end")
         .lean(),
-      // /api/todayCount와 같은 셈
-      ReadingRecord.distinct("name", {
-        year: { $in: [y - 1, y, y + 1].map(String) },
-        recordedAt: { $gte: getKstMidnight(new Date()) },
-      }),
+      // 이 분량을 지금까지 기록한 사람 수. 일정이 끝난 뒤 밀린 분량을 읽어도 맞는 숫자다
+      ReadingRecord.distinct("name", { year, index }),
       // /api/sharedVerse와 같은 셈
       ReadingRecord.find({ year, index, myMessage: { $nin: ["", null] } }).select("myMessage").lean(),
     ]);
@@ -59,17 +56,14 @@ export async function POST(request: Request) {
     if (!today) return NextResponse.json({ error: "그날 분량을 찾지 못했습니다." }, { status: 404 });
     // 여러 권을 읽는 날은 같은 날짜로 여러 줄이다
     const todayRows = schedules.filter((s) => s.date === today.date && Number(s.start) > 0);
-    // 내일 분량은 기록한 분량이 아니라 한국 시간 오늘 다음으로 일정이 있는 가장 가까운 날(밀린 분량을 기록해도 같다)
-    const nextDate = schedules
-      .map((s) => s.date)
-      .filter((d) => dateNum(d) > dateNum(todayKey))
-      .sort((a, b) => dateNum(a) - dateNum(b))[0];
-    const next = nextDate ? schedules.filter((s) => s.date === nextDate) : null;
+    // 한국 시간 내일 일정이 있을 때만 말한다. 며칠 뒤 일정을 "내일"이라 부르지 않는다
+    const tomorrowRows = schedules.filter((s) => dateNum(s.date) === dateNum(tomorrowKey));
+    const next = tomorrowRows.length ? tomorrowRows : null;
 
     const facts = buildBriefingFacts({
       plan: { daycount: today.daycount, ranges: todayRows },
       next,
-      todayCount: names.length,
+      readerCount: names.length,
       shared: countSharedVerses(records.map((r) => r.myMessage)),
       myMessage,
     });

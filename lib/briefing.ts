@@ -4,11 +4,11 @@ import { parseVerses, verseKey, type SharedVerse } from "./footprints.ts";
 // 이름과 기도 글은 담지 않는다
 export type BriefingFacts = {
   day: number; // 몇 일차
-  todayCount: number; // 오늘 기록한 사람 수
+  readerCount: number; // 이 분량을 지금까지 기록한 사람 수(밀린 분량을 읽어도 맞는 숫자)
   reading: string; // 오늘 분량 "요한계시록 19-22장"
   top: { ref: string; count: number } | null; // 가장 많이 담은 구절(3명 이상일 때만)
   mine: { ref: string; count: number }[]; // 내가 담은 구절 가운데 다른 사람도 담은 것
-  tomorrow: string | null; // 다음 분량. 마지막 날이면 null
+  tomorrow: string | null; // 내일(한국 시간) 일정. 내일 일정이 없으면 null
 };
 
 type Reading = { book: string; start: string; end: string };
@@ -31,11 +31,11 @@ const formatReadings = (ranges: Reading[]) => ranges.map(formatReading).join(", 
 export const buildBriefingFacts = (input: {
   plan: { daycount: string; ranges: Reading[] };
   next: Reading[] | null;
-  todayCount: number;
+  readerCount: number;
   shared: SharedVerse[];
   myMessage: string;
 }): BriefingFacts => {
-  const { plan, next, todayCount, shared, myMessage } = input;
+  const { plan, next, readerCount, shared, myMessage } = input;
   const sharedByKey = new Map(shared.map((v) => [verseKey(v), v]));
   const top = shared.reduce<SharedVerse | null>((best, v) => (!best || v.count > best.count ? v : best), null);
   const mine = parseVerses(myMessage).flatMap((v) => {
@@ -44,7 +44,7 @@ export const buildBriefingFacts = (input: {
   });
   return {
     day: Number(plan.daycount),
-    todayCount,
+    readerCount,
     reading: formatReadings(plan.ranges),
     top: top && { ref: refOf(top), count: top.count },
     mine,
@@ -56,13 +56,13 @@ export const buildBriefingFacts = (input: {
 export const briefingPrompt = (f: BriefingFacts) =>
   [
     `오늘은 함온성 ${f.day}일차, 분량은 ${f.reading}입니다.`,
-    `오늘 함온성에 기록한 사람(어느 분량이든): ${f.todayCount}명`,
+    `이 분량을 지금까지 함께 읽은 사람: ${f.readerCount}명`,
     f.top ? `이 분량을 읽은 사람들이 가장 많이 담은 구절: ${f.top.ref} (${f.top.count}명)` : "많이 담은 구절: 아직 없음",
     f.mine.length
       ? `이 분이 담은 구절 중 다른 사람도 담은 것: ${f.mine.map((m) => `${m.ref} (${m.count}명)`).join(", ")}`
       : "이 분이 담은 구절 중 다른 사람도 담은 것: 없음",
     !f.tomorrow
-      ? "내일 분량: 없음(마지막 날)"
+      ? "내일 일정: 없음(내일 이야기는 하지 않습니다)"
       : f.tomorrow === HAMONSUNG_DAY
         ? "내일: 함온성 데이(온라인으로 만나는 날, 읽는 분량 없음)"
         : `내일 분량: ${f.tomorrow}`,
@@ -77,10 +77,10 @@ const withEul = (word: string) => {
 // AI를 못 쓸 때 같은 사실로 만드는 정해진 문장
 export const fallbackBriefing = (f: BriefingFacts) =>
   [
-    `오늘 ${f.todayCount}명이 함께 말씀을 기록했어요.`,
-    f.top && `${f.reading}에서 가장 많은 마음에 닿은 말씀은 ${f.top.ref}(${f.top.count}명)이에요.`,
+    `${f.reading}은 지금까지 ${f.readerCount}명이 함께 읽었어요.`,
+    f.top && `가장 많은 마음에 닿은 말씀은 ${f.top.ref}(${f.top.count}명)이에요.`,
     !f.tomorrow
-      ? "끝까지 함께해 주셔서 고맙습니다."
+      ? "함께 읽어 주셔서 고맙습니다."
       : f.tomorrow === HAMONSUNG_DAY
         ? "내일은 함온성 데이예요. 내일도 함께해요."
         : `내일은 ${withEul(f.tomorrow)} 읽어요. 내일도 함께해요.`,

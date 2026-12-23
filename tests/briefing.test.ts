@@ -10,7 +10,7 @@ const shared = [
 const facts = buildBriefingFacts({
   plan,
   next: [{ book: "창세기", start: "1", end: "3" }],
-  todayCount: 172,
+  readerCount: 172,
   shared,
   myMessage: "요한계시록\n21:4 모든 눈물을 그 눈에서 닦아 주시니",
 });
@@ -18,7 +18,7 @@ const facts = buildBriefingFacts({
 test("가장 많이 담은 구절과 내가 담은 구절의 수를 고른다", () => {
   assert.deepEqual(facts, {
     day: 71,
-    todayCount: 172,
+    readerCount: 172,
     reading: "요한계시록 19-22장",
     top: { ref: "요한계시록 19:1", count: 32 },
     mine: [{ ref: "요한계시록 21:4", count: 11 }],
@@ -27,18 +27,18 @@ test("가장 많이 담은 구절과 내가 담은 구절의 수를 고른다", 
 });
 
 test("mine이 비어도 사실 묶음이 만들어진다", () => {
-  const f = buildBriefingFacts({ plan, next: null, todayCount: 5, shared: [], myMessage: "요한계시록\n20:1 또 내가 보매" });
+  const f = buildBriefingFacts({ plan, next: null, readerCount: 5, shared: [], myMessage: "요한계시록\n20:1 또 내가 보매" });
   assert.deepEqual(f.mine, []);
   assert.equal(f.top, null);
 });
 
 test("다음 분량이 함온성 데이면 이름만", () => {
-  const f = buildBriefingFacts({ plan, next: [{ book: "함온성데이", start: "", end: "" }], todayCount: 5, shared, myMessage: "" });
+  const f = buildBriefingFacts({ plan, next: [{ book: "함온성데이", start: "", end: "" }], readerCount: 5, shared, myMessage: "" });
   assert.equal(f.tomorrow, "함온성 데이");
 });
 
 test("다음 분량이 없으면 null", () => {
-  const f = buildBriefingFacts({ plan, next: null, todayCount: 5, shared, myMessage: "" });
+  const f = buildBriefingFacts({ plan, next: null, readerCount: 5, shared, myMessage: "" });
   assert.equal(f.tomorrow, null);
 });
 
@@ -46,9 +46,15 @@ test("한 장만 읽는 날은 범위 없이", () => {
   assert.equal(formatReading({ book: "룻기", start: "1", end: "1" }), "룻기 1장");
 });
 
-test("오늘 인원은 그 분량을 읽은 수처럼 말하지 않는다", () => {
-  assert.match(fallbackBriefing(facts), /오늘 172명이 함께 말씀을 기록했어요/);
-  assert.doesNotMatch(fallbackBriefing(facts), /172명이 요한계시록/);
+test("인원은 그 분량을 지금까지 함께 읽은 사람 수로 말한다", () => {
+  assert.match(fallbackBriefing(facts), /요한계시록 19-22장은 지금까지 172명이 함께 읽었어요/);
+  assert.doesNotMatch(fallbackBriefing(facts), /오늘 172명/);
+});
+
+test("내일 일정이 없으면 내일 이야기를 하지 않는다", () => {
+  const text = fallbackBriefing({ ...facts, tomorrow: null });
+  assert.doesNotMatch(text, /내일|끝까지/);
+  assert.match(briefingPrompt({ ...facts, tomorrow: null }), /내일 일정: 없음/);
 });
 
 test("정해진 문장에는 받은 숫자만 들어간다", () => {
@@ -78,7 +84,7 @@ test("받침에 맞춰 을/를을 붙인다", () => {
 test("여러 권을 읽는 날은 쉼표로 잇는다", () => {
   const f = buildBriefingFacts({
     plan: { daycount: "3", ranges: [{ book: "룻기", start: "4", end: "4" }, { book: "사무엘상", start: "1", end: "2" }] },
-    next: null, todayCount: 1, shared: [], myMessage: "",
+    next: null, readerCount: 1, shared: [], myMessage: "",
   });
   assert.equal(f.reading, "룻기 4장, 사무엘상 1-2장");
 });
