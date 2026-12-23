@@ -31,7 +31,7 @@ const RecordForm = () => {
   useReadRecords(); // 이름이 있으면 서버에서 읽은 날을 받아 둔다(달력·이어 읽기용)
   const { unseen } = useUnseenPrayers(); // '받은 기도' 옆 숫자
 
-  // 기도 두 줄을 쓰는지(쓰기/빼기). 고른 값은 이 기기에 남아 다음 날에도 이어진다
+  // 기도 두 줄을 카톡 글에 넣는지. 고른 값은 이 기기에 남아 다음 날에도 이어진다
   const [isShowPrayForUser, setIsShowPrayForUser] = useState(false);
   const [isShowPray, setIsShowPray] = useState(false);
   // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
@@ -53,7 +53,7 @@ const RecordForm = () => {
     setToast("");
   }, [currentPlan?.index, userName]);
 
-  // 처음 그릴 때 이 기기에 저장해 둔 쓰기/빼기 값을 읽는다. 키를 바꾸면 저장된 값이 사라지므로 키 이름의 Play 오타도 그대로 둔다
+  // 처음 그릴 때 이 기기에 저장해 둔 넣기/빼기 값을 읽는다. 키를 바꾸면 저장된 값이 사라지므로 키 이름의 Play 오타도 그대로 둔다
   useEffect(() => {
     setIsShowPrayForUser(getLocalStorage<boolean>("isShowPlayForUserCheckBox") || false);
     setIsShowPray(getLocalStorage<boolean>("isShowPray") || false);
@@ -65,8 +65,17 @@ const RecordForm = () => {
   const verses = pickedVerses[currentPlan.date] ?? []; // 그날 담은 구절
   const day = Number(currentPlan.daycount || 0); // 몇 일차
   const isSaving = saveStatus === "saving";
+  const myMessage = formatMyMessage(verses); // 서버에 저장할 '내 말씀' 글
+  // 카톡 글. 빼 둔 기도 줄(null)은 글에서도 빠진다
+  const text = formatRecordText({
+    name: userName || "",
+    day,
+    myMessage,
+    prayForUser: isShowPrayForUser ? prayForUser : null,
+    pray: isShowPray ? pray : null,
+  });
 
-  // 쓰기/빼기를 누르면 화면 값과 기기 저장값을 함께 바꾼다
+  // 넣기를 누르면 화면 값과 기기 저장값을 함께 바꾼다
 
   const togglePrayForUser = () => {
     setLocalStorage("isShowPlayForUserCheckBox", !isShowPrayForUser);
@@ -95,15 +104,6 @@ const RecordForm = () => {
       return;
     }
 
-    const myMessage = formatMyMessage(verses); // 서버에 저장할 '내 말씀' 글
-    // 카톡 글. 빼 둔 기도 줄(null)은 글에서도 빠진다
-    const text = formatRecordText({
-      name: userName,
-      day,
-      myMessage,
-      prayForUser: isShowPrayForUser ? prayForUser : null,
-      pray: isShowPray ? pray : null,
-    });
     setRecordText(text);
     setSaveStatus("saving");
 
@@ -137,11 +137,8 @@ const RecordForm = () => {
     <div className="border-t border-border">
       {/* ph-no-capture: 기도와 말씀 글은 통계로 보내지 않는다 */}
       <div id="userContent" className="ph-no-capture px-4 py-5">
-        {/* 카톡에 붙여넣을 글과 같은 모양으로 미리 보여준다 */}
-        <div
-          id="submitdata"
-          className="space-y-5 rounded-md bg-surface-muted p-4 text-base leading-relaxed"
-        >
+        {/* 쓰는 곳: 카톡 글과 같은 순서로 칸을 둔다. 복사된 글 그대로는 기록 완료 창이 보여 준다 */}
+        <div id="submitdata" className="space-y-5 rounded-md bg-surface-muted p-4 text-base leading-relaxed">
           <PrayerField
             id="prayForUserText"
             label="💝 앞사람을 위한 기도"
@@ -149,14 +146,13 @@ const RecordForm = () => {
             onToggle={togglePrayForUser}
             value={prayForUser}
             onChange={(text) => setDraft(currentPlan.date, { prayForUser: text })} // 치는 대로 초안에 저장
-            // 줄 이름 옆 '받은 기도' 버튼. 안 본 기도가 있으면 숫자를 붙인다
+            // 받는 사람 이름도 초안에 저장
+            toName={{
+              value: prayForName,
+              onChange: (name) => setDraft(currentPlan.date, { prayForName: name }),
+            }}
             extra={
-              <button
-                id="openPrayersForMe"
-                type="button"
-                onClick={() => openDialog("prayersForMe")}
-                className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
-              >
+              <button id="openPrayersForMe" type="button" onClick={() => openDialog("prayersForMe")} className={linkClass}>
                 받은 기도
                 {unseen.length > 0 && (
                   <span className="ml-1 inline-block rounded-full bg-primary px-1.5 font-semibold text-on-primary">
@@ -164,41 +160,28 @@ const RecordForm = () => {
                     <span className="sr-only">개 새 기도</span>
                   </span>
                 )}
+                <span aria-hidden="true"> ›</span>
               </button>
             }
-            // 받는 사람 이름도 초안에 저장
-            toName={{
-              value: prayForName,
-              onChange: (name) => setDraft(currentPlan.date, { prayForName: name }),
-            }}
           />
 
-          <div className="flex flex-wrap items-center gap-x-3">
-            <span>
-              🌸 이름 : <span id="name">{userName}</span>
-            </span>
-            <button
-              id="changeName"
-              type="button"
-              onClick={() => openDialog("login")}
-              className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
-            >
-              이름 바꾸기
+          <div className="flex min-h-11 items-center justify-between gap-2">
+            <p className="min-w-0">
+              🌸 이름 <span id="name" className="ml-2 font-semibold">{userName}</span>
+            </p>
+            <button id="changeName" type="button" onClick={() => openDialog("login")} className={linkClass}>
+              이름 바꾸기<span aria-hidden="true"> ›</span>
             </button>
-
           </div>
 
           <div ref={myMessageRef} className="scroll-my-6">
-            {/* 담는 곳 옆에서 모아보기를 연다. 위 '이름 바꾸기'와 같은 모양 */}
-            <div className="flex flex-wrap items-center gap-x-3">
-              <span>📖 오늘 내게 주신 말씀</span>
-              <button
-                id="openMyWords"
-                type="button"
-                onClick={() => openDialog("myWords")}
-                className="min-h-11 px-1 text-sm text-muted underline underline-offset-4 hover:text-foreground"
-              >
-                모아보기
+            <div className="flex min-h-11 items-center justify-between gap-2">
+              <p className="min-w-0">
+                📖 오늘 내게 주신 말씀
+                {verses.length > 0 && <span className="ml-2 text-sm text-muted">담은 구절 {verses.length}</span>}
+              </p>
+              <button id="openMyWords" type="button" onClick={() => openDialog("myWords")} className={linkClass}>
+                모아보기<span aria-hidden="true"> ›</span>
               </button>
             </div>
             <MyMessage verses={verses} isMissing={saveStatus === "noMessage"} />
@@ -212,30 +195,28 @@ const RecordForm = () => {
             value={pray}
             onChange={(text) => setDraft(currentPlan.date, { pray: text })}
           />
+        </div>
 
-          <p>
-            제 <span id="day">{day}</span>일차 완료했습니다.
-          </p>
-          <div className="relative text-center">
-            {/* 자리를 차지하지 않게 버튼 위에 겹쳐 띄운다 */}
-            <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2">
-              {toast && (
-                <p className="rounded-md bg-foreground p-3 text-base font-semibold text-surface shadow-lg [word-break:keep-all]">
-                  {toast}
-                </p>
-              )}
-            </div>
-            <button
-              id="saveButton"
-              className="min-h-12 min-w-48 rounded-md bg-primary px-6 text-lg font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
-              type="button"
-              onClick={save}
-              disabled={isSaving}
-              aria-busy={isSaving}
-            >
-              {isSaving ? "기록하는 중…" : "기록하고 복사하기"}
-            </button>
+
+        <div className="relative mt-4 text-center">
+          {/* 자리를 차지하지 않게 버튼 위에 겹쳐 띄운다 */}
+          <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-full z-20 mb-2">
+            {toast && (
+              <p className="rounded-md bg-foreground p-3 text-base font-semibold text-surface shadow-lg [word-break:keep-all]">
+                {toast}
+              </p>
+            )}
           </div>
+          <button
+            id="saveButton"
+            className="min-h-12 min-w-48 rounded-md bg-primary px-6 text-lg font-bold text-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
+            type="button"
+            onClick={save}
+            disabled={isSaving}
+            aria-busy={isSaving}
+          >
+            {isSaving ? "기록하는 중…" : "기록하고 복사하기"}
+          </button>
         </div>
         <RecordSheet
           copyResult={copyResult}
@@ -248,5 +229,9 @@ const RecordForm = () => {
     </div>
   );
 };
+
+// 줄 오른쪽 끝의 창 여는 버튼(받은 기도, 이름 바꾸기, 모아보기)
+const linkClass =
+  "min-h-11 rounded-md px-2 text-sm text-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
 export default RecordForm;

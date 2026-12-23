@@ -87,6 +87,18 @@ const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) =>
             <p role="status" className="mt-2 text-base text-muted [word-break:keep-all]">
               {getMessage(copyResult, canShare)}
             </p>
+            {/* 복사된 글 그대로. 길면 이 안에서 스크롤한다. ph-no-capture: 기도·말씀 글은 통계로 보내지 않는다 */}
+            <p id="recordPreviewLabel" className="mt-4 text-left text-sm text-muted">
+              {copyResult === "failed" ? "복사할 글" : "이렇게 복사됐어요"}
+            </p>
+            <div
+              id="recordPreview"
+              aria-labelledby="recordPreviewLabel"
+              tabIndex={0}
+              className="ph-no-capture mt-1 max-h-60 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-surface-muted p-3 text-left text-base leading-relaxed [word-break:keep-all] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {text}
+            </div>
             <div className="mt-5 flex flex-col items-center gap-2">
               {renderMainButton()}
               <NextReading onClose={onClose} />
