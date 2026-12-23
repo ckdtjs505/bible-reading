@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { briefingPrompt, buildBriefingFacts, fallbackBriefing, formatReading } from "../lib/briefing.ts";
+import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing, formatReading } from "../lib/briefing.ts";
 
 const plan = { daycount: "71", ranges: [{ book: "요한계시록", start: "19", end: "22" }] };
 const shared = [
@@ -72,7 +72,7 @@ test("프롬프트에 이름 칸이 없고 숫자가 들어간다", () => {
 });
 
 test("받침에 맞춰 을/를을 붙인다", () => {
-  assert.match(fallbackBriefing({ ...facts, tomorrow: "함온성 데이" }), /함온성 데이를 읽어요/);
+  assert.match(fallbackBriefing({ ...facts, tomorrow: "레위기 1-3장" }), /레위기 1-3장을 읽어요/);
 });
 
 test("여러 권을 읽는 날은 쉼표로 잇는다", () => {
@@ -81,4 +81,20 @@ test("여러 권을 읽는 날은 쉼표로 잇는다", () => {
     next: null, todayCount: 1, shared: [], myMessage: "",
   });
   assert.equal(f.reading, "룻기 4장, 사무엘상 1-2장");
+});
+
+test("내일이 함온성 데이면 읽는다고 하지 않는다", () => {
+  const text = fallbackBriefing({ ...facts, tomorrow: "함온성 데이" });
+  assert.match(text, /내일은 함온성 데이예요/);
+  assert.doesNotMatch(text, /읽어요/);
+  assert.match(briefingPrompt({ ...facts, tomorrow: "함온성 데이" }), /온라인으로 만나는 날/);
+});
+
+test("같은 사실이면 캐시에서 꺼내고, 시간이 지나면 버린다", () => {
+  let now = 0;
+  const cache = createBriefingCache(1000, () => now);
+  cache.set("a", "글");
+  assert.equal(cache.get("a"), "글");
+  now = 1001;
+  assert.equal(cache.get("a"), undefined);
 });

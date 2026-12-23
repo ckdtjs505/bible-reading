@@ -13,9 +13,12 @@ export type BriefingFacts = {
 
 type Reading = { book: string; start: string; end: string };
 
+// 온라인으로 만나는 날. 읽는 분량이 없다
+const HAMONSUNG_DAY = "함온성 데이";
+
 // 분량 이름: "요한계시록 19-22장", 한 장이면 "룻기 1장". 함온성 데이는 장이 없다
 export const formatReading = ({ book, start, end }: Reading) => {
-  if (book === "함온성데이") return "함온성 데이";
+  if (book === "함온성데이") return HAMONSUNG_DAY;
   return start === end ? `${book} ${start}장` : `${book} ${start}-${end}장`;
 };
 
@@ -58,7 +61,11 @@ export const briefingPrompt = (f: BriefingFacts) =>
     f.mine.length
       ? `이 분이 담은 구절 중 다른 사람도 담은 것: ${f.mine.map((m) => `${m.ref} (${m.count}명)`).join(", ")}`
       : "이 분이 담은 구절 중 다른 사람도 담은 것: 없음",
-    f.tomorrow ? `내일 분량: ${f.tomorrow}` : "내일 분량: 없음(마지막 날)",
+    !f.tomorrow
+      ? "내일 분량: 없음(마지막 날)"
+      : f.tomorrow === HAMONSUNG_DAY
+        ? "내일: 함온성 데이(온라인으로 만나는 날, 읽는 분량 없음)"
+        : `내일 분량: ${f.tomorrow}`,
   ].join("\n");
 
 // 받침에 맞춰 을/를을 붙인다("19-22장을", "함온성 데이를")
@@ -72,7 +79,27 @@ export const fallbackBriefing = (f: BriefingFacts) =>
   [
     `오늘 ${f.todayCount}명이 함께 말씀을 기록했어요.`,
     f.top && `${f.reading}에서 가장 많은 마음에 닿은 말씀은 ${f.top.ref}(${f.top.count}명)이에요.`,
-    f.tomorrow ? `내일은 ${withEul(f.tomorrow)} 읽어요. 내일도 함께해요.` : "끝까지 함께해 주셔서 고맙습니다.",
+    !f.tomorrow
+      ? "끝까지 함께해 주셔서 고맙습니다."
+      : f.tomorrow === HAMONSUNG_DAY
+        ? "내일은 함온성 데이예요. 내일도 함께해요."
+        : `내일은 ${withEul(f.tomorrow)} 읽어요. 내일도 함께해요.`,
   ]
     .filter(Boolean)
     .join(" ");
+
+// 같은 사실(=같은 프롬프트)이면 AI를 다시 부르지 않게 잠깐 들고 있는다. 로그인 없는 주소라 같은 요청을 되풀이해도 비용이 늘지 않게.
+// shortcut: 서버 인스턴스마다 따로 들고 있다. 인스턴스가 많아져 비용이 보이면 공용 저장소로
+export const createBriefingCache = (ttlMs: number, now = () => Date.now(), maxSize = 500) => {
+  const store = new Map<string, { text: string; at: number }>();
+  return {
+    get: (key: string) => {
+      const hit = store.get(key);
+      return hit && now() - hit.at <= ttlMs ? hit.text : undefined;
+    },
+    set: (key: string, text: string) => {
+      if (store.size >= maxSize) store.clear();
+      store.set(key, { text, at: now() });
+    },
+  };
+};

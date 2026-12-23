@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { briefingPrompt, buildBriefingFacts, fallbackBriefing } from "@/lib/briefing";
+import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing } from "@/lib/briefing";
 import dbConnect from "@/lib/db";
 import { countSharedVerses } from "@/lib/footprints";
 import { dateNum, kstDateKey } from "@/lib/planDays";
@@ -13,13 +13,16 @@ export const dynamic = "force-dynamic";
 // AI에게 주는 말투 규칙. 어르신이 많이 쓰시므로 높임말과 쉬운 말로 쓴다
 const SYSTEM = `당신은 교회 공동체가 함께 성경을 읽는 '함온성'의 따뜻한 안내자입니다.
 방금 오늘 말씀을 기록한 분께 오늘 함온성 소식을 전합니다.
-- 높임말로, 3~4문장, 쉬운 말로 씁니다.
+- 높임말로, 3문장, 모두 합쳐 120자 안팎의 쉬운 말로 씁니다.
 - 받은 숫자와 구절만 씁니다. 받지 않은 숫자나 사실을 지어내지 않습니다.
 - 성경 해설, 설교, 평가, 재촉은 하지 않습니다.
 - "함께 읽고 있구나, 내일도 함께해야지" 하는 마음이 들게 씁니다.
 - 이모지는 쓰지 않거나 하나만 씁니다. 제목, 목록, 따옴표 없이 문장만 씁니다.`;
 
 const MAX_MESSAGE = 2000;
+
+// 오늘 인원이 바뀌면 프롬프트도 바뀌므로 몇 분만 들고 있어도 숫자는 맞다
+const aiCache = createBriefingCache(5 * 60 * 1000);
 
 // 기록 완료 창의 "오늘 함온성 소식". 숫자는 여기서 세고 AI는 문장만 쓴다.
 // 이름과 기도 글은 받지도 보내지도 않는다
@@ -71,7 +74,13 @@ export async function POST(request: Request) {
       shared: countSharedVerses(records.map((r) => r.myMessage)),
       myMessage,
     });
-    const text = (await writeWithAI(briefingPrompt(facts))) ?? fallbackBriefing(facts);
+    const prompt = briefingPrompt(facts);
+    let text = aiCache.get(prompt);
+    if (!text) {
+      const written = await writeWithAI(prompt);
+      if (written) aiCache.set(prompt, written);
+      text = written ?? fallbackBriefing(facts);
+    }
     return NextResponse.json({ text });
   } catch (error) {
     console.error("Failed to make briefing:", error);
