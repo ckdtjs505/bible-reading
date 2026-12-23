@@ -34,6 +34,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
    - 앞사람을 위한 기도에 받는 사람 이름(`prayForName`)을 쓰면, 그 사람 화면의 헤더 이름 옆에 안 본 기도가 있을 때만 '💝 받은 기도 N' 알림이 뜬다. 지난 기도는 기록 폼의 '앞사람을 위한 기도' 줄 옆 '받은 기도'로 다시 본다. 모아보기는 `/api/prayers`를 쓴다. 이름 바꾸기 글씨는 기록 폼에만 둔다. 받은 기도의 마지막으로 본 시각은 그 기기에 둔다(`stores/prayersSeen.ts`).
    - 받는 사람 칸은 `/api/names`로 이름을 자동완성한다. 관리자가 `/admin/groups`에 넣은 조 명단(`models/Member.ts`, 해마다 통째로 바꾼다)에서 같은 조 사람을 먼저 보여 준다. 기도 칸을 열면 조원이 버튼으로 뜨고(`components/RecordForm/GroupMateButtons.tsx`), 오늘 가장 최근에 기록한 조원이 맨 앞에 '추천'으로 나온다. 미리 골라 두지는 않는다.
    - 열면 잠깐 뜨는 오늘 인원은 `/api/todayCount`가 `recordedAt`으로 센다. 누구나 볼 수 있는 주소라 이름은 내보내지 않는다.
+   - 기록 완료 창의 "오늘 함온성 소식"은 `/api/briefing`이 숫자를 세고(`lib/briefing.ts`) Claude Haiku가 문장만 쓴다. 이름과 기도 글은 받지도 보내지도 않는다. `ANTHROPIC_API_KEY`가 없거나 5초 안에 못 쓰면 정해진 문장을 쓴다.
    - `daycount`는 한 해 안에서도 1부터 다시 시작하므로 분량은 `year`와 `index`로 구분한다.
    - 사용자 인증은 없다. 멤버는 입력한 이름(앞뒤 공백 제거)으로만 구분하고, 이름은 `stores/userInfo.ts`에 저장된다.
    - 쓰던 기도는 기록하기 전까지 이 기기에만 날짜별로 둔다(`stores/prayerDraft.ts`, 30일). 이름을 바꾸면 비운다.

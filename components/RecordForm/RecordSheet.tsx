@@ -2,6 +2,7 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { CloseButton } from "@/components/dialogs/Modal";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
+import Briefing, { type BriefingInput } from "./Briefing";
 import NextReading from "./NextReading";
 
 // 기록은 됐고, 카톡 글 복사가 어떻게 됐는지
@@ -13,6 +14,8 @@ type Props = {
   day: number;
   // 카톡에 보낼 글
   text: string;
+  // "오늘 함온성 소식"을 만들 때 서버에 보낼 분량과 담은 구절
+  briefing: BriefingInput;
   onCopyResult: (result: CopyResult) => void;
   onClose: () => void;
 };
@@ -31,7 +34,7 @@ const getMessage = (copyResult: CopyResult | null, canShare: boolean) => {
 };
 
 // 기록한 뒤 화면 아래에서 올라오는 창. 기록 뒤에 나오는 것은 모두 여기에 두어 메인 화면 높이를 바꾸지 않는다
-const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) => {
+const RecordSheet = ({ copyResult, day, text, briefing, onCopyResult, onClose }: Props) => {
   // 휴대폰 공유창(Web Share API)을 쓸 수 있는지. 대개 휴대폰에서만 된다
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
@@ -87,6 +90,7 @@ const RecordSheet = ({ copyResult, day, text, onCopyResult, onClose }: Props) =>
             <p role="status" className="mt-2 text-base text-muted [word-break:keep-all]">
               {getMessage(copyResult, canShare)}
             </p>
+            {copyResult !== null && <Briefing {...briefing} />}
             {/* 복사된 글 그대로. 길면 이 안에서 스크롤한다. ph-no-capture: 기도·말씀 글은 통계로 보내지 않는다 */}
             <p id="recordPreviewLabel" className="mt-4 text-left text-sm text-muted">
               {copyResult === "failed" ? "복사할 글" : "이렇게 복사됐어요"}

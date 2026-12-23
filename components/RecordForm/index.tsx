@@ -219,6 +219,7 @@ const RecordForm = () => {
           copyResult={copyResult}
           day={day}
           text={recordText}
+          briefing={{ year: currentPlan.date.split("-")[0], index: currentPlan.index, myMessage }}
           onCopyResult={setCopyResult}
           onClose={() => setCopyResult(null)}
         />
