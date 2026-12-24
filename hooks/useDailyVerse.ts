@@ -1,5 +1,5 @@
 import { getDailyVerse } from "@/app/actions/bible";
-import type { Bible } from "@/stores/verses";
+import type { Bible } from "@/stores/bibleSettings";
 import { Plan, Verse } from "@/type/biblePlan";
 import { useQuery } from "@tanstack/react-query";
 
@@ -12,7 +12,7 @@ export interface DailyVerseData {
 // 그날 분량의 본문을 고른 번역본으로 가져온다. 여러 권이면 책마다 하나씩 받아 순서대로 묶는다
 export const useDailyVerse = (
     currentPlan: Plan | null | undefined,
-    bibleVersion: Bible = "revised"
+    bibleVersion: Bible
 ) => {
     return useQuery({
         // 날짜나 번역본이 바뀌면 새로 받는다

@@ -53,9 +53,9 @@ const RecordForm = () => {
     setToast("");
   }, [currentPlan?.index, userName]);
 
-  // 처음 그릴 때 이 기기에 저장해 둔 넣기/빼기 값을 읽는다. 키를 바꾸면 저장된 값이 사라지므로 키 이름의 Play 오타도 그대로 둔다
+  // 처음 그릴 때 이 기기에 저장해 둔 넣기/빼기 값을 읽는다
   useEffect(() => {
-    setIsShowPrayForUser(getLocalStorage<boolean>("isShowPlayForUserCheckBox") || false);
+    setIsShowPrayForUser(getLocalStorage<boolean>("isShowPrayForUser") || false);
     setIsShowPray(getLocalStorage<boolean>("isShowPray") || false);
   }, []);
 
@@ -78,7 +78,7 @@ const RecordForm = () => {
   // 넣기를 누르면 화면 값과 기기 저장값을 함께 바꾼다
 
   const togglePrayForUser = () => {
-    setLocalStorage("isShowPlayForUserCheckBox", !isShowPrayForUser);
+    setLocalStorage("isShowPrayForUser", !isShowPrayForUser);
     setIsShowPrayForUser(!isShowPrayForUser);
   };
 

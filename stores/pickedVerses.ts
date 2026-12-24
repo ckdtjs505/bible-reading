@@ -113,15 +113,7 @@ export const usePickedVerses = create<PickedVersesState>()(
         }),
     }),
     {
-      // 키를 바꾸면 기기에 담아 둔 구절이 사라지므로 예전 이름 그대로 둔다
-      name: "receivedMessage-v2", // Versioned to avoid conflicts with old string-based data
-      // 버전 0은 담은 구절을 messages에 저장했다. verses로 옮긴다
-      version: 1,
-      migrate: (persisted, version) => {
-        const old = persisted as { messages?: VersesByDate; verses?: VersesByDate };
-        if (version === 0) return { verses: old.messages ?? {} } as PickedVersesState;
-        return old as PickedVersesState;
-      },
+      name: "pickedVerses",
       onRehydrateStorage: (state) => {
         return () => state.setHasHydrated(true);
       },

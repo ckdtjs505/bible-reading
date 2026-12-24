@@ -18,8 +18,6 @@ interface PrayerDraftState {
     date: string,
     patch: Partial<Pick<PrayerDraft, "pray" | "prayForUser" | "prayForName">>,
   ) => void;
-  _hasHydrated: boolean;
-  setHasHydrated: (state: boolean) => void;
 }
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
@@ -38,10 +36,6 @@ const filterOldDrafts = (drafts: Drafts): Drafts => {
 export const usePrayerDraft = create<PrayerDraftState>()(
   persist(
     (set) => ({
-      _hasHydrated: false,
-      setHasHydrated: (state: boolean) => {
-        set({ _hasHydrated: state });
-      },
       drafts: {},
       // 바뀐 칸(patch)만 고치고 나머지 칸은 이전 초안 값을 둔다
       setDraft: (date, patch) => {
@@ -72,10 +66,6 @@ export const usePrayerDraft = create<PrayerDraftState>()(
     {
       name: "prayerDraft",
       partialize: ({ drafts }) => ({ drafts }), // 초안만 저장한다
-      // 기기에 저장된 초안을 다 읽었으면 _hasHydrated를 켠다
-      onRehydrateStorage: (state) => {
-        return () => state?.setHasHydrated(true);
-      },
     },
   ),
 );

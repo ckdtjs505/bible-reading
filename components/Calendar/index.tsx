@@ -8,7 +8,6 @@ import WeekView from "./WeekView";
 import { addDays, dateNum, firstReadDate, transformToPlan } from "@/lib/planDays";
 import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
-import useVerses from "@/stores/verses";
 import useUserInfo, { readKey } from "@/stores/userInfo";
 import useStore from "@/hooks/useStore";
 import { useSchedules } from "@/hooks/useSchedules";
@@ -18,7 +17,6 @@ import { Plan } from "@/type/biblePlan";
 
 // 상태를 쥐고 세 화면(이어 읽기 목록, 한 달, 한 주) 중 하나를 보여준다
 const Calendar: React.FC = () => {
-  const hasHydrated = useStore(useVerses, (state) => state._hasHydrated); // 기기에 저장된 성경 설정을 다 읽었는지
   const { currentPlan, setCurrentPlan, startCatchUp } = usePlans();
   // 밀린 날이 있으면 "오늘" 옆에 이어 읽기 버튼을 둔다. 누르면 달력 자리에 이어 읽을 말씀 목록이 나온다
   const missed = useCatchUp()?.missed ?? [];
@@ -55,9 +53,9 @@ const Calendar: React.FC = () => {
   // 처음 열면 오늘 분량을 고른다
   const { data: todaySchedules } = useSchedules(String(new Date().getFullYear()));
   useEffect(() => {
-    if (!hasHydrated || !todaySchedules) return;
+    if (!todaySchedules) return;
     setCurrentPlan(transformToPlan(new Date(), todaySchedules));
-  }, [hasHydrated, todaySchedules, setCurrentPlan]);
+  }, [todaySchedules, setCurrentPlan]);
 
   // 카드나 기록 뒤 버튼이 다른 날을 열면 달력도 그날로 옮긴다
   const currentDate = currentPlan?.date;

@@ -7,7 +7,7 @@ import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
 import { usePickedVerses } from "@/stores/pickedVerses";
 import useStore from "@/hooks/useStore";
-import useVerses from "@/stores/verses";
+import useBibleSettings from "@/stores/bibleSettings";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
@@ -47,13 +47,14 @@ const buildSpeech = (content: DailyVerseData[]) => {
 // 그날 본문. 절을 누르면 담기고, '듣기'로 소리 내어 읽는다
 const Verses = () => {
   const fontLevel = useStore(useFontLevel, (state) => state.fontLevel); // 글자 크기 클래스
-  const bible = useStore(useVerses, (state) => state.bible); // 고른 번역본
+  // 고른 번역본. 일정을 받은 뒤 브라우저에서만 그려지므로 바로 읽는다. useStore를 거치면 처음에 비어 다른 번역본을 부를 수 있다
+  const bible = useBibleSettings((state) => state.bible);
   const [showSettings, setShowSettings] = useState(false); // 성경 설정 창
   const { currentPlan } = usePlans();
 
   const { data: content = [], isLoading, isLoadingError, refetch } = useDailyVerse(
     currentPlan,
-    bible || "revised"
+    bible
   );
 
   const tts = useTTS();
@@ -102,7 +103,7 @@ const Verses = () => {
   });
   const planYear = currentPlan?.date.split("-")[0] ?? "";
   // 저장된 설정을 읽기 전에는 켜진 것으로 본다
-  const showFootprints = useStore(useVerses, (state) => state.showFootprints) !== false;
+  const showFootprints = useStore(useBibleSettings, (state) => state.showFootprints) !== false;
 
   // 올해 그날 담아 저장한 구절을 하이라이트로 가져온다. 이 기기에서 그날을 이미 만졌으면 그대로 둔다
   useEffect(() => {

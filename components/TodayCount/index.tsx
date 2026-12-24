@@ -8,7 +8,7 @@ import { fetchTodayCount } from "@/lib/records-api";
 import { formatKstTime } from "@/lib/readingRecord";
 import { getTodayMessage } from "@/lib/todayCount";
 import useUserInfo, { readKey } from "@/stores/userInfo";
-import useVerses from "@/stores/verses";
+import useBibleSettings from "@/stores/bibleSettings";
 
 // 어르신도 두 줄을 천천히 읽을 수 있는 시간
 const SHOW_MS = 7000;
@@ -16,7 +16,7 @@ const SHOW_MS = 7000;
 // 열면 화면 아래에서 잠깐 올라왔다 내려가는 하늘색 띠: 오늘 함온성을 진행한 사람 수와 한마디. 설정에서 끌 수 있다
 const TodayCount = () => {
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
-  const isOn = useVerses((state) => state.showTodayCount !== false);
+  const isOn = useBibleSettings((state) => state.showTodayCount !== false);
   const { data: count } = useQuery({
     queryKey: ["todayCount"],
     queryFn: fetchTodayCount,
