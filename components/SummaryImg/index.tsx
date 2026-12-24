@@ -1,10 +1,10 @@
 "use client";
 
-import { usePlans } from "@/stores/plan";
+import { usePlanStore } from "@/stores/planStore";
 
 // 그날 분량 요약 그림. 관리자가 일정에 그림 주소(img)를 넣은 날만 보인다
 const SummaryImg = () => {
-  const { currentPlan } = usePlans();
+  const { currentPlan } = usePlanStore();
 
   return (
     currentPlan?.img ? (

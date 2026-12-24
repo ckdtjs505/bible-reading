@@ -3,16 +3,16 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDailyVerse, type DailyVerseData } from "@/hooks/useDailyVerse";
-import { usePlans } from "@/stores/plan";
-import { usePickedVerses } from "@/stores/pickedVerses";
+import { usePlanStore } from "@/stores/planStore";
+import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 import useStore from "@/hooks/useStore";
-import useBibleSettings, { fontLevels } from "@/stores/bibleSettings";
+import useBibleSettingsStore, { fontLevels } from "@/stores/bibleSettingsStore";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfoStore from "@/stores/userInfoStore";
 import { fetchMyWords } from "@/lib/records-api";
 import { cleanBook } from "@/lib/planText";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
@@ -46,10 +46,10 @@ const buildSpeech = (content: DailyVerseData[]) => {
 // 그날 본문. 절을 누르면 담기고, '듣기'로 소리 내어 읽는다
 const Verses = () => {
   // 고른 번역본. 일정을 받은 뒤 브라우저에서만 그려지므로 바로 읽는다. useStore를 거치면 처음에 비어 다른 번역본을 부를 수 있다
-  const bible = useBibleSettings((state) => state.bible);
-  const fontLevel = useBibleSettings((state) => state.fontLevel); // 글자 크기 단계
+  const bible = useBibleSettingsStore((state) => state.bible);
+  const fontLevel = useBibleSettingsStore((state) => state.fontLevel); // 글자 크기 단계
   const [showSettings, setShowSettings] = useState(false); // 성경 설정 창
-  const { currentPlan } = usePlans();
+  const { currentPlan } = usePlanStore();
 
   const { data: content = [], isLoading, isLoadingError, refetch } = useDailyVerse(
     currentPlan,
@@ -89,11 +89,11 @@ const Verses = () => {
     }
   }, [tts.charIndex, tts.isPlaying, verseIndexMap]);
 
-  const pickedVerses = useStore(usePickedVerses, (state) => state.verses); // 날짜별로 담은 구절
-  const { addVerse, removeVerse } = usePickedVerses();
+  const pickedVerses = useStore(usePickedVersesStore, (state) => state.verses); // 날짜별로 담은 구절
+  const { addVerse, removeVerse } = usePickedVersesStore();
 
   // 서버에 저장한 내 말씀. 못 불러오면 하이라이트·발자국만 빠지고 본문은 그대로 보인다
-  const userName = useStore(useUserInfo, (state) => state.userName) || "";
+  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
   const { data: myWords } = useQuery({
     queryKey: ["myWords", userName],
     queryFn: () => fetchMyWords(userName),
@@ -101,12 +101,12 @@ const Verses = () => {
   });
   const planYear = currentPlan?.date.split("-")[0] ?? "";
   // 저장된 설정을 읽기 전에는 켜진 것으로 본다
-  const showFootprints = useStore(useBibleSettings, (state) => state.showFootprints) !== false;
+  const showFootprints = useStore(useBibleSettingsStore, (state) => state.showFootprints) !== false;
 
   // 올해 그날 담아 저장한 구절을 하이라이트로 가져온다. 이 기기에서 그날을 이미 만졌으면 그대로 둔다
   useEffect(() => {
     if (!currentPlan || !myWords) return;
-    if (usePickedVerses.getState().verses[currentPlan.date]) return;
+    if (usePickedVersesStore.getState().verses[currentPlan.date]) return;
     for (const { book, chapter, verse, content } of dayRecordVerses(myWords, planYear, currentPlan.index)) {
       addVerse(currentPlan.date, { book, chapter, verse, content });
     }

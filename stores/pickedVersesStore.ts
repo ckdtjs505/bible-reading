@@ -33,7 +33,7 @@ const dropOldVerses = (verses: VersesByDate): VersesByDate => {
 };
 
 // 날짜별로 담은 구절. 이 기기에 저장한다
-export const usePickedVerses = create<PickedVersesState>()(
+export const usePickedVersesStore = create<PickedVersesState>()(
   persist(
     (set) => ({
       verses: {},

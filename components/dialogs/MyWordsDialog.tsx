@@ -2,8 +2,8 @@
 import useStore from "@/hooks/useStore";
 import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
-import useUserInfo from "@/stores/userInfo";
-import { usePlans } from "@/stores/plan";
+import useUserInfoStore from "@/stores/userInfoStore";
+import { usePlanStore } from "@/stores/planStore";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyWords } from "@/lib/records-api";
 
@@ -11,7 +11,7 @@ import { fetchMyWords } from "@/lib/records-api";
 const MyWordsDialog: React.FC = () => {
   const { isOpen, dialogType, openDialog, closeDialog } = useDialogStore();
   const isMyWordsOpen = isOpen && dialogType === "myWords";
-  const userName = useStore(useUserInfo, (state) => state.userName) || "";
+  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
 
   const {
     data: allWords = [],
@@ -29,7 +29,7 @@ const MyWordsDialog: React.FC = () => {
   });
 
   // 열어 둔 본문의 해에 담은 말씀만 보여 준다. 본문이 없는 날이면 올해
-  const currentPlan = usePlans((state) => state.currentPlan);
+  const currentPlan = usePlanStore((state) => state.currentPlan);
   const year = currentPlan?.date.split("-")[0] ?? String(new Date().getFullYear());
   const words = allWords.filter((word) => word.year === year);
 

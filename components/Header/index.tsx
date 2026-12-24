@@ -4,13 +4,13 @@ import DayMessage from "./DayMessage";
 import useDialogStore from "@/stores/dialogStore";
 import useStore from "@/hooks/useStore";
 import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfoStore from "@/stores/userInfoStore";
 
 // 첫 화면 맨 위: 사이트 이름, 사용법, 이름 버튼(누르면 이름 창), 새 기도 알림과 고른 날(처음엔 오늘) 읽을 말씀
 const Header = () => {
   const { openDialog } = useDialogStore();
   // 저장된 이름을 읽기 전에는 undefined
-  const userName = useStore(useUserInfo, (state) => state.userName);
+  const userName = useStore(useUserInfoStore, (state) => state.userName);
   const { unseen } = useUnseenPrayers(); // 오늘 받았는데 아직 안 본 기도
 
   return (

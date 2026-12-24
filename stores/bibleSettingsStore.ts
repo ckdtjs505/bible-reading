@@ -29,7 +29,7 @@ interface BibleSettingsState {
 }
 
 // 성경 설정 창에서 고르는 값. 이 기기에 저장한다
-const useBibleSettings = create<BibleSettingsState>()(
+const useBibleSettingsStore = create<BibleSettingsState>()(
   persist(
     (): BibleSettingsState => ({
       bible: "woorimal", // 처음엔 우리말 성경
@@ -45,4 +45,4 @@ const useBibleSettings = create<BibleSettingsState>()(
     },
   ),
 );
-export default useBibleSettings;
+export default useBibleSettingsStore;

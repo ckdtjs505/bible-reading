@@ -33,7 +33,7 @@ const filterOldDrafts = (drafts: Drafts): Drafts => {
   }, {} as Drafts);
 };
 
-export const usePrayerDraft = create<PrayerDraftState>()(
+export const usePrayerDraftStore = create<PrayerDraftState>()(
   persist(
     (set) => ({
       drafts: {},

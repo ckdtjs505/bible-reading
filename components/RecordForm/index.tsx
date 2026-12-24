@@ -14,20 +14,20 @@ import { getLocalStorage, setLocalStorage } from "@/lib/localstorage";
 import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/records-api";
 import useDialogStore from "@/stores/dialogStore";
-import { usePlans } from "@/stores/plan";
-import { usePrayerDraft } from "@/stores/prayerDraft";
-import { usePickedVerses } from "@/stores/pickedVerses";
-import useUserInfo from "@/stores/userInfo";
+import { usePlanStore } from "@/stores/planStore";
+import { usePrayerDraftStore } from "@/stores/prayerDraftStore";
+import { usePickedVersesStore } from "@/stores/pickedVersesStore";
+import useUserInfoStore from "@/stores/userInfoStore";
 
 // noMessage: 담은 구절 없이 기록하려 했다
 type SaveStatus = "idle" | "saving" | "noMessage";
 
 // 그날 담은 말씀과 기도를 기록하고 카톡에 보낼 글을 복사한다
 const RecordForm = () => {
-  const { currentPlan } = usePlans();
-  const { verses: pickedVerses } = usePickedVerses(); // 날짜별로 담은 구절
+  const { currentPlan } = usePlanStore();
+  const { verses: pickedVerses } = usePickedVersesStore(); // 날짜별로 담은 구절
   const { openDialog } = useDialogStore();
-  const userName = useStore(useUserInfo, (state) => state.userName);
+  const userName = useStore(useUserInfoStore, (state) => state.userName);
   const { addRead } = useReadRecords();
   const { unseen } = useUnseenPrayers(); // '받은 기도' 옆 숫자
 
@@ -35,7 +35,7 @@ const RecordForm = () => {
   const [isShowPrayForUser, setIsShowPrayForUser] = useState(false);
   const [isShowPray, setIsShowPray] = useState(false);
   // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
-  const { drafts, setDraft } = usePrayerDraft();
+  const { drafts, setDraft } = usePrayerDraftStore();
   const { prayForUser = "", prayForName = "", pray = "" } = (currentPlan && drafts[currentPlan.date]) || {};
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle"); // 기록 버튼 상태

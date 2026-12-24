@@ -3,9 +3,9 @@ import useStore from "@/hooks/useStore";
 import { findFootprints, verseKey } from "@/lib/footprints";
 import { groupByBook } from "@/lib/recordText";
 import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
-import { usePlans } from "@/stores/plan";
-import useUserInfo from "@/stores/userInfo";
-import useBibleSettings from "@/stores/bibleSettings";
+import { usePlanStore } from "@/stores/planStore";
+import useUserInfoStore from "@/stores/userInfoStore";
+import useBibleSettingsStore from "@/stores/bibleSettingsStore";
 
 type Props = {
   verses: Parameters<typeof groupByBook>[0];
@@ -15,10 +15,10 @@ type Props = {
 
 // 본문에서 눌러 담은 구절. 아직 없으면 담는 법을 알려준다
 const MyMessage = ({ verses, isMissing }: Props) => {
-  const { currentPlan } = usePlans();
+  const { currentPlan } = usePlanStore();
   const year = currentPlan?.date.split("-")[0] ?? ""; // 분량의 해
   // 저장된 설정을 읽기 전에는 켜진 것으로 본다
-  const showShared = useStore(useBibleSettings, (state) => state.showShared) !== false;
+  const showShared = useStore(useBibleSettingsStore, (state) => state.showShared) !== false;
   // 함께 머문 말씀: 그날 분량의 절마다 담은 사람 수(3명 이상만)
   const { data: sharedVerses } = useQuery({
     queryKey: ["sharedVerse", year, currentPlan?.index],
@@ -30,8 +30,8 @@ const MyMessage = ({ verses, isMissing }: Props) => {
   const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [verseKey(v), v.count]));
 
   // 지난해 발자국: 작년에도 담았던 구절이면 그때를 알려 준다. 본문(Verses)과 같은 질의를 나눠 쓴다
-  const userName = useStore(useUserInfo, (state) => state.userName) || "";
-  const showFootprints = useStore(useBibleSettings, (state) => state.showFootprints) !== false;
+  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
+  const showFootprints = useStore(useBibleSettingsStore, (state) => state.showFootprints) !== false;
   const { data: myWords } = useQuery({
     queryKey: ["myWords", userName],
     queryFn: () => fetchMyWords(userName),

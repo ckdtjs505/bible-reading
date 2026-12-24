@@ -1,7 +1,7 @@
 import { openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 import { track } from "@/lib/analytics";
 import { formatMonthDay, nextMissed } from "@/lib/planDays";
-import { usePlans } from "@/stores/plan";
+import { usePlanStore } from "@/stores/planStore";
 
 // 기록 뒤 창에서 다음 갈 곳을 고르는 글자 버튼
 const SHEET_LINK =
@@ -9,7 +9,7 @@ const SHEET_LINK =
 
 // 기록 뒤: 이어 읽는 중이면 다음 갈 곳을 고르게 하고, 아니면 밀린 날이 있을 때 이어 읽기를 권한다
 const NextReading = ({ onClose }: { onClose: () => void }) => {
-  const { currentPlan, isCatchingUp, setCurrentPlan, startCatchUp } = usePlans();
+  const { currentPlan, isCatchingUp, setCurrentPlan, startCatchUp } = usePlanStore();
   const catchUp = useCatchUp();
   if (!currentPlan || !catchUp) return null; // 기록을 아직 못 받았으면 아무것도 권하지 않는다
 

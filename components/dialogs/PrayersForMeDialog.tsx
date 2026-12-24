@@ -7,13 +7,13 @@ import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import { formatDayHeading } from "@/lib/readingRecord";
 import { fetchPrayersForMe } from "@/lib/records-api";
 import useDialogStore from "@/stores/dialogStore";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfoStore from "@/stores/userInfoStore";
 
 // 다른 사람이 '앞사람을 위한 기도'에 내 이름을 쓰고 남긴 기도를 모아 본다
 const PrayersForMeDialog = () => {
   const { isOpen, dialogType, openDialog, closeDialog } = useDialogStore();
   const isDialogOpen = isOpen && dialogType === "prayersForMe";
-  const userName = useStore(useUserInfo, (state) => state.userName) || "";
+  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
 
   const { data: prayers = [], isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["prayersForMe", userName],

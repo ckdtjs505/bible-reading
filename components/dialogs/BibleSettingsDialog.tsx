@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { DEFAULT_THEME, themes } from "@/app/themes";
 import { DEFAULT_FONT, fonts } from "@/app/fonts";
-import useBibleSettings, { fontLevels, type Bible } from "@/stores/bibleSettings";
+import useBibleSettingsStore, { fontLevels, type Bible } from "@/stores/bibleSettingsStore";
 import { Ribbon } from "@/components/VerseMarks";
 
 type Props = {
@@ -37,7 +37,7 @@ const schemeOf = (id: string) => themes.find((t) => t.id === id)?.scheme ?? "lig
 
 // 지금 설정을 읽는다. 테마·글꼴은 layout의 스크립트가 <html>에 붙여 둔 값이다
 const readCurrent = (): Draft => {
-  const { bible, fontLevel, showShared, showFootprints, showMarks, showTodayCount } = useBibleSettings.getState();
+  const { bible, fontLevel, showShared, showFootprints, showMarks, showTodayCount } = useBibleSettingsStore.getState();
   const { dataset } = document.documentElement;
   return {
     bible,
@@ -63,7 +63,7 @@ const applyDraft = (draft: Draft, bibleLocked: boolean) => {
     localStorage.setItem("theme", draft.theme);
     localStorage.setItem("font", draft.font);
   } catch {} // 저장이 막혀도 이번 화면에는 반영된다
-  useBibleSettings.setState({
+  useBibleSettingsStore.setState({
     fontLevel: draft.fontLevel,
     showShared: draft.showShared,
     showFootprints: draft.showFootprints,

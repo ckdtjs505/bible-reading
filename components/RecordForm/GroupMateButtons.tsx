@@ -6,7 +6,7 @@ import NameInput from "./NameInput";
 import useStore from "@/hooks/useStore";
 import { formatAgo } from "@/lib/groups";
 import { fetchGroupMates } from "@/lib/records-api";
-import useUserInfo from "@/stores/userInfo";
+import useUserInfoStore from "@/stores/userInfoStore";
 
 type GroupMateButtonsProps = {
   id: string;
@@ -17,7 +17,7 @@ type GroupMateButtonsProps = {
 // 받는 사람을 조원 버튼으로 고른다. 오늘 가장 최근에 기록한 조원을 맨 앞에 '추천'으로 보여 준다
 // 추천을 미리 골라 두지는 않는다. 틀린 채로 기록하면 엉뚱한 사람에게 알림이 가기 때문이다
 const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
-  const me = useStore(useUserInfo, (state) => state.userName) || "";
+  const me = useStore(useUserInfoStore, (state) => state.userName) || "";
   const [isOtherOpen, setIsOtherOpen] = useState(false); // '다른 사람' 검색 칸을 열었는지
   const { data: mates, isError } = useQuery({
     queryKey: ["groupMates", me],

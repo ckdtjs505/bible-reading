@@ -7,7 +7,7 @@ interface PrayersSeenState {
   markSeen: (name: string) => void; // 받은 기도 창을 열면 지금 시각으로 바꾼다
 }
 
-export const usePrayersSeen = create<PrayersSeenState>()(
+export const usePrayersSeenStore = create<PrayersSeenState>()(
   persist(
     (set) => ({
       seenAt: {},

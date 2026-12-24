@@ -1,10 +1,10 @@
 "use client";
 
-import { usePlans } from "@/stores/plan";
+import { usePlanStore } from "@/stores/planStore";
 
 // 그날 해설 영상. 일정에 유튜브 영상 id(videoId)가 있는 날만 보인다
 export const YoutubeVideo = () => {
-  const { currentPlan } = usePlans();
+  const { currentPlan } = usePlanStore();
   return (
     currentPlan?.videoId && (
       <div className="p-4">

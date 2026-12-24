@@ -1,5 +1,5 @@
 import { getDailyVerse } from "@/app/actions/bible";
-import type { Bible } from "@/stores/bibleSettings";
+import type { Bible } from "@/stores/bibleSettingsStore";
 import { Plan, Verse } from "@/type/biblePlan";
 import { useQuery } from "@tanstack/react-query";
 

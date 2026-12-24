@@ -6,8 +6,8 @@ import MissedList from "./MissedList";
 import MonthView, { type CalendarLevel } from "./MonthView";
 import WeekView from "./WeekView";
 import { addDays, dateNum, firstReadDate, readKey, transformToPlan } from "@/lib/planDays";
-import { usePlans } from "@/stores/plan";
-import { useCalendarView } from "@/stores/calendarView";
+import { usePlanStore } from "@/stores/planStore";
+import { useCalendarViewStore } from "@/stores/calendarViewStore";
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useCatchUp } from "@/hooks/useCatchUp";
@@ -16,7 +16,7 @@ import { Plan } from "@/type/biblePlan";
 
 // 상태를 쥐고 세 화면(이어 읽기 목록, 한 달, 한 주) 중 하나를 보여준다
 const Calendar: React.FC = () => {
-  const { currentPlan, setCurrentPlan, startCatchUp } = usePlans();
+  const { currentPlan, setCurrentPlan, startCatchUp } = usePlanStore();
   // 밀린 날이 있으면 "오늘" 옆에 이어 읽기 버튼을 둔다. 누르면 달력 자리에 이어 읽을 말씀 목록이 나온다
   const missed = useCatchUp()?.missed ?? [];
   const [showMissed, setShowMissed] = useState(false);
@@ -24,7 +24,7 @@ const Calendar: React.FC = () => {
   const isShowingMissed = showMissed && missed.length > 0;
   const { readKeys, isLoading, isLoadingError, refetch } = useReadRecords(); // 내가 읽은 날
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
-  const { isMonth, setIsMonth } = useCalendarView();
+  const { isMonth, setIsMonth } = useCalendarViewStore();
   // 달력 제목을 누르면 연·월을 고르는 화면으로 바뀐다
   const [monthLevel, setMonthLevel] = useState<CalendarLevel>("month");
   const [selectedDate, setSelectedDate] = useState(() => new Date()); // 고른 날(동그라미 표시)

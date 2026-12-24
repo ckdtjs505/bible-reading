@@ -3,7 +3,7 @@ import ApplyBanner, { APPLY_END } from "./ApplyBanner";
 import { useSchedules } from "@/hooks/useSchedules";
 import { isHamonsungDay } from "@/lib/planDays";
 import { cleanBook, formatRange } from "@/lib/planText";
-import { usePlans } from "@/stores/plan";
+import { usePlanStore } from "@/stores/planStore";
 import { Plan } from "@/type/biblePlan";
 
 // "2026-1-5" → "1월 5일 월요일", 오늘이면 앞에 "오늘"을 붙인다
@@ -45,7 +45,7 @@ const PlanTitle = ({ plan }: { plan: Plan }) => {
 // 고른 날에 맞는 안내 하나를 보여준다. 달력이 밀리지 않게 모두 높이가 같다
 const DayMessage = () => {
   // 일정을 불러오기 전에는 undefined, 읽을 말씀이 없는 날은 null
-  const { currentPlan } = usePlans();
+  const { currentPlan } = usePlanStore();
   const { data: schedules } = useSchedules(String(new Date().getFullYear())); // 함온성 데이인지 보려고 올해 일정을 쓴다
 
   // 1) 아직 불러오는 중

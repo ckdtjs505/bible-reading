@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { usePrayerDraft } from "@/stores/prayerDraft";
-import { usePickedVerses } from "@/stores/pickedVerses";
+import { usePrayerDraftStore } from "@/stores/prayerDraftStore";
+import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 
 interface UserInfoState {
   userName: string; // 사용자가 입력한 이름. 로그인 대신 이 이름으로 사람을 구분한다
@@ -9,7 +9,7 @@ interface UserInfoState {
 }
 
 // 사용자 이름. 이 기기에 저장한다
-const useUserInfo = create<UserInfoState>()(
+const useUserInfoStore = create<UserInfoState>()(
   persist(
     (set, get) => ({
       userName: "",
@@ -19,8 +19,8 @@ const useUserInfo = create<UserInfoState>()(
         // 이름이 바뀌면 앞사람의 담은 구절과 기도 초안도 비운다. 남겨 두면 새 이름의 기록으로 저장될 수 있다.
         // 처음 이름을 넣을 때는 이름 없이 담아 둔 구절과 초안을 살린다
         if (prev) {
-          usePickedVerses.setState({ verses: {} });
-          usePrayerDraft.setState({ drafts: {} });
+          usePickedVersesStore.setState({ verses: {} });
+          usePrayerDraftStore.setState({ drafts: {} });
         }
         set({ userName });
       },
@@ -41,9 +41,9 @@ const takeNameFromHash = () => {
   if (name === undefined) return;
   history.replaceState(null, "", window.location.pathname + window.location.search);
   // 이 브라우저에 이미 이름이 있으면 그대로 둔다
-  const { userName, setUserName } = useUserInfo.getState();
+  const { userName, setUserName } = useUserInfoStore.getState();
   if (name && !userName) setUserName(name);
 };
 takeNameFromHash();
 
-export default useUserInfo;
+export default useUserInfoStore;

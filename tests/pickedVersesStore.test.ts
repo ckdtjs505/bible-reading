@@ -10,15 +10,15 @@ Object.defineProperty(globalThis, "localStorage", {
     removeItem: (key: string) => saved.delete(key),
   },
 });
-const { usePickedVerses } = await import("../stores/pickedVerses.ts");
+const { usePickedVersesStore } = await import("../stores/pickedVersesStore.ts");
 
 const DAY = 24 * 60 * 60 * 1000;
 const verse = (n: number) => ({ book: "창세기", chapter: 1, verse: n, content: `${n}절` });
-const { addVerse, removeVerse } = usePickedVerses.getState();
+const { addVerse, removeVerse } = usePickedVersesStore.getState();
 // 그날 담은 절 번호. 만진 적 없는 날은 undefined
-const picked = (date: string) => usePickedVerses.getState().verses[date]?.map((v) => v.verse);
+const picked = (date: string) => usePickedVersesStore.getState().verses[date]?.map((v) => v.verse);
 
-beforeEach(() => usePickedVerses.setState({ verses: {} }));
+beforeEach(() => usePickedVersesStore.setState({ verses: {} }));
 
 test("구절을 담고 뺀다. 같은 구절은 한 번만 담긴다", () => {
   addVerse("2026-12-1", verse(1));
@@ -38,7 +38,7 @@ test("모두 뺀 날은 다른 날 구절을 담아도 빈 목록으로 남는�
 
 test("담은 지 30일이 지난 구절은 새로 담을 때 치운다", () => {
   const old = Date.now() - 31 * DAY;
-  usePickedVerses.setState({
+  usePickedVersesStore.setState({
     verses: {
       "2026-11-1": [{ ...verse(1), createAt: old }],
       "2026-11-2": [{ ...verse(1), createAt: old }, { ...verse(2), createAt: Date.now() }],
