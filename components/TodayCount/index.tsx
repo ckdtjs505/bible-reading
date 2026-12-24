@@ -7,7 +7,7 @@ import { useSchedules } from "@/hooks/useSchedules";
 import { formatKstTime, kstDateKey } from "@/lib/date";
 import { planOnKey, readKey } from "@/lib/plan";
 import { fetchTodayCount } from "@/lib/records-api";
-import { getTodayMessage } from "@/lib/todayCount";
+import { getTodayMessage } from "./todayCount";
 import useBibleSettingsStore from "@/stores/bibleSettingsStore";
 
 // 어르신도 두 줄을 천천히 읽을 수 있는 시간

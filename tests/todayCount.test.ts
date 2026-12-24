@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getTodayMessage } from "../lib/todayCount.ts";
+import { getTodayMessage } from "../components/TodayCount/todayCount.ts";
 
 const message = (situation: Partial<Parameters<typeof getTodayMessage>[0]>) =>
   getTodayMessage({ count: 170, hasPlan: true, isRead: false, hour: 9, ...situation });

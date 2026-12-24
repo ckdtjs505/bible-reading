@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { verseKey } from "@/lib/footprints";
-import { groupMarks, type MarkGroup } from "@/lib/verseMarks";
+import { groupMarks, type MarkGroup } from "./verseMarks";
 import { usePlanStore } from "@/stores/planStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 import useBibleSettingsStore from "@/stores/bibleSettingsStore";
