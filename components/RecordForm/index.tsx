@@ -10,7 +10,6 @@ import useStore from "@/hooks/useStore";
 import { track } from "@/lib/browser/analytics";
 import { copyText } from "@/lib/browser/copyText";
 import { readKey } from "@/lib/plan";
-import { getLocalStorage, setLocalStorage } from "@/lib/browser/localStorage";
 import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/browser/api";
 import useDialogStore from "@/stores/dialogStore";
@@ -31,11 +30,8 @@ const RecordForm = () => {
   const { addRead } = useReadRecords();
   const { unseen } = useUnseenPrayers(); // '받은 기도' 옆 숫자
 
-  // 기도 두 줄을 카톡 글에 넣는지. 고른 값은 이 기기에 남아 다음 날에도 이어진다
-  const [isShowPrayForUser, setIsShowPrayForUser] = useState(false);
-  const [isShowPray, setIsShowPray] = useState(false);
-  // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
-  const { inputs, setInput } = usePrayerInputStore();
+  // 날짜별로 쓰던 기도와, 기도 두 칸을 열어 뒀는지. 이 기기에 저장돼 새로고침해도 남는다
+  const { inputs, setInput, showPrayForUser, showPray } = usePrayerInputStore();
   const { prayForUser = "", prayForName = "", pray = "" } = (currentPlan && inputs[currentPlan.date]) || {};
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle"); // 기록 버튼 상태
@@ -53,12 +49,6 @@ const RecordForm = () => {
     setToast("");
   }, [currentPlan?.index, userName]);
 
-  // 처음 그릴 때 이 기기에 저장해 둔 넣기/빼기 값을 읽는다
-  useEffect(() => {
-    setIsShowPrayForUser(getLocalStorage<boolean>("isShowPrayForUser") || false);
-    setIsShowPray(getLocalStorage<boolean>("isShowPray") || false);
-  }, []);
-
   // 읽을 말씀이 없는 날은 폼 없이 구분선만
   if (!currentPlan) return <div className="border-t border-border" />;
 
@@ -71,21 +61,9 @@ const RecordForm = () => {
     name: userName || "",
     day,
     myMessage,
-    prayForUser: isShowPrayForUser ? prayForUser : null,
-    pray: isShowPray ? pray : null,
+    prayForUser: showPrayForUser ? prayForUser : null,
+    pray: showPray ? pray : null,
   });
-
-  // 넣기를 누르면 화면 값과 기기 저장값을 함께 바꾼다
-
-  const togglePrayForUser = () => {
-    setLocalStorage("isShowPrayForUser", !isShowPrayForUser);
-    setIsShowPrayForUser(!isShowPrayForUser);
-  };
-
-  const togglePray = () => {
-    setLocalStorage("isShowPray", !isShowPray);
-    setIsShowPray(!isShowPray);
-  };
 
   // '기록하고 복사하기': 서버에 저장하고 카톡 글을 복사한 뒤 완료 창을 연다
   const save = async () => {
@@ -111,10 +89,10 @@ const RecordForm = () => {
     const copying = copyText(text);
     const saving = saveRecord({
       name: userName,
-      pray: isShowPray ? pray : "",
+      pray: showPray ? pray : "",
       myMessage,
-      prayForUser: isShowPrayForUser ? prayForUser : "",
-      prayForName: isShowPrayForUser ? prayForName : "",
+      prayForUser: showPrayForUser ? prayForUser : "",
+      prayForName: showPrayForUser ? prayForName : "",
       year: currentPlan.date.split("-")[0],
       index: currentPlan.index,
     });
@@ -142,8 +120,8 @@ const RecordForm = () => {
           <PrayerField
             id="prayForUserText"
             label="💝 앞사람을 위한 기도"
-            isOpen={isShowPrayForUser}
-            onToggle={togglePrayForUser}
+            isOpen={showPrayForUser}
+            onToggle={() => usePrayerInputStore.setState({ showPrayForUser: !showPrayForUser })}
             value={prayForUser}
             onChange={(text) => setInput(currentPlan.date, { prayForUser: text })} // 치는 대로 이 기기에 저장
             // 받는 사람 이름도 저장
@@ -187,8 +165,8 @@ const RecordForm = () => {
           <PrayerField
             id="pray"
             label="🙏 한줄기도"
-            isOpen={isShowPray}
-            onToggle={togglePray}
+            isOpen={showPray}
+            onToggle={() => usePrayerInputStore.setState({ showPray: !showPray })}
             value={pray}
             onChange={(text) => setInput(currentPlan.date, { pray: text })}
           />

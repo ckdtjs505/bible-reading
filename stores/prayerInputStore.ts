@@ -14,6 +14,9 @@ type Inputs = Record<string, PrayerInput>;
 
 interface PrayerInputState {
   inputs: Inputs;
+  // 기도 두 칸을 열어 카톡 글에 넣을지. 날짜와 상관없이 이어진다
+  showPrayForUser: boolean;
+  showPray: boolean;
   // 바뀐 칸만 넘긴다. 나머지 칸은 쓰던 대로 둔다
   setInput: (date: string, patch: Partial<Omit<PrayerInput, "updatedAt">>) => void;
 }
@@ -30,6 +33,8 @@ export const usePrayerInputStore = create<PrayerInputState>()(
   persist(
     (set) => ({
       inputs: {},
+      showPrayForUser: false,
+      showPray: false,
       setInput: (date, patch) =>
         set(({ inputs }) => {
           const input = { ...EMPTY, ...inputs[date], ...patch, updatedAt: Date.now() };

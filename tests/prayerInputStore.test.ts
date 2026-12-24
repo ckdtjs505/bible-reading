@@ -36,7 +36,10 @@ test("30일 동안 고치지 않은 글은 치우고, 받는 사람 칸이 없�
   assert.deepEqual(Object.keys(inputs()), ["2026-11-30", "2026-12-1"]);
 });
 
-test("쓴 글만 기기에 저장한다", () => {
+test("쓴 글과 기도 칸을 열어 둔 상태를 기기에 저장한다", () => {
+  usePrayerInputStore.setState({ showPray: true });
   setInput("2026-12-1", { pray: "감사" });
-  assert.deepEqual(Object.keys(JSON.parse(localStorage.getItem("prayerInput")!).state), ["inputs"]);
+  const { state } = JSON.parse(localStorage.getItem("prayerInput")!);
+  assert.equal(state.inputs["2026-12-1"].pray, "감사");
+  assert.deepEqual([state.showPray, state.showPrayForUser], [true, false]);
 });
