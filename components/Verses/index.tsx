@@ -7,7 +7,7 @@ import { usePlanStore } from "@/stores/planStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 import useStore from "@/hooks/useStore";
 import useBibleSettingsStore, { fontLevels } from "@/stores/bibleSettingsStore";
-import { useTTS } from "@/hooks/useTTS";
+import { useTTS, type SpeechChunk } from "@/hooks/useTTS";
 import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
@@ -22,14 +22,14 @@ type Bounds = { start: number; end: number };
 
 // 듣기로 읽을 글. 책 이름과 절마다 한 조각이고, verseBounds는 절이 전체 글에서 차지하는 자리다
 const buildSpeech = (content: DailyVerseData[]) => {
-  let text = "";
-  const chunks: (Bounds & { text: string })[] = [];
+  let length = 0; // 지금까지 붙인 글자 수
+  const chunks: SpeechChunk[] = [];
   const verseBounds = new Map<string, Bounds>();
   // 글 끝에 조각을 붙이고 그 조각의 자리를 돌려준다
-  const add = (chunk: string): Bounds => {
-    const bounds = { start: text.length, end: text.length + chunk.length };
-    chunks.push({ text: chunk, ...bounds });
-    text += chunk;
+  const add = (text: string): Bounds => {
+    const bounds = { start: length, end: length + text.length };
+    chunks.push({ text, ...bounds });
+    length = bounds.end;
     return bounds;
   };
 
@@ -40,7 +40,7 @@ const buildSpeech = (content: DailyVerseData[]) => {
       verseBounds.set(toVerseKey({ book, chapter, verse }), add(`${message}${isLast ? "" : " "}`));
     });
   });
-  return { text, chunks, verseBounds };
+  return { chunks, verseBounds };
 };
 
 // 그날 본문. 절을 누르면 담기고, '듣기'로 소리 내어 읽는다
@@ -154,9 +154,9 @@ const Verses = () => {
                 setShowTTS(false);
               } else {
                 if (!content || content.length === 0) return;
-                const { text, chunks, verseBounds } = buildSpeech(content);
+                const { chunks, verseBounds } = buildSpeech(content);
                 setVerseIndexMap(verseBounds);
-                if (tts.play(text, chunks)) setShowTTS(true);
+                if (tts.play(chunks)) setShowTTS(true);
               }
             }}
             title={tts.isPlaying ? "듣기 중지" : "말씀 듣기"}
