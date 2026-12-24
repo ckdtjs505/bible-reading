@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import dbConnect from "@/lib/server/db";
-import { cleanBook, formatRange } from "@/lib/plan";
+import { formatPassage } from "@/lib/plan";
 import { formatKstDate, getKstToday } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
@@ -37,8 +37,8 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
 
   // 한 분량에 여러 책이 있으면 일정 문서가 여러 개다
   const passages = new Map<string, string[]>();
-  for (const { index, book, start, end } of schedules) {
-    passages.set(index, [...(passages.get(index) ?? []), `${cleanBook(book)} ${formatRange(start, end)}`.trim()]);
+  for (const schedule of schedules) {
+    passages.set(schedule.index, [...(passages.get(schedule.index) ?? []), formatPassage(schedule)]);
   }
 
   const pageLink = "inline-flex min-h-11 items-center rounded bg-gray-100 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200";

@@ -1,5 +1,5 @@
 import type { Plan } from "@/type/biblePlan";
-import { cleanBook, formatRange } from "./plan.ts";
+import { formatPassage } from "./plan.ts";
 
 // 카카오톡 같은 곳에 링크를 붙이면 나오는 카드
 export const shareCard = {
@@ -13,9 +13,7 @@ export const shareCard = {
 export const planShareCard = (plan: Plan | null) => {
   if (!plan) return shareCard;
   const [, month, day] = plan.date.split("-");
-  const passage = plan.verseRange
-    .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim())
-    .join(", ");
+  const passage = plan.verseRange.map(formatPassage).join(", ");
   return {
     ...shareCard,
     title: `${month}월 ${day}일 말씀 · ${passage}`,
