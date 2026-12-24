@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import dbConnect from "@/lib/server/db";
-import { dateNum, formatKstDate, getKstToday, WEEKDAYS } from "@/lib/date";
+import { toComparableDate, formatKstDate, getKstToday, WEEKDAYS } from "@/lib/date";
 import { formatPassage } from "@/lib/dailyPlan";
 import { buildOverview, buildProgress, seasonYear } from "@/lib/progress";
 import ReadingRecord from "@/models/ReadingRecord";
@@ -45,7 +45,7 @@ export default async function AdminDashboard() {
       .filter((r) => r.date === date)
       .map(formatPassage)
       .join(", ");
-  const next = readings.find(({ date }) => dateNum(date) > dateNum(today)); // 다음 읽는 날
+  const next = readings.find(({ date }) => toComparableDate(date) > toComparableDate(today)); // 다음 읽는 날
   const maxCount = Math.max(1, ...recentDays.map(({ count }) => count)); // 막대 높이 기준(0으로 나누지 않게 최소 1)
 
   return (

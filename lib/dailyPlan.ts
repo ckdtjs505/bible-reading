@@ -1,5 +1,5 @@
 import type { DailyPlan, ScheduleItem } from "@/type/biblePlan";
-import { dateNum, toDateKey } from "./date.ts";
+import { toComparableDate, toDateKey } from "./date.ts";
 
 // 읽을 장을 화면에 보일 글자로 만든다: "1-3장". 장이 비어 있으면 빈칸
 export const formatRange = (start: string | number, end: string | number) => {
@@ -54,7 +54,7 @@ export const planOnDate = (date: Date, schedules: ScheduleItem[]) => planOnKey(t
 const plansByDate = (schedules: ScheduleItem[]) => {
   const map = new Map<string, DailyPlan>();
   for (const item of schedules.filter(isReading)) map.set(item.date, addItem(map.get(item.date), item));
-  return [...map.values()].sort((a, b) => dateNum(a.date) - dateNum(b.date));
+  return [...map.values()].sort((a, b) => toComparableDate(a.date) - toComparableDate(b.date));
 };
 
 // 그날 분량을 읽었는지(completed는 toReadKey 목록)
@@ -70,12 +70,12 @@ export const firstReadDate = (schedules: ScheduleItem[], completedKeys: string[]
 export const findCatchUp = (schedules: ScheduleItem[], completedKeys: string[], todayKey: string) => {
   const completed = new Set(completedKeys);
   const plans = plansByDate(schedules);
-  const today = dateNum(todayKey);
-  const todayPlan = plans.find((plan) => dateNum(plan.date) === today) ?? null;
+  const today = toComparableDate(todayKey);
+  const todayPlan = plans.find((plan) => toComparableDate(plan.date) === today) ?? null;
   const first = plans.find((plan) => isRead(plan, completed));
   const missed = first
     ? plans.filter(
-        (plan) => dateNum(plan.date) >= dateNum(first.date) && dateNum(plan.date) < today && !isRead(plan, completed),
+        (plan) => toComparableDate(plan.date) >= toComparableDate(first.date) && toComparableDate(plan.date) < today && !isRead(plan, completed),
       )
     : [];
   return { missed, todayPlan, todayRead: todayPlan ? isRead(todayPlan, completed) : false };
@@ -83,4 +83,4 @@ export const findCatchUp = (schedules: ScheduleItem[], completedKeys: string[], 
 
 // 방금 읽은 날 다음의 밀린 날, 없으면 남은 것 중 가장 이른 날
 export const nextMissed = (missed: DailyPlan[], currentDate: string) =>
-  missed.find((plan) => dateNum(plan.date) > dateNum(currentDate)) ?? missed[0] ?? null;
+  missed.find((plan) => toComparableDate(plan.date) > toComparableDate(currentDate)) ?? missed[0] ?? null;

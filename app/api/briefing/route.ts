@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing } from "@/lib/briefing";
 import dbConnect from "@/lib/server/db";
-import { dateNum, kstDateKey } from "@/lib/date";
+import { toComparableDate, toKstDateKey } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   try {
     await dbConnect();
     // 한국 시간 내일. 날짜는 0을 채우지 않은 "2026-12-24" 꼴
-    const tomorrowKey = kstDateKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
+    const tomorrowKey = toKstDateKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
     const tomorrowYear = tomorrowKey.split("-")[0];
     const [schedules, names, records] = await Promise.all([
       // 기록한 분량의 해와, 내일 일정이 있을 해(연말이면 다음 해)
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     // 여러 권을 읽는 날은 같은 날짜로 여러 줄이다
     const todayRows = schedules.filter((s) => s.date === today.date && Number(s.start) > 0);
     // 한국 시간 내일 일정이 있을 때만 말한다. 며칠 뒤 일정을 "내일"이라 부르지 않는다
-    const tomorrowRows = schedules.filter((s) => dateNum(s.date) === dateNum(tomorrowKey));
+    const tomorrowRows = schedules.filter((s) => toComparableDate(s.date) === toComparableDate(tomorrowKey));
     const next = tomorrowRows.length ? tomorrowRows : null;
 
     const facts = buildBriefingFacts({

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatDayHeading, formatKstDate, formatKstTime, getKstMidnight, kstDateKey } from "../lib/date.ts";
+import { formatDayHeading, formatKstDate, formatKstTime, getKstMidnight, toKstDateKey } from "../lib/date.ts";
 
 test("날짜: 한국 시간 자정을 기준으로 바뀐다", () => {
   assert.equal(formatKstDate(new Date("2026-01-04T14:59:59Z")), "2026. 1. 4");
@@ -29,6 +29,6 @@ test("날짜 머리말: 오늘, 어제, 다른 날, 다른 해", () => {
 });
 
 test("오늘: 한국 시간 자정에 바뀐다", () => {
-  assert.equal(kstDateKey(new Date("2026-12-07T14:59:59Z")), "2026-12-7");
-  assert.equal(kstDateKey(new Date("2026-12-07T15:00:00Z")), "2026-12-8");
+  assert.equal(toKstDateKey(new Date("2026-12-07T14:59:59Z")), "2026-12-7");
+  assert.equal(toKstDateKey(new Date("2026-12-07T15:00:00Z")), "2026-12-8");
 });

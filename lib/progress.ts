@@ -1,4 +1,4 @@
-import { dateNum } from "./date.ts";
+import { toComparableDate } from "./date.ts";
 
 // 읽는 날 하루(관리자 현황 표의 한 칸)
 export type ReadingDay = { date: string; daycount: string };
@@ -67,13 +67,13 @@ const BRIEF_DAYS = 5;
 // 새해 첫 읽는 날이 오기 전에는 지난해를 보여준다
 export const seasonYear = (readings: { year: string; date: string }[], today: string) =>
   readings
-    .filter(({ date }) => dateNum(date) <= dateNum(today))
+    .filter(({ date }) => toComparableDate(date) <= toComparableDate(today))
     .reduce((latest, { year }) => (year > latest ? year : latest), "") || today.split("-")[0];
 
 // 오늘은 아직 읽을 수 있으므로 놓친 날로 세지 않는다
 export const buildOverview = (days: ReadingDay[], members: MemberProgress[], today: string) => {
-  const todayKey = dateNum(today);
-  const keys = days.map(({ date }) => dateNum(date));
+  const todayKey = toComparableDate(today);
+  const keys = days.map(({ date }) => toComparableDate(date));
   // 날마다 읽은 사람 수
   const counts = days.map(() => 0);
   members.forEach(({ completedDays }) => completedDays.forEach((day) => counts[day]++));
@@ -83,7 +83,7 @@ export const buildOverview = (days: ReadingDay[], members: MemberProgress[], tod
   const pastDays = keys.filter((key) => key < todayKey).length; // 어제까지 읽는 날 수
   // 사람마다 마지막 기록 뒤로 놓친 날 수(missed)를 붙인다
   const withMissed = members.map((member) => {
-    const last = ended ? (keys[member.completedDays.at(-1)!] ?? 0) : dateNum(member.lastActive);
+    const last = ended ? (keys[member.completedDays.at(-1)!] ?? 0) : toComparableDate(member.lastActive);
     // 미리 읽어 둔 날은 놓친 날이 아니다
     const done = new Set(member.completedDays);
     return { ...member, missed: keys.filter((key, i) => key > last && key < todayKey && !done.has(i)).length };

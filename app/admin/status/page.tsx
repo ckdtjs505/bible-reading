@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/server/adminAuth";
 import dbConnect from "@/lib/server/db";
-import { dateNum, formatKstDate, getKstToday } from "@/lib/date";
+import { toComparableDate, formatKstDate, getKstToday } from "@/lib/date";
 import { buildProgress } from "@/lib/progress";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
@@ -34,8 +34,8 @@ export default async function AdminStatusPage({
     const { days, members } = buildProgress(readings, records, formatKstDate);
 
     // 아직 오지 않은 날은 안 읽은 날로 세지 않는다
-    const todayKey = dateNum(formatKstDate(new Date()));
-    const pastDays = days.filter(({ date }) => dateNum(date) <= todayKey);
+    const todayKey = toComparableDate(formatKstDate(new Date()));
+    const pastDays = days.filter(({ date }) => toComparableDate(date) <= todayKey);
 
     return (
         <AdminStatusClient

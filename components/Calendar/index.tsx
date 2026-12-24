@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import MissedList from "./MissedList";
 import MonthView, { type CalendarLevel } from "./MonthView";
 import WeekView from "./WeekView";
-import { addDays, dateNum } from "@/lib/date";
+import { addDays, toComparableDate } from "@/lib/date";
 import { firstReadDate, toReadKey, planOnDate } from "@/lib/dailyPlan";
 import { usePlanStore } from "@/stores/planStore";
 import { useCalendarViewStore } from "@/stores/calendarViewStore";
@@ -127,7 +127,7 @@ const Calendar: React.FC = () => {
   // 이번 달 읽는 날 가운데 처음 읽은 날 이후인 것
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
     planOnDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
-  ).filter((plan): plan is DailyPlan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
+  ).filter((plan): plan is DailyPlan => plan !== null && (!firstRead || toComparableDate(plan.date) >= toComparableDate(firstRead)));
   const monthReadCount = monthPlans.filter(({ date, index }) => readKeys.includes(toReadKey(date, index))).length;
 
   return (

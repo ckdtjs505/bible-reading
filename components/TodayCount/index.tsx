@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
-import { formatKstTime, kstDateKey } from "@/lib/date";
+import { formatKstTime, toKstDateKey } from "@/lib/date";
 import { planOnKey, toReadKey } from "@/lib/dailyPlan";
 import { fetchTodayCount } from "@/lib/browser/api";
 import { getTodayMessage } from "./todayMessage";
@@ -24,7 +24,7 @@ const TodayCount = () => {
   });
   const { readKeys, isLoading } = useReadRecords(); // 내가 오늘 읽었는지 보려고
   const now = new Date();
-  const today = kstDateKey(now);
+  const today = toKstDateKey(now);
   const { data: schedules = [] } = useSchedules(today.split("-")[0]);
 
   const isReady = isOn && count !== undefined && !isLoading; // 인원과 내 읽은 날을 받았으면 띄울 준비가 된 것

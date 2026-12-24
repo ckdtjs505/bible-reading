@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { dateNum } from "@/lib/date";
+import { toComparableDate } from "@/lib/date";
 import { groupByMonth, type MemberProgress, type ReadingDay } from "@/lib/progress";
 
 interface AdminStatusClientProps {
@@ -33,7 +33,7 @@ export default function AdminStatusClient({ year, years, days, members }: AdminS
   const months = groupByMonth(days); // 달마다 읽는 날의 위치
   // 이름 검색(대소문자 무시). 'most'는 서버가 이미 그 순서로 준다
   const shown = members.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()));
-  if (sort === "recent") shown.sort((a, b) => dateNum(b.lastActive) - dateNum(a.lastActive));
+  if (sort === "recent") shown.sort((a, b) => toComparableDate(b.lastActive) - toComparableDate(a.lastActive));
   if (sort === "name") shown.sort((a, b) => a.name.localeCompare(b.name, "ko"));
 
   return (
