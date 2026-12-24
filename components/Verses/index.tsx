@@ -94,7 +94,6 @@ const Verses = () => {
 
   // 서버에 저장한 내 말씀. 못 불러오면 하이라이트·발자국만 빠지고 본문은 그대로 보인다
   const userName = useStore(useUserInfo, (state) => state.userName) || "";
-  const pickedHydrated = usePickedVerses((state) => state._hasHydrated);
   const { data: myWords } = useQuery({
     queryKey: ["myWords", userName],
     queryFn: () => fetchMyWords(userName),
@@ -106,12 +105,12 @@ const Verses = () => {
 
   // 올해 그날 담아 저장한 구절을 하이라이트로 가져온다. 이 기기에서 그날을 이미 만졌으면 그대로 둔다
   useEffect(() => {
-    if (!currentPlan || !myWords || !pickedHydrated) return;
+    if (!currentPlan || !myWords) return;
     if (usePickedVerses.getState().verses[currentPlan.date]) return;
     for (const { book, chapter, verse, content } of dayRecordVerses(myWords, planYear, currentPlan.index)) {
       addVerse(currentPlan.date, { book, chapter, verse, content });
     }
-  }, [currentPlan, planYear, myWords, pickedHydrated, addVerse]);
+  }, [currentPlan, planYear, myWords, addVerse]);
 
   // 지난해 담았던 구절은 발자국으로
   const footprints = useMemo(

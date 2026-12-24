@@ -47,7 +47,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 - **클라이언트 상태**:
   - 서버 데이터는 TanStack Query(`components/providers/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.
   - UI와 사용자 상태는 `stores/`의 Zustand 스토어에 둔다.
-  - persist 스토어는 SSR 불일치를 피하려고 `hooks/useStore.ts` 헬퍼나 `_hasHydrated` 플래그를 쓴다.
+  - persist 스토어 값을 서버에서도 그려지는 화면에서 읽을 때는 SSR 불일치를 피하려고 `hooks/useStore.ts`를 거친다. 일정을 받은 뒤 브라우저에서만 그려지는 조각은 스토어를 바로 읽어도 된다.
 - **홈 화면**(`app/page.tsx`)은 클라이언트 페이지 하나로, 달력·영상·요약 이미지·본문·기록 폼·다이얼로그를 이어 붙인다.
   - 카카오톡 같은 로봇이 `/`를 읽어 가면 `next.config.ts`가 `/share`로 돌려, 공유 카드(OG)에 그날 말씀을 넣는다(`lib/shareCard.ts`). 사람은 미리 만든 홈 화면을 본다.
 - **관리자**(`/admin`, 일정 편집):
