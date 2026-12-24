@@ -25,19 +25,6 @@ const EMPTY = { pray: "", prayForUser: "", prayForName: "" };
 const isWorthKeeping = ({ pray, prayForUser, prayForName, updatedAt }: PrayerInput) =>
   Date.now() - updatedAt <= THIRTY_DAYS && Boolean(pray || prayForUser || prayForName);
 
-// 예전 이름(prayerDraft)으로 저장된 글을 새 이름으로 옮긴다. 스토어가 저장값을 읽기 전에 불러야 한다.
-// shortcut: 글은 30일만 남으므로 2027년 2월부터는 이 함수를 지워도 된다
-const moveOldDrafts = () => {
-  try {
-    const old = localStorage.getItem("prayerDraft");
-    if (!old) return;
-    const inputs = JSON.parse(old).state.drafts ?? {};
-    localStorage.setItem("prayerInput", JSON.stringify({ state: { inputs }, version: 0 }));
-    localStorage.removeItem("prayerDraft");
-  } catch {} // 서버이거나 저장소가 막혀 있으면 옮길 글도 없다
-};
-moveOldDrafts();
-
 // 날짜별로 쓰던 기도. 기록하기 전까지 이 기기에만 저장한다
 export const usePrayerInputStore = create<PrayerInputState>()(
   persist(
