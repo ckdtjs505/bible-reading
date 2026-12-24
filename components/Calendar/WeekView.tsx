@@ -1,13 +1,13 @@
-import { formatPlan, isHamonsungDay, planOnDate } from "@/lib/plan";
+import { formatPlan, isHamonsungDay, planOnDate } from "@/lib/dailyPlan";
 import { addDays, formatMonthDay, toDateKey, WEEKDAYS } from "@/lib/date";
-import { Plan, ScheduleItem } from "@/type/biblePlan";
+import { DailyPlan, ScheduleItem } from "@/type/biblePlan";
 
 type Props = {
   schedules: ScheduleItem[];
   selectedDate: Date;
   // 보여줄 주의 일요일
   weekStart: Date;
-  getDayClassName: (date: Date, plan: Plan | null) => string;
+  getDayClassName: (date: Date, plan: DailyPlan | null) => string;
   onSelect: (date: Date) => void;
   onMove: (days: number) => void;
 };

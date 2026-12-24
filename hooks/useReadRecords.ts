@@ -1,16 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
-import { readKey } from "@/lib/plan";
+import { toReadKey } from "@/lib/dailyPlan";
 import { fetchReadIndexes } from "@/lib/browser/api";
 import { useUserNameStore } from "@/stores/userNameStore";
 
 // 달력을 넘겨 보는 작년·내년 기록도 함께 불러온다.
-// 해마다 분량 번호가 겹치므로 "해-번호"(readKey) 모양으로 합친다
+// 해마다 분량 번호가 겹치므로 "해-번호"(toReadKey) 모양으로 합친다
 const fetchReadKeys = async (userName: string) => {
   const thisYear = new Date().getFullYear();
   const years = [thisYear - 1, thisYear, thisYear + 1].map(String);
   const lists = await Promise.all(years.map((year) => fetchReadIndexes(userName, year)));
-  return lists.flatMap((indexes, i) => indexes.map((index) => readKey(years[i], index)));
+  return lists.flatMap((indexes, i) => indexes.map((index) => toReadKey(years[i], index)));
 };
 
 // 내가 읽은 분량을 서버에서 받는다. 이름이 없으면 부르지 않고 빈 목록이다

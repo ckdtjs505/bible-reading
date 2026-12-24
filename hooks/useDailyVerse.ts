@@ -1,6 +1,6 @@
 import { getDailyVerse } from "@/app/actions/bible";
 import type { Bible } from "@/stores/bibleSettingsStore";
-import { Plan, Verse } from "@/type/biblePlan";
+import { DailyPlan, Verse } from "@/type/biblePlan";
 import { useQuery } from "@tanstack/react-query";
 
 // 책 한 권 분량의 본문
@@ -11,7 +11,7 @@ export interface DailyVerseData {
 
 // 그날 분량의 본문을 고른 번역본으로 가져온다. 여러 권이면 책마다 하나씩 받아 순서대로 묶는다
 export const useDailyVerse = (
-    currentPlan: Plan | null | undefined,
+    currentPlan: DailyPlan | null | undefined,
     bible: Bible
 ) => {
     return useQuery({

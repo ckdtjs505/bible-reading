@@ -9,7 +9,7 @@ import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import useStore from "@/hooks/useStore";
 import { track } from "@/lib/browser/analytics";
 import { copyText } from "@/lib/browser/copyText";
-import { readKey } from "@/lib/plan";
+import { toReadKey } from "@/lib/dailyPlan";
 import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/browser/api";
 import { useDialogStore } from "@/stores/dialogStore";
@@ -105,7 +105,7 @@ const RecordForm = () => {
       setToast("기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.");
       return;
     }
-    await addRead(readKey(currentPlan.date, currentPlan.index)); // 달력에 바로 읽음 표시
+    await addRead(toReadKey(currentPlan.date, currentPlan.index)); // 달력에 바로 읽음 표시
     track({ name: "record_saved" });
     // 완료 창을 연다. 복사 성공 여부에 따라 안내가 달라진다
     setCopyResult(copied.status === "fulfilled" ? "copied" : "failed");

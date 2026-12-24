@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
 import { formatKstTime, kstDateKey } from "@/lib/date";
-import { planOnKey, readKey } from "@/lib/plan";
+import { planOnKey, toReadKey } from "@/lib/dailyPlan";
 import { fetchTodayCount } from "@/lib/browser/api";
 import { getTodayMessage } from "./todayMessage";
 import { useBibleSettingsStore } from "@/stores/bibleSettingsStore";
@@ -48,7 +48,7 @@ const TodayCount = () => {
       : getTodayMessage({
           count,
           hasPlan: plan !== null,
-          isRead: plan !== null && readKeys.includes(readKey(plan.date, plan.index)),
+          isRead: plan !== null && readKeys.includes(toReadKey(plan.date, plan.index)),
           hour: Number(formatKstTime(now).slice(0, 2)),
         });
 

@@ -1,5 +1,5 @@
-import type { Plan } from "@/type/biblePlan";
-import { formatPassage } from "./plan.ts";
+import type { DailyPlan } from "@/type/biblePlan";
+import { formatPassage } from "./dailyPlan.ts";
 
 // 카카오톡 같은 곳에 링크를 붙이면 나오는 카드
 export const shareCard = {
@@ -10,7 +10,7 @@ export const shareCard = {
 };
 
 // 카드는 대화방에 계속 남으므로 "오늘" 대신 날짜를 적는다. 읽을 말씀이 없는 날은 기본 카드
-export const planShareCard = (plan: Plan | null) => {
+export const planShareCard = (plan: DailyPlan | null) => {
   if (!plan) return shareCard;
   const [, month, day] = plan.date.split("-");
   const passage = plan.verseRange.map(formatPassage).join(", ");

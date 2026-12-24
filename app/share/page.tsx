@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import dbConnect from "@/lib/server/db";
 import { kstDateKey } from "@/lib/date";
-import { planOnKey } from "@/lib/plan";
+import { planOnKey } from "@/lib/dailyPlan";
 import { planShareCard, shareCard } from "@/lib/shareCard";
 import Schedule from "@/models/Schedule";
 import type { ScheduleItem } from "@/type/biblePlan";

@@ -1,7 +1,7 @@
 import { openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
 import { track } from "@/lib/browser/analytics";
 import { formatMonthDay } from "@/lib/date";
-import { nextMissed } from "@/lib/plan";
+import { nextMissed } from "@/lib/dailyPlan";
 import { usePlanStore } from "@/stores/planStore";
 
 // 기록 뒤 창에서 다음 갈 곳을 고르는 글자 버튼

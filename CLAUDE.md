@@ -43,7 +43,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
 ### 그 밖의 코드
 
 - **컴포넌트 폴더**: `app/page.tsx`에 놓이는 조각은 `components/<이름>/index.tsx`로 둔다. 그 조각에서만 쓰는 컴포넌트는 같은 폴더에, 여럿이 쓰는 것(`LoadError`)은 `components/` 바로 아래에 둔다. 다이얼로그와 그 틀(`Modal`)은 `components/dialogs/`에, 프로바이더는 `components/providers/`에 모은다.
-- **`lib/` 폴더**: 어디서 도는 코드인지로 나눈다. DB를 쓰거나 서버에서만 도는 것은 `lib/server/`, 브라우저 기능을 쓰거나 화면에서 API를 부르는 것은 `lib/browser/`, 어디서나 쓰는 계산은 `lib/` 바로 아래에 둔다. 날짜 계산은 `lib/date.ts`, 하루 분량은 `lib/plan.ts`에 모은다. 컴포넌트 하나만 쓰는 계산은 그 컴포넌트 폴더에 둔다. 화면 코드에서 `lib/server/`는 타입만 import한다.
+- **`lib/` 폴더**: 어디서 도는 코드인지로 나눈다. DB를 쓰거나 서버에서만 도는 것은 `lib/server/`, 브라우저 기능을 쓰거나 화면에서 API를 부르는 것은 `lib/browser/`, 어디서나 쓰는 계산은 `lib/` 바로 아래에 둔다. 날짜 계산은 `lib/date.ts`, 하루 분량은 `lib/dailyPlan.ts`에 모은다. 컴포넌트 하나만 쓰는 계산은 그 컴포넌트 폴더에 둔다. 화면 코드에서 `lib/server/`는 타입만 import한다.
 - **성경 본문**은 `constants/`에 큰 정적 배열로 들어 있다(번역본 3개: 우리말 `woorimalBible.ts`, 개역개정 `revisedBible.ts`, 새한글 `newHangulBible.ts`). 서버 액션 `app/actions/bible.ts`(`getDailyVerse`)가 책 번호와 장 범위로 골라낸다. 이 상수를 클라이언트 컴포넌트에서 import하지 않는다.
 - **클라이언트 상태**:
   - 서버 데이터는 TanStack Query(`components/providers/QueryProvider.tsx`, `hooks/useSchedules.ts` → `/api/schedule?year=`)로 가져온다.

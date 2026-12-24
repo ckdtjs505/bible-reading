@@ -1,6 +1,6 @@
 import { Calendar as RCalendar } from "react-calendar";
-import { isHamonsungDay, planOnDate } from "@/lib/plan";
-import { Plan, ScheduleItem } from "@/type/biblePlan";
+import { isHamonsungDay, planOnDate } from "@/lib/dailyPlan";
+import { DailyPlan, ScheduleItem } from "@/type/biblePlan";
 
 // month면 날짜를, year 등이면 연·월을 고르는 화면이다
 export type CalendarLevel = React.ComponentProps<typeof RCalendar>["view"];
@@ -11,7 +11,7 @@ type Props = {
   // 이 날짜가 든 달을 보여준다
   anchorDate: Date;
   level: CalendarLevel;
-  getDayClassName: (date: Date, plan: Plan | null) => string;
+  getDayClassName: (date: Date, plan: DailyPlan | null) => string;
   onSelect: (date: Date) => void;
   onMove: (date: Date) => void;
   onLevelChange: (level: CalendarLevel) => void;

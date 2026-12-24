@@ -6,14 +6,14 @@ import MissedList from "./MissedList";
 import MonthView, { type CalendarLevel } from "./MonthView";
 import WeekView from "./WeekView";
 import { addDays, dateNum } from "@/lib/date";
-import { firstReadDate, readKey, planOnDate } from "@/lib/plan";
+import { firstReadDate, toReadKey, planOnDate } from "@/lib/dailyPlan";
 import { usePlanStore } from "@/stores/planStore";
 import { useCalendarViewStore } from "@/stores/calendarViewStore";
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useCatchUp } from "@/hooks/useCatchUp";
 import { track } from "@/lib/browser/analytics";
-import { Plan } from "@/type/biblePlan";
+import { DailyPlan } from "@/type/biblePlan";
 
 // 상태를 쥐고 세 화면(이어 읽기 목록, 한 달, 한 주) 중 하나를 보여준다
 const Calendar: React.FC = () => {
@@ -80,7 +80,7 @@ const Calendar: React.FC = () => {
   };
 
   // 목록에서 고르면 이어 읽기로 열어, 기록 뒤 '다음 말씀 읽기'가 나오게 한다
-  const readMissed = (plan: Plan, date: Date) => {
+  const readMissed = (plan: DailyPlan, date: Date) => {
     setSelectedDate(date);
     startCatchUp(plan);
   };
@@ -111,12 +111,12 @@ const Calendar: React.FC = () => {
   };
 
   // 날짜 칸에 붙일 클래스(Calendar.css에서 색을 정한다): 일·토요일, 말씀 없는 날, 읽은 날
-  const getDayClassName = (date: Date, plan: Plan | null) =>
+  const getDayClassName = (date: Date, plan: DailyPlan | null) =>
     [
       date.getDay() === 0 && "sunday",
       date.getDay() === 6 && "saturday",
       !plan && "no-plan",
-      plan && readKeys.includes(readKey(plan.date, plan.index)) && "read",
+      plan && readKeys.includes(toReadKey(plan.date, plan.index)) && "read",
     ]
       .filter(Boolean)
       .join(" ");
@@ -127,8 +127,8 @@ const Calendar: React.FC = () => {
   // 이번 달 읽는 날 가운데 처음 읽은 날 이후인 것
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
     planOnDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
-  ).filter((plan): plan is Plan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
-  const monthReadCount = monthPlans.filter(({ date, index }) => readKeys.includes(readKey(date, index))).length;
+  ).filter((plan): plan is DailyPlan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
+  const monthReadCount = monthPlans.filter(({ date, index }) => readKeys.includes(toReadKey(date, index))).length;
 
   return (
     <section className="border-b border-border px-3 pb-3" aria-label="읽기 일정">

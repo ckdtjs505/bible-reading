@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findCatchUp, firstReadDate, isHamonsungDay, nextMissed, planOnKey } from "../lib/plan.ts";
+import { findCatchUp, firstReadDate, isHamonsungDay, nextMissed, planOnKey } from "../lib/dailyPlan.ts";
 
 const row = (index: string, date: string, book = "창세기") => ({
   index, daycount: index, date, lang: "", book, start: "1", end: "2", img: "", videoId: "",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import dbConnect from "@/lib/server/db";
 import { dateNum, formatKstDate, getKstToday, WEEKDAYS } from "@/lib/date";
-import { formatPassage } from "@/lib/plan";
+import { formatPassage } from "@/lib/dailyPlan";
 import { buildOverview, buildProgress, seasonYear } from "@/lib/progress";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";

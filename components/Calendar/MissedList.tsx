@@ -1,13 +1,13 @@
-import { formatPlan } from "@/lib/plan";
+import { formatPlan } from "@/lib/dailyPlan";
 import { WEEKDAYS } from "@/lib/date";
-import { Plan } from "@/type/biblePlan";
+import { DailyPlan } from "@/type/biblePlan";
 
 type Props = {
-  missed: Plan[];
+  missed: DailyPlan[];
   // 지금 본문에 열려 있는 날
   currentDate?: string;
-  getDayClassName: (date: Date, plan: Plan | null) => string;
-  onSelect: (plan: Plan, date: Date) => void;
+  getDayClassName: (date: Date, plan: DailyPlan | null) => string;
+  onSelect: (plan: DailyPlan, date: Date) => void;
 };
 
 // 달력 자리에 나오는 "이어 읽을 말씀" 목록

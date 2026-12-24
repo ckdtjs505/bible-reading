@@ -1,9 +1,9 @@
 import { Fragment } from "react";
 import ApplyBanner, { APPLY_END } from "./ApplyBanner";
 import { useSchedules } from "@/hooks/useSchedules";
-import { cleanBook, formatRange, isHamonsungDay } from "@/lib/plan";
+import { cleanBook, formatRange, isHamonsungDay } from "@/lib/dailyPlan";
 import { usePlanStore } from "@/stores/planStore";
-import { Plan } from "@/type/biblePlan";
+import { DailyPlan } from "@/type/biblePlan";
 
 // "2026-1-5" → "1월 5일 월요일", 오늘이면 앞에 "오늘"을 붙인다
 const formatPlanDate = (planDate: string) => {
@@ -18,7 +18,7 @@ const formatPlanDate = (planDate: string) => {
 };
 
 // 날짜와 읽을 본문
-const PlanTitle = ({ plan }: { plan: Plan }) => {
+const PlanTitle = ({ plan }: { plan: DailyPlan }) => {
   // 여러 권인 날은 글자를 줄여, 한 권인 날과 같은 높이에 담는다
   const textSize = plan.verseRange.length > 1 ? "text-lg" : "text-[1.75rem]";
   return (

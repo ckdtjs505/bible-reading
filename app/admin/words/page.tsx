@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import dbConnect from "@/lib/server/db";
-import { formatPassage } from "@/lib/plan";
+import { formatPassage } from "@/lib/dailyPlan";
 import { formatKstDate, getKstToday } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
