@@ -13,7 +13,7 @@ import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
 import useUserNameStore from "@/stores/userNameStore";
-import { fetchMyWords } from "@/lib/records-api";
+import { fetchMyWords } from "@/lib/browser/api";
 import { cleanBook } from "@/lib/plan";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
 

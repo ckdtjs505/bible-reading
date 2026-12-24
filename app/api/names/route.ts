@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/db";
+import dbConnect from "@/lib/server/db";
 import { orderGroupMates } from "@/lib/groups";
 import { getKstMidnight, getKstToday } from "@/lib/date";
-import { namePrefixPattern } from "@/lib/recordInput";
+import { namePrefixPattern } from "@/lib/server/recordInput";
 import Member from "@/models/Member";
 import ReadingRecord from "@/models/ReadingRecord";
 

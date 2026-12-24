@@ -1,7 +1,7 @@
-import { requireAdmin } from "@/lib/adminAuth";
-import dbConnect from "@/lib/db";
+import { requireAdmin } from "@/lib/server/adminAuth";
+import dbConnect from "@/lib/server/db";
 import { dateNum, formatKstDate, getKstToday } from "@/lib/date";
-import { buildProgress } from "@/lib/readingProgress";
+import { buildProgress } from "@/lib/progress";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 import AdminStatusClient from "./status-client";

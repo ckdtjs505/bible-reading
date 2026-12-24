@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/adminAuth";
-import dbConnect from "@/lib/db";
+import { requireAdmin } from "@/lib/server/adminAuth";
+import dbConnect from "@/lib/server/db";
 import { formatKstDate, formatKstTime, getKstToday } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 import RecordsClient from "./records-client";

@@ -1,7 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { CloseButton } from "@/components/dialogs/Modal";
-import { track } from "@/lib/analytics";
-import { copyText } from "@/lib/copyText";
+import { track } from "@/lib/browser/analytics";
+import { copyText } from "@/lib/browser/copyText";
 import Briefing, { type BriefingInput } from "./Briefing";
 import NextReading from "./NextReading";
 

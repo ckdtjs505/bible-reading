@@ -1,4 +1,4 @@
-import type { RecordInput } from "@/lib/recordInput";
+import type { RecordInput } from "@/lib/server/recordInput";
 import type { SharedVerse } from "@/lib/footprints";
 import type { GroupMate } from "@/lib/groups";
 

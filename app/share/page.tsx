@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
-import dbConnect from "@/lib/db";
+import dbConnect from "@/lib/server/db";
 import { kstDateKey } from "@/lib/date";
 import { planOnKey } from "@/lib/plan";
 import { planShareCard, shareCard } from "@/lib/shareCard";

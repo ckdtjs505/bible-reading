@@ -5,7 +5,7 @@ import Modal from "./Modal";
 import useStore from "@/hooks/useStore";
 import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import { formatDayHeading } from "@/lib/date";
-import { fetchPrayersForMe } from "@/lib/records-api";
+import { fetchPrayersForMe } from "@/lib/browser/api";
 import useDialogStore from "@/stores/dialogStore";
 import useUserNameStore from "@/stores/userNameStore";
 

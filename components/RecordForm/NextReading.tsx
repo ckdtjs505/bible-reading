@@ -1,5 +1,5 @@
 import { openPlanAndScroll, useCatchUp } from "@/hooks/useCatchUp";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/browser/analytics";
 import { formatMonthDay } from "@/lib/date";
 import { nextMissed } from "@/lib/plan";
 import { usePlanStore } from "@/stores/planStore";

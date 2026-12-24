@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdmin, ADMIN_COOKIE } from '@/lib/adminAuth';
-import dbConnect from '@/lib/db';
+import { isAdmin, ADMIN_COOKIE } from '@/lib/server/adminAuth';
+import dbConnect from '@/lib/server/db';
 import Schedule from '@/models/Schedule';
 
 // 관리자 토큰이 없거나 맞지 않을 때의 응답

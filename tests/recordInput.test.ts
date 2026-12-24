@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { namePrefixPattern, parseRecordInput } from "../lib/recordInput.ts";
+import { namePrefixPattern, parseRecordInput } from "../lib/server/recordInput.ts";
 
 const input = { name: " 홍길동 ", year: "2026", index: "5", myMessage: "말씀" };
 

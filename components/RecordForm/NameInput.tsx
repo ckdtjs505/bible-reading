@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
-import { fetchNames } from "@/lib/records-api";
+import { fetchNames } from "@/lib/browser/api";
 import useUserNameStore from "@/stores/userNameStore";
 
 type NameInputProps = {

@@ -1,6 +1,6 @@
 
 import { Suspense } from 'react';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/server/adminAuth';
 import ScheduleContent from './content';
 
 export const dynamic = 'force-dynamic'; // 미리 만들어 두지 않고 열 때마다 그린다

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
 import { getKstMidnight } from "@/lib/date";
-import { fetchPrayersForMe } from "@/lib/records-api";
+import { fetchPrayersForMe } from "@/lib/browser/api";
 import { usePrayersSeenStore } from "@/stores/prayersSeenStore";
 import useUserNameStore from "@/stores/userNameStore";
 

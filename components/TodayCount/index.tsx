@@ -6,7 +6,7 @@ import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
 import { formatKstTime, kstDateKey } from "@/lib/date";
 import { planOnKey, readKey } from "@/lib/plan";
-import { fetchTodayCount } from "@/lib/records-api";
+import { fetchTodayCount } from "@/lib/browser/api";
 import { getTodayMessage } from "./todayCount";
 import useBibleSettingsStore from "@/stores/bibleSettingsStore";
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { splitSentences } from "@/lib/briefing";
-import { fetchBriefing } from "@/lib/records-api";
+import { fetchBriefing } from "@/lib/browser/api";
 
 export type BriefingInput = { year: string; index: string; myMessage: string };
 

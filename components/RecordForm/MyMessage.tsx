@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
 import { findFootprints, verseKey } from "@/lib/footprints";
 import { groupByBook } from "@/lib/recordText";
-import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
+import { fetchMyWords, fetchSharedVerses } from "@/lib/browser/api";
 import { usePlanStore } from "@/stores/planStore";
 import useUserNameStore from "@/stores/userNameStore";
 import useBibleSettingsStore from "@/stores/bibleSettingsStore";

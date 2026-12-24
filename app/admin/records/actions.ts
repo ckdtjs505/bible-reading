@@ -2,7 +2,7 @@
 
 import { isValidObjectId } from "mongoose";
 import { cookies } from "next/headers";
-import { ADMIN_COOKIE, isAdmin } from "@/lib/adminAuth";
+import { ADMIN_COOKIE, isAdmin } from "@/lib/server/adminAuth";
 import ReadingRecord from "@/models/ReadingRecord";
 
 // 관리자만 기록 한 줄을 지운다. 지운 기록은 되살릴 수 없다.

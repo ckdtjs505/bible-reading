@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import dbConnect from '@/lib/db';
+import dbConnect from '@/lib/server/db';
 import Admin from '@/models/Admin';
 
 // 관리자 로그인 토큰을 담는 쿠키 이름

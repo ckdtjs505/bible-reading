@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/db';
+import dbConnect from '@/lib/server/db';
 import Admin from '@/models/Admin';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { ADMIN_COOKIE, SESSION_SECONDS } from '@/lib/adminAuth';
+import { ADMIN_COOKIE, SESSION_SECONDS } from '@/lib/server/adminAuth';
 
 // 관리자 로그인: 아이디·비밀번호가 맞으면 무작위 토큰을 쿠키에 심고 DB에도 남긴다
 export async function POST(request: Request) {

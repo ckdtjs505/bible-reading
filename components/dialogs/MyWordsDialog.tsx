@@ -5,7 +5,7 @@ import useDialogStore from "@/stores/dialogStore";
 import useUserNameStore from "@/stores/userNameStore";
 import { usePlanStore } from "@/stores/planStore";
 import { useQuery } from "@tanstack/react-query";
-import { fetchMyWords } from "@/lib/records-api";
+import { fetchMyWords } from "@/lib/browser/api";
 
 // '내 말씀 모아보기' 창: 그해 기록에 담은 말씀을 일차별로 보여 준다
 const MyWordsDialog: React.FC = () => {

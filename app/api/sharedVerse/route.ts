@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/db";
+import dbConnect from "@/lib/server/db";
 import { countSharedVerses } from "@/lib/footprints";
 import ReadingRecord from "@/models/ReadingRecord";
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/db";
-import { parseRecordInput } from "@/lib/recordInput";
+import dbConnect from "@/lib/server/db";
+import { parseRecordInput } from "@/lib/server/recordInput";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 

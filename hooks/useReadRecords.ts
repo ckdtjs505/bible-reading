@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
 import { readKey } from "@/lib/plan";
-import { getReadIndexes } from "@/lib/records-api";
+import { getReadIndexes } from "@/lib/browser/api";
 import useUserNameStore from "@/stores/userNameStore";
 
 // 달력을 넘겨 보는 작년·내년 기록도 함께 불러온다.

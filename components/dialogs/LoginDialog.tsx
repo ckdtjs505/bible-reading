@@ -4,7 +4,7 @@ import useStore from "@/hooks/useStore";
 import { FormEvent, useEffect, useState } from "react";
 import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/browser/analytics";
 
 // 이름을 넣거나 바꾸는 창. 로그인은 없고 이 이름으로만 기록을 구분한다
 const LoginDialog: React.FC = () => {

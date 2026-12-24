@@ -12,7 +12,7 @@ import { useCalendarViewStore } from "@/stores/calendarViewStore";
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useCatchUp } from "@/hooks/useCatchUp";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/browser/analytics";
 import { Plan } from "@/type/biblePlan";
 
 // 상태를 쥐고 세 화면(이어 읽기 목록, 한 달, 한 주) 중 하나를 보여준다

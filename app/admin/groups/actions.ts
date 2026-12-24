@@ -1,8 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { ADMIN_COOKIE, isAdmin } from "@/lib/adminAuth";
-import dbConnect from "@/lib/db";
+import { ADMIN_COOKIE, isAdmin } from "@/lib/server/adminAuth";
+import dbConnect from "@/lib/server/db";
 import { parseRoster } from "@/lib/groups";
 import Member from "@/models/Member";
 

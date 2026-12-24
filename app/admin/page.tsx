@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/adminAuth";
-import dbConnect from "@/lib/db";
+import { requireAdmin } from "@/lib/server/adminAuth";
+import dbConnect from "@/lib/server/db";
 import { dateNum, formatKstDate, getKstToday } from "@/lib/date";
 import { cleanBook, formatRange } from "@/lib/plan";
-import { buildOverview, buildProgress, seasonYear } from "@/lib/readingProgress";
+import { buildOverview, buildProgress, seasonYear } from "@/lib/progress";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 
@@ -34,7 +34,7 @@ export default async function AdminDashboard() {
     .sort((a, b) => Number(a.year) - Number(b.year) || Number(a.index) - Number(b.index));
   const year = seasonYear(readings, today); // 화면에 보일 해
   const records = await ReadingRecord.find({ year }).select("name index recordedAt").lean();
-  // 사람별 진도를 만들고, 그것으로 첫 화면 숫자들을 계산한다(lib/readingProgress.ts)
+  // 사람별 진도를 만들고, 그것으로 첫 화면 숫자들을 계산한다(lib/progress.ts)
   const { days, members } = buildProgress(readings.filter((r) => r.year === year), records, formatKstDate);
   const { ended, recentDays, todayCount, waiting, readingCount, stopped, restingCount, briefCount, perfectCount } =
     buildOverview(days, members, today);

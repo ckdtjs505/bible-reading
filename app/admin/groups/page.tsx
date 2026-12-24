@@ -1,5 +1,5 @@
-import { requireAdmin } from "@/lib/adminAuth";
-import dbConnect from "@/lib/db";
+import { requireAdmin } from "@/lib/server/adminAuth";
+import dbConnect from "@/lib/server/db";
 import { findNameMismatches } from "@/lib/groups";
 import { getKstToday } from "@/lib/date";
 import Member from "@/models/Member";

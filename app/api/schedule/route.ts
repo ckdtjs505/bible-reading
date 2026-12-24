@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/db';
+import dbConnect from '@/lib/server/db';
 import Schedule from '@/models/Schedule';
 
 // 읽기 일정(?year=2026). 해를 빼면 모든 해. 누구나 볼 수 있다

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildOverview, buildProgress, groupByMonth, seasonYear } from "../lib/readingProgress.ts";
+import { buildOverview, buildProgress, groupByMonth, seasonYear } from "../lib/progress.ts";
 
 test("진행: 다시 시작한 1일차는 따로, 여러 권 읽는 날은 하루로 센다", () => {
   const schedules = [

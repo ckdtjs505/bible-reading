@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import NameInput from "./NameInput";
 import useStore from "@/hooks/useStore";
 import { formatAgo } from "@/lib/groups";
-import { fetchGroupMates } from "@/lib/records-api";
+import { fetchGroupMates } from "@/lib/browser/api";
 import useUserNameStore from "@/stores/userNameStore";
 
 type GroupMateButtonsProps = {
