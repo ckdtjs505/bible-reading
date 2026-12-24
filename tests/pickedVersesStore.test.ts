@@ -1,16 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-
-// Node에는 localStorage가 없어 가짜를 둔다. 스토어가 만들어질 때 읽으므로 그 전에 넣고 불러온다
-const saved = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", {
-  value: {
-    getItem: (key: string) => saved.get(key) ?? null,
-    setItem: (key: string, value: string) => saved.set(key, value),
-    removeItem: (key: string) => saved.delete(key),
-  },
-});
-const { usePickedVersesStore } = await import("../stores/pickedVersesStore.ts");
+import "./fakeLocalStorage.ts";
+import { usePickedVersesStore } from "../stores/pickedVersesStore.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 const verse = (n: number) => ({ book: "창세기", chapter: 1, verse: n, content: `${n}절` });
