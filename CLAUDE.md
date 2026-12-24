@@ -37,7 +37,7 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
    - 기록 완료 창의 "오늘 함온성 소식"은 `/api/briefing`이 숫자를 세고(`lib/briefing.ts`) Google Gemini(`GEMINI_MODEL`, 기본 `gemini-3.5-flash-lite`)가 문장만 쓴다. 담은 구절(성경 본문)으로 오늘 해 볼 한마디도 권한다. 이름과 기도 글은 받지도 보내지도 않는다. `GEMINI_API_KEY`가 없거나 5초 안에 못 쓰면 정해진 문장을 쓴다.
    - `daycount`는 한 해 안에서도 1부터 다시 시작하므로 분량은 `year`와 `index`로 구분한다.
    - 사용자 인증은 없다. 멤버는 입력한 이름(앞뒤 공백 제거)으로만 구분하고, 이름은 `stores/userNameStore.ts`에 저장된다.
-   - 쓰던 기도는 기록하기 전까지 이 기기에만 날짜별로 둔다(`stores/prayerDraftStore.ts`, 30일). 이름을 바꾸면 비운다.
+   - 쓰던 기도는 기록하기 전까지 이 기기에만 날짜별로 둔다(`stores/prayerInputStore.ts`, 30일). 이름을 바꾸면 비운다.
    - 백업은 `scripts/export-records.ts`로 한다.
 
 ### 그 밖의 코드

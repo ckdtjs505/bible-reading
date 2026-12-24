@@ -33,7 +33,7 @@ const GroupMateButtons = ({ id, value, onChange }: GroupMateButtonsProps) => {
   if (!mates) return <p className="mb-2 min-h-11 py-2 text-sm text-muted">조원을 불러오는 중…</p>;
 
   const isMate = mates.some(({ name }) => name === value); // 고른 이름이 조원인지
-  // 검색 칸을 열었거나, 조원이 아닌 이름이 이미 들어 있으면(지난 초안 등) 검색 칸을 보인다
+  // 검색 칸을 열었거나, 조원이 아닌 이름이 이미 들어 있으면(전에 쓰던 기도 등) 검색 칸을 보인다
   const showSearch = isOtherOpen || (!!value && !isMate);
   const now = Date.now();
 

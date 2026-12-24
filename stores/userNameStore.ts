@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { usePrayerDraftStore } from "@/stores/prayerDraftStore";
+import { usePrayerInputStore } from "@/stores/prayerInputStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 
 interface UserNameState {
@@ -16,11 +16,11 @@ const useUserNameStore = create<UserNameState>()(
       setUserName: (userName) => {
         const prev = get().userName;
         if (prev === userName) return; // 같은 이름이면 아무것도 비우지 않는다
-        // 이름이 바뀌면 앞사람의 담은 구절과 기도 초안도 비운다. 남겨 두면 새 이름의 기록으로 저장될 수 있다.
-        // 처음 이름을 넣을 때는 이름 없이 담아 둔 구절과 초안을 살린다
+        // 이름이 바뀌면 앞사람의 담은 구절과 쓰던 기도도 비운다. 남겨 두면 새 이름의 기록으로 저장될 수 있다.
+        // 처음 이름을 넣을 때는 이름 없이 담아 둔 구절과 쓰던 기도를 살린다
         if (prev) {
           usePickedVersesStore.setState({ verses: {} });
-          usePrayerDraftStore.setState({ drafts: {} });
+          usePrayerInputStore.setState({ inputs: {} });
         }
         set({ userName });
       },

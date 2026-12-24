@@ -15,7 +15,7 @@ import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/records-api";
 import useDialogStore from "@/stores/dialogStore";
 import { usePlanStore } from "@/stores/planStore";
-import { usePrayerDraftStore } from "@/stores/prayerDraftStore";
+import { usePrayerInputStore } from "@/stores/prayerInputStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 import useUserNameStore from "@/stores/userNameStore";
 
@@ -35,8 +35,8 @@ const RecordForm = () => {
   const [isShowPrayForUser, setIsShowPrayForUser] = useState(false);
   const [isShowPray, setIsShowPray] = useState(false);
   // 날짜별로 쓰던 기도를 저장해 새로고침하거나 다른 날로 옮겨도 섞이지 않게 한다
-  const { drafts, setDraft } = usePrayerDraftStore();
-  const { prayForUser = "", prayForName = "", pray = "" } = (currentPlan && drafts[currentPlan.date]) || {};
+  const { inputs, setInput } = usePrayerInputStore();
+  const { prayForUser = "", prayForName = "", pray = "" } = (currentPlan && inputs[currentPlan.date]) || {};
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle"); // 기록 버튼 상태
   // 값이 있으면 기록 완료 창이 열린다
@@ -145,11 +145,11 @@ const RecordForm = () => {
             isOpen={isShowPrayForUser}
             onToggle={togglePrayForUser}
             value={prayForUser}
-            onChange={(text) => setDraft(currentPlan.date, { prayForUser: text })} // 치는 대로 초안에 저장
-            // 받는 사람 이름도 초안에 저장
+            onChange={(text) => setInput(currentPlan.date, { prayForUser: text })} // 치는 대로 이 기기에 저장
+            // 받는 사람 이름도 저장
             toName={{
               value: prayForName,
-              onChange: (name) => setDraft(currentPlan.date, { prayForName: name }),
+              onChange: (name) => setInput(currentPlan.date, { prayForName: name }),
             }}
             extra={
               <button id="openPrayersForMe" type="button" onClick={() => openDialog("prayersForMe")} className={linkClass}>
@@ -190,7 +190,7 @@ const RecordForm = () => {
             isOpen={isShowPray}
             onToggle={togglePray}
             value={pray}
-            onChange={(text) => setDraft(currentPlan.date, { pray: text })}
+            onChange={(text) => setInput(currentPlan.date, { pray: text })}
           />
         </div>
 
