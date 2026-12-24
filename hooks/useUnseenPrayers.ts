@@ -3,11 +3,11 @@ import useStore from "@/hooks/useStore";
 import { getKstMidnight } from "@/lib/readingRecord";
 import { fetchPrayersForMe } from "@/lib/records-api";
 import { usePrayersSeenStore } from "@/stores/prayersSeenStore";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 
 // 오늘(한국 시간) 받은 기도 중 마지막으로 본 뒤에 온 것. 알림과 '받은 기도' 숫자가 함께 쓴다
 export const useUnseenPrayers = () => {
-  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
+  const userName = useStore(useUserNameStore, (state) => state.userName) || "";
   const { data: prayers = [] } = useQuery({
     queryKey: ["prayersForMe", userName],
     queryFn: () => fetchPrayersForMe(userName),

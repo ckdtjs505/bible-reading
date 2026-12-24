@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import useUserInfoStore, { NAME_HASH } from "@/stores/userInfoStore";
+import useUserNameStore, { NAME_HASH } from "@/stores/userNameStore";
 
 // 한국어 기본 읽기 속도 추정 (1.0x 기준 초당 약 12~15 글자)
 const CHARS_PER_SECOND = 14;
@@ -280,7 +280,7 @@ export const useTTS = () => {
       // 카카오톡 인앱 브라우저 감지
       if (ua.includes("kakaotalk")) {
         // 바깥 브라우저는 저장된 이름을 모르므로 이름을 주소에 실어 보낸다
-        const { userName } = useUserInfoStore.getState();
+        const { userName } = useUserNameStore.getState();
         const targetUrl =
           window.location.origin +
           window.location.pathname +

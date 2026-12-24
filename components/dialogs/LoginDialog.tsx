@@ -1,5 +1,5 @@
 "use client";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 import useStore from "@/hooks/useStore";
 import { FormEvent, useEffect, useState } from "react";
 import Modal from "./Modal";
@@ -10,10 +10,10 @@ import { track } from "@/lib/analytics";
 const LoginDialog: React.FC = () => {
   const { isOpen, dialogType, closeDialog } = useDialogStore();
   const isLoginOpen = isOpen && dialogType === "login";
-  const userName = useStore(useUserInfoStore, (state) => state.userName) || ""; // 지금 저장된 이름
+  const userName = useStore(useUserNameStore, (state) => state.userName) || ""; // 지금 저장된 이름
   const [inputName, setInputName] = useState(""); // 칸에 치고 있는 이름
   const [isEmptyError, setIsEmptyError] = useState(false); // 빈 이름으로 넣으려 했는지
-  const { setUserName } = useUserInfoStore();
+  const { setUserName } = useUserNameStore();
 
   // 열 때마다 지금 이름에서 시작한다 (지난번에 쓰다 만 글자를 남기지 않는다)
   useEffect(() => {

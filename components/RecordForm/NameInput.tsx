@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
 import { fetchNames } from "@/lib/records-api";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 
 type NameInputProps = {
   id: string;
@@ -15,7 +15,7 @@ type NameInputProps = {
 // 받는 사람 이름 칸. 치는 동안 기록한 적 있는 이름을 골라 넣을 수 있게 아래에 띄운다
 const NameInput = ({ id, value, onChange }: NameInputProps) => {
   const [isListOpen, setIsListOpen] = useState(false); // 추천 목록을 띄울지
-  const me = useStore(useUserInfoStore, (state) => state.userName) || ""; // 같은 조를 먼저 보이려고 내 이름을 함께 보낸다
+  const me = useStore(useUserNameStore, (state) => state.userName) || ""; // 같은 조를 먼저 보이려고 내 이름을 함께 보낸다
   // 글자마다 묻지 않게 잠깐 멈췄을 때만 찾는다
   const [query, setQuery] = useState(value.trim());
   useEffect(() => {

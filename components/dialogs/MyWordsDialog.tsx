@@ -2,7 +2,7 @@
 import useStore from "@/hooks/useStore";
 import Modal from "./Modal";
 import useDialogStore from "@/stores/dialogStore";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 import { usePlanStore } from "@/stores/planStore";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyWords } from "@/lib/records-api";
@@ -11,7 +11,7 @@ import { fetchMyWords } from "@/lib/records-api";
 const MyWordsDialog: React.FC = () => {
   const { isOpen, dialogType, openDialog, closeDialog } = useDialogStore();
   const isMyWordsOpen = isOpen && dialogType === "myWords";
-  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
+  const userName = useStore(useUserNameStore, (state) => state.userName) || "";
 
   const {
     data: allWords = [],

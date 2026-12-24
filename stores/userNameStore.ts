@@ -3,13 +3,13 @@ import { persist } from "zustand/middleware";
 import { usePrayerDraftStore } from "@/stores/prayerDraftStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 
-interface UserInfoState {
+interface UserNameState {
   userName: string; // 사용자가 입력한 이름. 로그인 대신 이 이름으로 사람을 구분한다
   setUserName: (userName: string) => void;
 }
 
 // 사용자 이름. 이 기기에 저장한다
-const useUserInfoStore = create<UserInfoState>()(
+const useUserNameStore = create<UserNameState>()(
   persist(
     (set, get) => ({
       userName: "",
@@ -41,9 +41,9 @@ const takeNameFromHash = () => {
   if (name === undefined) return;
   history.replaceState(null, "", window.location.pathname + window.location.search);
   // 이 브라우저에 이미 이름이 있으면 그대로 둔다
-  const { userName, setUserName } = useUserInfoStore.getState();
+  const { userName, setUserName } = useUserNameStore.getState();
   if (name && !userName) setUserName(name);
 };
 takeNameFromHash();
 
-export default useUserInfoStore;
+export default useUserNameStore;

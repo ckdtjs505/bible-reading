@@ -12,7 +12,7 @@ import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 import { fetchMyWords } from "@/lib/records-api";
 import { cleanBook } from "@/lib/planText";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
@@ -93,7 +93,7 @@ const Verses = () => {
   const { addVerse, removeVerse } = usePickedVersesStore();
 
   // 서버에 저장한 내 말씀. 못 불러오면 하이라이트·발자국만 빠지고 본문은 그대로 보인다
-  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
+  const userName = useStore(useUserNameStore, (state) => state.userName) || "";
   const { data: myWords } = useQuery({
     queryKey: ["myWords", userName],
     queryFn: () => fetchMyWords(userName),

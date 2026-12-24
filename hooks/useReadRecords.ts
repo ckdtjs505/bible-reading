@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
 import { readKey } from "@/lib/planDays";
 import { getReadIndexes } from "@/lib/records-api";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 
 // 달력을 넘겨 보는 작년·내년 기록도 함께 불러온다.
 // 해마다 분량 번호가 겹치므로 "해-번호"(readKey) 모양으로 합친다
@@ -15,7 +15,7 @@ const fetchReadKeys = async (userName: string) => {
 
 // 내가 읽은 분량을 서버에서 받는다. 이름이 없으면 부르지 않고 빈 목록이다
 export const useReadRecords = () => {
-  const userName = useStore(useUserInfoStore, (state) => state.userName);
+  const userName = useStore(useUserNameStore, (state) => state.userName);
   const queryClient = useQueryClient();
   const queryKey = ["readRecords", userName];
   const { data, isLoading, isLoadingError, refetch } = useQuery({

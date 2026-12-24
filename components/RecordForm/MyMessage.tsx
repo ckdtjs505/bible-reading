@@ -4,7 +4,7 @@ import { findFootprints, verseKey } from "@/lib/footprints";
 import { groupByBook } from "@/lib/recordText";
 import { fetchMyWords, fetchSharedVerses } from "@/lib/records-api";
 import { usePlanStore } from "@/stores/planStore";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 import useBibleSettingsStore from "@/stores/bibleSettingsStore";
 
 type Props = {
@@ -30,7 +30,7 @@ const MyMessage = ({ verses, isMissing }: Props) => {
   const shared = new Map((showShared ? (sharedVerses ?? []) : []).map((v) => [verseKey(v), v.count]));
 
   // 지난해 발자국: 작년에도 담았던 구절이면 그때를 알려 준다. 본문(Verses)과 같은 질의를 나눠 쓴다
-  const userName = useStore(useUserInfoStore, (state) => state.userName) || "";
+  const userName = useStore(useUserNameStore, (state) => state.userName) || "";
   const showFootprints = useStore(useBibleSettingsStore, (state) => state.showFootprints) !== false;
   const { data: myWords } = useQuery({
     queryKey: ["myWords", userName],

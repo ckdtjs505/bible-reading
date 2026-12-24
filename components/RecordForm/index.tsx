@@ -17,7 +17,7 @@ import useDialogStore from "@/stores/dialogStore";
 import { usePlanStore } from "@/stores/planStore";
 import { usePrayerDraftStore } from "@/stores/prayerDraftStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
-import useUserInfoStore from "@/stores/userInfoStore";
+import useUserNameStore from "@/stores/userNameStore";
 
 // noMessage: 담은 구절 없이 기록하려 했다
 type SaveStatus = "idle" | "saving" | "noMessage";
@@ -27,7 +27,7 @@ const RecordForm = () => {
   const { currentPlan } = usePlanStore();
   const { verses: pickedVerses } = usePickedVersesStore(); // 날짜별로 담은 구절
   const { openDialog } = useDialogStore();
-  const userName = useStore(useUserInfoStore, (state) => state.userName);
+  const userName = useStore(useUserNameStore, (state) => state.userName);
   const { addRead } = useReadRecords();
   const { unseen } = useUnseenPrayers(); // '받은 기도' 옆 숫자
 
