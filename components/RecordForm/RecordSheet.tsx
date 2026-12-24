@@ -14,7 +14,7 @@ type Props = {
   day: number;
   // 카톡에 보낼 글
   text: string;
-  // "오늘 함온성 소식"을 만들 때 서버에 보낼 분량과 담은 구절
+  // "오늘의 함온성"을 만들 때 서버에 보낼 분량과 담은 구절
   briefing: BriefingInput;
   onCopyResult: (result: CopyResult) => void;
   onClose: () => void;

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 // AI에게 주는 말투 규칙. 어르신이 많이 쓰시므로 높임말과 쉬운 말로 쓴다
 const SYSTEM = `당신은 교회 공동체가 함께 성경을 읽는 '함온성'의 따뜻한 안내자입니다.
-방금 오늘 말씀을 기록한 분께 오늘 함온성 소식을 전합니다.
+방금 오늘 말씀을 기록한 분께 오늘의 함온성을 전합니다.
 - 높임말로, 3~4문장, 모두 합쳐 160자 안팎의 쉬운 말로 씁니다.
 - 받은 숫자와 구절만 씁니다. 받지 않은 숫자나 사실을 지어내지 않습니다.
 - 함께 읽은 사람 수는 오늘이 아니라 지금까지 모인 수입니다. "오늘 N명"이라고 쓰지 말고 "지금까지 N명이 함께 읽었어요"처럼 씁니다.
@@ -28,7 +28,7 @@ const MAX_MESSAGE = 2000;
 // 오늘 인원이 바뀌면 프롬프트도 바뀌므로 몇 분만 들고 있어도 숫자는 맞다
 const aiCache = createBriefingCache(5 * 60 * 1000);
 
-// 기록 완료 창의 "오늘 함온성 소식". 숫자는 여기서 세고 AI는 문장만 쓴다.
+// 기록 완료 창의 "오늘의 함온성". 숫자는 여기서 세고 AI는 문장만 쓴다.
 // 이름과 기도 글은 받지도 보내지도 않는다
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ text, top: facts.top });
   } catch (error) {
     console.error("Failed to make briefing:", error);
-    return NextResponse.json({ error: "오늘 소식을 만들지 못했습니다." }, { status: 500 });
+    return NextResponse.json({ error: "오늘의 함온성을 만들지 못했습니다." }, { status: 500 });
   }
 }
 

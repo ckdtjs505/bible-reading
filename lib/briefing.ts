@@ -1,6 +1,6 @@
 import { countSharedVerses, parseVerses, verseKey, type SharedVerse } from "./footprints.ts";
 
-// 기록 완료 창의 "오늘 함온성 소식"에 쓰는 사실. 숫자는 모두 서버가 센 값이고, AI는 이걸로 문장만 쓴다.
+// 기록 완료 창의 "오늘의 함온성"에 쓰는 사실. 숫자는 모두 서버가 센 값이고, AI는 이걸로 문장만 쓴다.
 // 이름과 기도 글은 담지 않는다
 export type BriefingFacts = {
   day: number; // 몇 일차

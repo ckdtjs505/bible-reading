@@ -40,7 +40,7 @@ export const fetchSharedVerses = async (year: string, index: string): Promise<Sh
   return (await res.json()).verses;
 };
 
-// 기록 완료 창의 "오늘 함온성 소식" 몇 문장. 이름과 기도 글은 보내지 않는다
+// 기록 완료 창의 "오늘의 함온성" 몇 문장. 이름과 기도 글은 보내지 않는다
 export type BriefingResult = { text: string; top: { ref: string; content: string; count: number } | null };
 export const fetchBriefing = async (input: { year: string; index: string; myMessage: string }): Promise<BriefingResult> => {
   const res = await fetch("/api/briefing", {
@@ -48,7 +48,7 @@ export const fetchBriefing = async (input: { year: string; index: string; myMess
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  if (!res.ok) throw new Error("오늘 소식을 불러오지 못했습니다.");
+  if (!res.ok) throw new Error("오늘의 함온성을 불러오지 못했습니다.");
   return res.json();
 };
 
