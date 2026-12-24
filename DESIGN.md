@@ -157,7 +157,7 @@ components:
 - **Calendar Row**: 한 주 일정의 분량 표기. 책 이름과 장은 줄이 바뀌어도 떨어지지 않게 한다.
 
 ### Named Rules
-**The Reader Sets The Size Rule.** 본문 크기는 `stores/font.ts`의 단계로만 바꾼다. 본문에 고정 글자 크기를 박지 않는다. 쓰는 단계들은 Tailwind `safelist`에 들어 있어야 한다.
+**The Reader Sets The Size Rule.** 본문 크기는 `stores/bibleSettings.ts`의 단계로만 바꾼다. 본문에 고정 글자 크기를 박지 않는다. 쓰는 단계들은 Tailwind `safelist`에 들어 있어야 한다.
 
 ## Layout
 

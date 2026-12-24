@@ -3,8 +3,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { DEFAULT_THEME, themes } from "@/app/themes";
 import { DEFAULT_FONT, fonts } from "@/app/fonts";
-import { MAX_FONT_LEVEL, fontLevels, useFontLevel } from "@/stores/font";
-import useBibleSettings, { type Bible } from "@/stores/bibleSettings";
+import useBibleSettings, { fontLevels, type Bible } from "@/stores/bibleSettings";
 import { Ribbon } from "@/components/VerseMarks";
 
 type Props = {
@@ -24,7 +23,7 @@ const PREVIEW: Record<Bible, [string, string]> = {
 // 창 안에서 고르는 중인 값. '적용' 전까지는 여기에만 있다
 type Draft = {
   bible: Bible;
-  level: number;
+  fontLevel: number;
   theme: string;
   font: string;
   showShared: boolean;
@@ -38,11 +37,11 @@ const schemeOf = (id: string) => themes.find((t) => t.id === id)?.scheme ?? "lig
 
 // 지금 설정을 읽는다. 테마·글꼴은 layout의 스크립트가 <html>에 붙여 둔 값이다
 const readCurrent = (): Draft => {
-  const { bible, showShared, showFootprints, showMarks, showTodayCount } = useBibleSettings.getState();
+  const { bible, fontLevel, showShared, showFootprints, showMarks, showTodayCount } = useBibleSettings.getState();
   const { dataset } = document.documentElement;
   return {
     bible,
-    level: useFontLevel.getState().level,
+    fontLevel,
     theme: dataset.theme ?? DEFAULT_THEME,
     font: dataset.font ?? DEFAULT_FONT,
     // 예전에 저장돼 값이 없으면(undefined) 켜진 것으로 본다
@@ -64,8 +63,8 @@ const applyDraft = (draft: Draft, bibleLocked: boolean) => {
     localStorage.setItem("theme", draft.theme);
     localStorage.setItem("font", draft.font);
   } catch {} // 저장이 막혀도 이번 화면에는 반영된다
-  useFontLevel.getState().setFontLevel(draft.level);
   useBibleSettings.setState({
+    fontLevel: draft.fontLevel,
     showShared: draft.showShared,
     showFootprints: draft.showFootprints,
     showMarks: draft.showMarks,
@@ -115,7 +114,7 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                     data-theme={draft.theme}
                     data-scheme={schemeOf(draft.theme)}
                     data-font={draft.font}
-                    className={`bible-text ${fontLevels[draft.level]} mt-1 h-[clamp(8rem,24vh,11rem)] overflow-hidden rounded-md border border-border bg-background py-3 pl-3 pr-5 text-foreground`}
+                    className={`bible-text ${fontLevels[draft.fontLevel]} mt-1 h-[clamp(8rem,24vh,11rem)] overflow-hidden rounded-md border border-border bg-background py-3 pl-3 pr-5 text-foreground`}
                   >
                     {/* 본문(Verses)과 같은 모양: 1:1은 지난해 발자국, 1:3은 오늘 담은 구절과 책갈피. 날짜는 보기용 */}
                     <div className="font-bold">1장</div>
@@ -181,8 +180,8 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                           id="smaller"
                           aria-label="글자 작게"
                           className={`${sizeButton} rounded-l-md`}
-                          disabled={draft.level <= 0}
-                          onClick={() => change({ level: draft.level - 1 })}
+                          disabled={draft.fontLevel <= 0}
+                          onClick={() => change({ fontLevel: draft.fontLevel - 1 })}
                         >
                           가−
                         </button>
@@ -190,8 +189,8 @@ const BibleSettingsDialog = ({ open, onClose, bibleLocked }: Props) => {
                           id="larger"
                           aria-label="글자 크게"
                           className={`${sizeButton} -ml-px rounded-r-md`}
-                          disabled={draft.level >= MAX_FONT_LEVEL}
-                          onClick={() => change({ level: draft.level + 1 })}
+                          disabled={draft.fontLevel >= fontLevels.length - 1}
+                          onClick={() => change({ fontLevel: draft.fontLevel + 1 })}
                         >
                           가+
                         </button>

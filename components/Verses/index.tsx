@@ -3,11 +3,10 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDailyVerse, type DailyVerseData } from "@/hooks/useDailyVerse";
-import { useFontLevel } from "@/stores/font";
 import { usePlans } from "@/stores/plan";
 import { usePickedVerses } from "@/stores/pickedVerses";
 import useStore from "@/hooks/useStore";
-import useBibleSettings from "@/stores/bibleSettings";
+import useBibleSettings, { fontLevels } from "@/stores/bibleSettings";
 import { useTTS } from "@/hooks/useTTS";
 import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
@@ -46,9 +45,9 @@ const buildSpeech = (content: DailyVerseData[]) => {
 
 // 그날 본문. 절을 누르면 담기고, '듣기'로 소리 내어 읽는다
 const Verses = () => {
-  const fontLevel = useStore(useFontLevel, (state) => state.fontLevel); // 글자 크기 클래스
   // 고른 번역본. 일정을 받은 뒤 브라우저에서만 그려지므로 바로 읽는다. useStore를 거치면 처음에 비어 다른 번역본을 부를 수 있다
   const bible = useBibleSettings((state) => state.bible);
+  const fontLevel = useBibleSettings((state) => state.fontLevel); // 글자 크기 단계
   const [showSettings, setShowSettings] = useState(false); // 성경 설정 창
   const { currentPlan } = usePlans();
 
@@ -172,7 +171,7 @@ const Verses = () => {
 
   return (
     <div className="p-4 text-2xl">
-      <div className={`bible-text ${fontLevel}`}>
+      <div className={`bible-text ${fontLevels[fontLevel]}`}>
         {content.map(({ book, verses }, idx) => {
             return (
               <div key={idx} className={idx > 0 ? "mt-[2.5em]" : ""}>
