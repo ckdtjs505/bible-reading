@@ -1,13 +1,13 @@
 "use client";
 import Modal from "./Modal";
-import useDialogStore from "@/stores/dialogStore";
+import { useDialogStore } from "@/stores/dialogStore";
 
 // 함온성 기본 사용법 안내 창
 const HelpDialog: React.FC = () => {
-  const { isOpen, dialogType, closeDialog } = useDialogStore(); // 'help' 창일 때만 연다
+  const { dialog, closeDialog } = useDialogStore();
 
   return (
-    <Modal open={isOpen && dialogType === "help"} title="함온성 사용법" onClose={closeDialog}>
+    <Modal open={dialog === "help"} title="함온성 사용법" onClose={closeDialog}>
       <ol className="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed [word-break:keep-all]">
         <li>달력에서 날짜를 고르면 그날 말씀이 나와요. 처음에는 오늘 말씀이 열려요.</li>
         <li>말씀을 읽거나 &apos;듣기&apos;를 눌러 들으세요. 글자 크기와 번역본은 &apos;설정&apos;에서 바꿔요.</li>

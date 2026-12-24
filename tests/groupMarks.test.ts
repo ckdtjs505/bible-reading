@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupMarks } from "../components/VerseMarks/verseMarks.ts";
+import { groupMarks } from "../components/VerseMarks/groupMarks.ts";
 
 const mark = (id: string, ratio: number) => ({ id, label: id, ratio });
 const ids = (marks: { id: string }[]) => marks.map(({ id }) => id);

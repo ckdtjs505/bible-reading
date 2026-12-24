@@ -12,11 +12,11 @@ export interface DailyVerseData {
 // 그날 분량의 본문을 고른 번역본으로 가져온다. 여러 권이면 책마다 하나씩 받아 순서대로 묶는다
 export const useDailyVerse = (
     currentPlan: Plan | null | undefined,
-    bibleVersion: Bible
+    bible: Bible
 ) => {
     return useQuery({
         // 날짜나 번역본이 바뀌면 새로 받는다
-        queryKey: ["dailyVerse", currentPlan?.date, bibleVersion],
+        queryKey: ["dailyVerse", currentPlan?.date, bible],
         queryFn: async (): Promise<DailyVerseData[]> => {
             if (!currentPlan) return [];
 
@@ -26,7 +26,7 @@ export const useDailyVerse = (
                     book,
                     start,
                     end,
-                    bible: bibleVersion,
+                    bible,
                 });
                 return {
                     book,

@@ -6,7 +6,7 @@ import MissedList from "./MissedList";
 import MonthView, { type CalendarLevel } from "./MonthView";
 import WeekView from "./WeekView";
 import { addDays, dateNum } from "@/lib/date";
-import { firstReadDate, readKey, transformToPlan } from "@/lib/plan";
+import { firstReadDate, readKey, planOnDate } from "@/lib/plan";
 import { usePlanStore } from "@/stores/planStore";
 import { useCalendarViewStore } from "@/stores/calendarViewStore";
 import { useReadRecords } from "@/hooks/useReadRecords";
@@ -53,7 +53,7 @@ const Calendar: React.FC = () => {
   const { data: todaySchedules } = useSchedules(String(new Date().getFullYear()));
   useEffect(() => {
     if (!todaySchedules) return;
-    setCurrentPlan(transformToPlan(new Date(), todaySchedules));
+    setCurrentPlan(planOnDate(new Date(), todaySchedules));
   }, [todaySchedules, setCurrentPlan]);
 
   // 카드나 기록 뒤 버튼이 다른 날을 열면 달력도 그날로 옮긴다
@@ -70,7 +70,7 @@ const Calendar: React.FC = () => {
   // 달력에서 날을 누르면 그날 분량을 연다
   const selectDate = (date: Date) => {
     setSelectedDate(date);
-    setCurrentPlan(transformToPlan(date, schedules));
+    setCurrentPlan(planOnDate(date, schedules));
   };
 
   // '이어 읽기' 버튼: 목록을 열고 닫는다. 열 때만 통계를 보낸다
@@ -92,7 +92,7 @@ const Calendar: React.FC = () => {
     setMonthLevel("month");
     setSelectedDate(today);
     // 다른 해를 보고 있어도 올해 일정에서 찾는다
-    setCurrentPlan(transformToPlan(today, todaySchedules ?? []));
+    setCurrentPlan(planOnDate(today, todaySchedules ?? []));
   };
 
   // '한 주'/'한 달' 버튼. 이어 읽기 목록을 보고 있었으면 닫고 달력으로 돌아간다
@@ -126,7 +126,7 @@ const Calendar: React.FC = () => {
   const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate(); // 다음 달 0일 = 이번 달 마지막 날
   // 이번 달 읽는 날 가운데 처음 읽은 날 이후인 것
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
-    transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
+    planOnDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
   ).filter((plan): plan is Plan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
   const monthReadCount = monthPlans.filter(({ date, index }) => readKeys.includes(readKey(date, index))).length;
 

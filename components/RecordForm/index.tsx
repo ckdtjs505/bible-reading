@@ -12,11 +12,11 @@ import { copyText } from "@/lib/browser/copyText";
 import { readKey } from "@/lib/plan";
 import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/browser/api";
-import useDialogStore from "@/stores/dialogStore";
+import { useDialogStore } from "@/stores/dialogStore";
 import { usePlanStore } from "@/stores/planStore";
 import { usePrayerInputStore } from "@/stores/prayerInputStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 
 // noMessage: 담은 구절 없이 기록하려 했다
 type SaveStatus = "idle" | "saving" | "noMessage";

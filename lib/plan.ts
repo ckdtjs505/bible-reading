@@ -45,7 +45,7 @@ export const planOnKey = (key: string, schedules: ScheduleItem[]): Plan | null =
   schedules.filter((item) => item.date === key && isReading(item)).reduce<Plan | null>((plan, item) => addItem(plan ?? undefined, item), null);
 
 // 날짜(Date)로 그날 분량을 찾는다. 없으면 null
-export const transformToPlan = (date: Date, schedules: ScheduleItem[]) => planOnKey(toDateKey(date), schedules);
+export const planOnDate = (date: Date, schedules: ScheduleItem[]) => planOnKey(toDateKey(date), schedules);
 
 // 날짜 순으로 정렬한 하루 분량 목록
 const plansByDate = (schedules: ScheduleItem[]) => {

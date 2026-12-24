@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import useUserNameStore, { NAME_HASH } from "@/stores/userNameStore";
+import { useUserNameStore, NAME_HASH } from "@/stores/userNameStore";
 
 // 한국어 기본 읽기 속도 추정 (1.0x 기준 초당 약 12~15 글자)
 const CHARS_PER_SECOND = 14;

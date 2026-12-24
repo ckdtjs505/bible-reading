@@ -6,7 +6,7 @@ import NameInput from "./NameInput";
 import useStore from "@/hooks/useStore";
 import { formatAgo } from "@/lib/groups";
 import { fetchGroupMates } from "@/lib/browser/api";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 
 type GroupMateButtonsProps = {
   id: string;

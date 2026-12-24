@@ -1,4 +1,4 @@
-export const bible = [
+export const woorimalBible = [
   {
     "book": "1",
     "chapter": "1",

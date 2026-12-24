@@ -9,7 +9,7 @@ interface UserNameState {
 }
 
 // 사용자 이름. 이 기기에 저장한다
-const useUserNameStore = create<UserNameState>()(
+export const useUserNameStore = create<UserNameState>()(
   persist(
     (set, get) => ({
       userName: "",
@@ -45,5 +45,3 @@ const takeNameFromHash = () => {
   if (name && !userName) setUserName(name);
 };
 takeNameFromHash();
-
-export default useUserNameStore;

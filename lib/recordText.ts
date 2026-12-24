@@ -1,4 +1,4 @@
-import { bookKeyNumber } from "../constants/bibleNumber.ts";
+import { getBookNumber } from "../constants/bookNumber.ts";
 
 type RecordVerse = { book: string; chapter: number; verse: number; content: string };
 
@@ -11,7 +11,7 @@ export const groupByBook = (verses: RecordVerse[]): [string, RecordVerse[]][] =>
       book,
       list.sort((a, b) => a.chapter - b.chapter || a.verse - b.verse),
     ])
-    .sort(([bookA], [bookB]) => bookKeyNumber(bookA) - bookKeyNumber(bookB));
+    .sort(([bookA], [bookB]) => getBookNumber(bookA) - getBookNumber(bookB));
 };
 
 // 서버에 저장하는 "내 말씀" 글. 담은 구절이 없으면 빈 글

@@ -3,7 +3,7 @@ import useStore from "@/hooks/useStore";
 import { getKstMidnight } from "@/lib/date";
 import { fetchPrayersForMe } from "@/lib/browser/api";
 import { usePrayersSeenStore } from "@/stores/prayersSeenStore";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 
 // 오늘(한국 시간) 받은 기도 중 마지막으로 본 뒤에 온 것. 알림과 '받은 기도' 숫자가 함께 쓴다
 export const useUnseenPrayers = () => {

@@ -23,12 +23,12 @@ export async function GET(request: Request) {
       .select("year index daycount recordedAt myMessage")
       .sort({ recordedAt: -1, _id: -1 })
       .lean();
-    // 화면 코드가 쓰는 이름(daycnt, Timestamp)에 맞춘다. 날짜는 한국 시간 "2026. 3. 5"
+    // 날짜는 한국 시간 "2026. 3. 5"
     const userWords = records.map(({ year, index, daycount, recordedAt, myMessage }) => ({
       year,
       index,
-      daycnt: daycount,
-      Timestamp: formatKstDate(recordedAt),
+      daycount,
+      date: formatKstDate(recordedAt),
       myMessage,
     }));
 

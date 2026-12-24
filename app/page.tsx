@@ -8,13 +8,13 @@ import LoginDialog from "@/components/dialogs/LoginDialog";
 import MyWordsDialog from "@/components/dialogs/MyWordsDialog";
 import PrayersForMeDialog from "@/components/dialogs/PrayersForMeDialog";
 import RecordForm from "@/components/RecordForm";
-import ScrollButton from "@/components/ScrollUpButton";
+import ScrollUpButton from "@/components/ScrollUpButton";
 import { CalendarSkeleton, VersesSkeleton } from "@/components/Skeletons";
 import SummaryImg from "@/components/SummaryImg";
 import TodayCount from "@/components/TodayCount";
 import Verses from "@/components/Verses";
 import VerseMarks from "@/components/VerseMarks";
-import { YoutubeVideo } from "@/components/YoutubeVideo";
+import YoutubeVideo from "@/components/YoutubeVideo";
 import { useSchedules } from "@/hooks/useSchedules";
 
 // 첫 화면: 헤더, 달력, 영상, 요약 그림, 본문, 기록 폼, 창들을 위에서 아래로 잇는다
@@ -54,7 +54,7 @@ export default function Home() {
 
           <MyWordsDialog />
 
-          <ScrollButton />
+          <ScrollUpButton />
 
           <TodayCount />
         </>

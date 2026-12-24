@@ -1,5 +1,5 @@
 import { Calendar as RCalendar } from "react-calendar";
-import { isHamonsungDay, transformToPlan } from "@/lib/plan";
+import { isHamonsungDay, planOnDate } from "@/lib/plan";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
 
 // month면 날짜를, year 등이면 연·월을 고르는 화면이다
@@ -47,10 +47,10 @@ const MonthView = ({
     onActiveStartDateChange={({ activeStartDate }) => activeStartDate && onMove(activeStartDate)}
     onClickDay={onSelect}
     // 읽을 말씀이 없는 날은 누를 수 없다
-    tileDisabled={({ date, view }) => view === "month" && !transformToPlan(date, schedules)}
+    tileDisabled={({ date, view }) => view === "month" && !planOnDate(date, schedules)}
     // 날짜 칸 색(읽음, 오늘 등)
     tileClassName={({ date, view }) =>
-      view === "month" ? getDayClassName(date, transformToPlan(date, schedules)) : null
+      view === "month" ? getDayClassName(date, planOnDate(date, schedules)) : null
     }
     // 함온성 데이에는 날짜 아래 '데이'를 붙인다
     tileContent={({ date, view }) =>

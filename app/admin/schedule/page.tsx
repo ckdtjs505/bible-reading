@@ -1,7 +1,7 @@
 
 import { Suspense } from 'react';
 import { requireAdmin } from '@/lib/server/adminAuth';
-import ScheduleContent from './content';
+import ScheduleClient from './schedule-client';
 
 export const dynamic = 'force-dynamic'; // 미리 만들어 두지 않고 열 때마다 그린다
 
@@ -9,9 +9,9 @@ export const dynamic = 'force-dynamic'; // 미리 만들어 두지 않고 열 �
 export default async function SchedulePage() {
     await requireAdmin();
     return (
-        // ScheduleContent가 주소의 ?year=를 읽어서 Suspense로 감싼다
+        // ScheduleClient가 주소의 ?year=를 읽어서 Suspense로 감싼다
         <Suspense fallback={<div>Loading...</div>}>
-            <ScheduleContent />
+            <ScheduleClient />
         </Suspense>
     );
 }

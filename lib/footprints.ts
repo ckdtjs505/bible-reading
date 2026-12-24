@@ -1,9 +1,9 @@
-import { bookKeyNumber } from "../constants/bibleNumber.ts";
+import { getBookNumber } from "../constants/bookNumber.ts";
 
 type VerseRef = { book: string; chapter: number; verse: number };
 type SavedVerse = VerseRef & { content: string };
-// /api/mywords가 주는 기록. year·index는 일정 분량, Timestamp는 담은 날(한국 시간 "2026. 3. 5")
-type WordRecord = { year: string; index: string; Timestamp: string; myMessage: string };
+// /api/mywords가 주는 기록. year·index는 일정 분량, date는 담은 날(한국 시간 "2026. 3. 5")
+type WordRecord = { year: string; index: string; date: string; myMessage: string };
 // label: 이 절 아래에 "…나도 여기 머물렀어요" 문구를 다는지
 type Footprint = { year: number; month: number; label: boolean };
 
@@ -14,7 +14,7 @@ export const verseKey = ({ book, chapter, verse }: VerseRef) => `${book}-${chapt
 export const parseVerses = (myMessage: string): SavedVerse[] =>
   myMessage.split("\n\n").flatMap((block) => {
     const [book, ...lines] = block.trim().split("\n");
-    if (!bookKeyNumber(book)) return [];
+    if (!getBookNumber(book)) return [];
     return lines.flatMap((line) => {
       const match = /^(\d+):(\d+) (.*)$/.exec(line);
       return match ? [{ book, chapter: Number(match[1]), verse: Number(match[2]), content: match[3] }] : [];
@@ -28,8 +28,8 @@ export const dayRecordVerses = (records: WordRecord[], year: string, index: stri
 };
 
 // "2026. 3. 5"를 날짜 비교용 수로. 못 읽으면 NaN
-const parseTimestamp = (timestamp: string) => {
-  const [year, month, day] = timestamp.split(".").map((part) => Number(part.trim()));
+const parseDate = (date: string) => {
+  const [year, month, day] = date.split(".").map((part) => Number(part.trim()));
   return { year, month, time: Date.UTC(year, month - 1, day) };
 };
 
@@ -45,8 +45,8 @@ export const findFootprints = (
 ): Map<string, Footprint> => {
   // 절마다 가장 최근의 지난해 기록
   const latest = new Map<string, { recordIndex: number; time: number; year: number; month: number }>();
-  records.forEach(({ year: recordYear, Timestamp, myMessage }, recordIndex) => {
-    const { year, month, time } = parseTimestamp(Timestamp);
+  records.forEach(({ year: recordYear, date, myMessage }, recordIndex) => {
+    const { year, month, time } = parseDate(date);
     if (Number.isNaN(time) || !(Number(recordYear) < Number(planYear))) return;
     for (const ref of parseVerses(myMessage)) {
       const key = verseKey(ref);

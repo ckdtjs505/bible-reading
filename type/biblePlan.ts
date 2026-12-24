@@ -35,5 +35,5 @@ type VerseRange = {
 export type Verse = {
   chapter: number;
   verse: number;
-  message?: string; // 절 본문 글
+  content: string; // 절 본문 글
 };

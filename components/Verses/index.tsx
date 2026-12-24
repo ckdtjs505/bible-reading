@@ -6,13 +6,13 @@ import { useDailyVerse, type DailyVerseData } from "@/hooks/useDailyVerse";
 import { usePlanStore } from "@/stores/planStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
 import useStore from "@/hooks/useStore";
-import useBibleSettingsStore, { fontLevels } from "@/stores/bibleSettingsStore";
+import { useBibleSettingsStore, fontLevels } from "@/stores/bibleSettingsStore";
 import { useTTS, type SpeechChunk } from "@/hooks/useTTS";
 import TTSPlayer from "./TTSPlayer";
 import LoadError from "@/components/LoadError";
 import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 import { fetchMyWords } from "@/lib/browser/api";
 import { cleanBook } from "@/lib/plan";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
@@ -21,7 +21,7 @@ import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/f
 type Bounds = { start: number; end: number };
 
 // 듣기로 읽을 글. 책 이름과 절마다 한 조각이고, verseBounds는 절이 전체 글에서 차지하는 자리다
-const buildSpeech = (content: DailyVerseData[]) => {
+const buildSpeech = (books: DailyVerseData[]) => {
   let length = 0; // 지금까지 붙인 글자 수
   const chunks: SpeechChunk[] = [];
   const verseBounds = new Map<string, Bounds>();
@@ -33,11 +33,11 @@ const buildSpeech = (content: DailyVerseData[]) => {
     return bounds;
   };
 
-  content.forEach(({ book, verses }, bookIndex) => {
+  books.forEach(({ book, verses }, bookIndex) => {
     add(`${cleanBook(book)}. `);
-    verses.forEach(({ chapter, verse, message }, i) => {
-      const isLast = bookIndex === content.length - 1 && i === verses.length - 1; // 맨 끝 절 뒤에는 띄어쓰기를 붙이지 않는다
-      verseBounds.set(toVerseKey({ book, chapter, verse }), add(`${message}${isLast ? "" : " "}`));
+    verses.forEach(({ chapter, verse, content }, i) => {
+      const isLast = bookIndex === books.length - 1 && i === verses.length - 1; // 맨 끝 절 뒤에는 띄어쓰기를 붙이지 않는다
+      verseBounds.set(toVerseKey({ book, chapter, verse }), add(`${content}${isLast ? "" : " "}`));
     });
   });
   return { chunks, verseBounds };
@@ -51,7 +51,7 @@ const Verses = () => {
   const [showSettings, setShowSettings] = useState(false); // 성경 설정 창
   const { currentPlan } = usePlanStore();
 
-  const { data: content = [], isLoading, isLoadingError, refetch } = useDailyVerse(
+  const { data: books = [], isLoading, isLoadingError, refetch } = useDailyVerse(
     currentPlan,
     bible
   );
@@ -117,10 +117,10 @@ const Verses = () => {
     () =>
       findFootprints(
         showFootprints ? (myWords ?? []) : [],
-        content.flatMap(({ book, verses }) => (verses ?? []).map(({ chapter, verse }) => ({ book, chapter, verse }))),
+        books.flatMap(({ book, verses }) => (verses ?? []).map(({ chapter, verse }) => ({ book, chapter, verse }))),
         planYear,
       ),
-    [myWords, content, planYear, showFootprints],
+    [myWords, books, planYear, showFootprints],
   );
 
   // 오늘 분량을 고르기 전이거나 본문을 받는 중이면 자리표시
@@ -153,8 +153,8 @@ const Verses = () => {
                 tts.stop();
                 setShowTTS(false);
               } else {
-                if (!content || content.length === 0) return;
-                const { chunks, verseBounds } = buildSpeech(content);
+                if (books.length === 0) return;
+                const { chunks, verseBounds } = buildSpeech(books);
                 setVerseIndexMap(verseBounds);
                 if (tts.play(chunks)) setShowTTS(true);
               }
@@ -171,7 +171,7 @@ const Verses = () => {
   return (
     <div className="p-4 text-2xl">
       <div className={`bible-text ${fontLevels[fontLevel]}`}>
-        {content.map(({ book, verses }, idx) => {
+        {books.map(({ book, verses }, idx) => {
             return (
               <div key={idx} className={idx > 0 ? "mt-[2.5em]" : ""}>
                 <div className="flex items-center justify-between gap-2 font-bold">
@@ -184,7 +184,7 @@ const Verses = () => {
                     마음에 닿은 구절을 누르면 아래 기록에 담겨요.
                   </p>
                 )}
-                {verses?.map(({ chapter, verse, message }, index) => {
+                {verses?.map(({ chapter, verse, content }, index) => {
                   const verseKey = toVerseKey({ book, chapter, verse });
                   const bounds = verseIndexMap.get(verseKey);
                   // 지금 소리 내어 읽는 절인지(밑줄과 옅은 배경)
@@ -196,13 +196,13 @@ const Verses = () => {
                   // 그날 담은 구절인지(노란 형광펜)
                   const isSelected = Boolean(
                     pickedVerses?.[currentPlan.date]?.some(
-                      (msg) => msg.book === book && msg.chapter === chapter && msg.verse === verse,
+                      (picked) => toVerseKey(picked) === verseKey,
                     ),
                   );
                   // 누르면 담고, 다시 누르면 뺀다
                   const toggle = () => {
                     if (isSelected) removeVerse(currentPlan.date, { book, chapter, verse });
-                    else addVerse(currentPlan.date, { book, chapter, verse, content: message || "" });
+                    else addVerse(currentPlan.date, { book, chapter, verse, content });
                   };
                   const footprint = footprints.get(verseKey); // 작년에 담았던 절이면 점선 밑줄
 
@@ -236,7 +236,7 @@ const Verses = () => {
                           }}
                         >
                           <span className="verse-number">{verse}</span>
-                          {message}
+                          {content}
                         </span>
                         {/* 골라도 문구를 바꾸거나 숨기지 않는다. 줄이 생기고 사라지면 아래 본문이 움찔거린다 */}
                         {footprint?.label && (

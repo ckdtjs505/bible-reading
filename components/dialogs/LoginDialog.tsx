@@ -1,15 +1,15 @@
 "use client";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 import useStore from "@/hooks/useStore";
 import { FormEvent, useEffect, useState } from "react";
 import Modal from "./Modal";
-import useDialogStore from "@/stores/dialogStore";
+import { useDialogStore } from "@/stores/dialogStore";
 import { track } from "@/lib/browser/analytics";
 
 // 이름을 넣거나 바꾸는 창. 로그인은 없고 이 이름으로만 기록을 구분한다
 const LoginDialog: React.FC = () => {
-  const { isOpen, dialogType, closeDialog } = useDialogStore();
-  const isLoginOpen = isOpen && dialogType === "login";
+  const { dialog, closeDialog } = useDialogStore();
+  const isOpen = dialog === "login";
   const userName = useStore(useUserNameStore, (state) => state.userName) || ""; // 지금 저장된 이름
   const [inputName, setInputName] = useState(""); // 칸에 치고 있는 이름
   const [isEmptyError, setIsEmptyError] = useState(false); // 빈 이름으로 넣으려 했는지
@@ -17,10 +17,10 @@ const LoginDialog: React.FC = () => {
 
   // 열 때마다 지금 이름에서 시작한다 (지난번에 쓰다 만 글자를 남기지 않는다)
   useEffect(() => {
-    if (!isLoginOpen) return;
+    if (!isOpen) return;
     setInputName(userName);
     setIsEmptyError(false);
-  }, [isLoginOpen, userName]);
+  }, [isOpen, userName]);
 
   // form으로 받아 키보드의 "완료"로도 입력된다
   const enter = (e: FormEvent) => {
@@ -36,7 +36,7 @@ const LoginDialog: React.FC = () => {
   };
 
   return (
-    <Modal open={isLoginOpen} title="누구 이름으로 기록할까요?" onClose={closeDialog}>
+    <Modal open={isOpen} title="누구 이름으로 기록할까요?" onClose={closeDialog}>
       <form onSubmit={enter} className="mt-4">
         <label htmlFor="userNameInput" className="text-base text-muted">
           이름

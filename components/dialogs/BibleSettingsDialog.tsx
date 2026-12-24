@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { DEFAULT_THEME, themes } from "@/app/themes";
 import { DEFAULT_FONT, fonts } from "@/app/fonts";
-import useBibleSettingsStore, { fontLevels, type Bible } from "@/stores/bibleSettingsStore";
+import { useBibleSettingsStore, fontLevels, type Bible } from "@/stores/bibleSettingsStore";
 import { Ribbon } from "@/components/VerseMarks";
 
 type Props = {

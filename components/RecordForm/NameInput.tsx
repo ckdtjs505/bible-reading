@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
 import { fetchNames } from "@/lib/browser/api";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 
 type NameInputProps = {
   id: string;

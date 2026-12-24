@@ -1,10 +1,10 @@
 "use client";
 
 import DayMessage from "./DayMessage";
-import useDialogStore from "@/stores/dialogStore";
+import { useDialogStore } from "@/stores/dialogStore";
 import useStore from "@/hooks/useStore";
 import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
-import useUserNameStore from "@/stores/userNameStore";
+import { useUserNameStore } from "@/stores/userNameStore";
 
 // 첫 화면 맨 위: 사이트 이름, 사용법, 이름 버튼(누르면 이름 창), 새 기도 알림과 고른 날(처음엔 오늘) 읽을 말씀
 const Header = () => {

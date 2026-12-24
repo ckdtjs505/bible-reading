@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdmin, ADMIN_COOKIE } from '@/lib/server/adminAuth';
+import { getKstToday } from '@/lib/date';
 import dbConnect from '@/lib/server/db';
 import Schedule from '@/models/Schedule';
 
@@ -16,8 +17,7 @@ export async function GET(request: NextRequest) {
         await dbConnect();
         const { searchParams } = new URL(request.url);
 
-        // 해를 안 주면 2025
-        const year = searchParams.get('year') || '2025';
+        const year = searchParams.get('year') || String(getKstToday().year); // 해를 안 주면 올해
 
         const schedules = await Schedule.find({ year }).sort({ index: 1 }).lean();
 

@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { verseKey } from "@/lib/footprints";
-import { groupMarks, type MarkGroup } from "./verseMarks";
+import { groupMarks, type MarkGroup } from "./groupMarks";
 import { usePlanStore } from "@/stores/planStore";
 import { usePickedVersesStore } from "@/stores/pickedVersesStore";
-import useBibleSettingsStore from "@/stores/bibleSettingsStore";
+import { useBibleSettingsStore } from "@/stores/bibleSettingsStore";
 
 const MARK_HEIGHT = 28; // 누르는 자리 높이(h-7)
 

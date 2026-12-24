@@ -1,4 +1,4 @@
-export const newHangleBible = [
+export const newHangulBible = [
   {
     "book": "1",
     "chapter": "1",

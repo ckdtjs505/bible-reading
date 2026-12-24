@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // 오른쪽 아래 '맨 위로' 버튼. 위로 올리는 중일 때만 나타난다
-const ScrollButton = () => {
+const ScrollUpButton = () => {
   const [showButton, setShowButton] = useState(false);
   const lastScrollY = useRef(0); // 바로 전 스크롤 위치. 올리는지 내리는지 비교한다
   useEffect(() => {
@@ -49,4 +49,4 @@ const ScrollButton = () => {
   );
 };
 
-export default ScrollButton;
+export default ScrollUpButton;

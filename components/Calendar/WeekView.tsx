@@ -1,10 +1,6 @@
-import { formatPlan, isHamonsungDay, transformToPlan } from "@/lib/plan";
-import { addDays, toDateKey, WEEKDAYS } from "@/lib/date";
+import { formatPlan, isHamonsungDay, planOnDate } from "@/lib/plan";
+import { addDays, formatMonthDay, toDateKey, WEEKDAYS } from "@/lib/date";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
-
-// Date → "12월 2일"
-const formatMonthDay = (date: Date) =>
-  `${date.getMonth() + 1}월 ${date.getDate()}일`;
 
 type Props = {
   schedules: ScheduleItem[];
@@ -24,7 +20,7 @@ const WeekView = ({ schedules, selectedDate, weekStart, getDayClassName, onSelec
   // 일요일부터 7일: 요일, 날짜, 그날 분량, 함온성 데이인지
   const week = WEEKDAYS.map((weekday, i) => {
     const date = addDays(weekStart, i);
-    return { weekday, date, plan: transformToPlan(date, schedules), isMeeting: isHamonsungDay(date, schedules) };
+    return { weekday, date, plan: planOnDate(date, schedules), isMeeting: isHamonsungDay(date, schedules) };
   });
 
   return (
@@ -35,10 +31,10 @@ const WeekView = ({ schedules, selectedDate, weekStart, getDayClassName, onSelec
         </button>
         {/* "12월 1일 – 7일". 달이 바뀌면 "11월 30일 – 12월 6일". aria-live: 주를 넘기면 읽어 준다 */}
         <h2 className="flex flex-1 items-center justify-center" aria-live="polite">
-          {formatMonthDay(weekStart)} –{" "}
+          {formatMonthDay(toDateKey(weekStart))} –{" "}
           {weekStart.getMonth() === weekEnd.getMonth()
             ? `${weekEnd.getDate()}일`
-            : formatMonthDay(weekEnd)}
+            : formatMonthDay(toDateKey(weekEnd))}
         </h2>
         <button type="button" aria-label="다음 주" onClick={() => onMove(7)}>
           &gt;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import dbConnect from "@/lib/server/db";
-import { dateNum, formatKstDate, getKstToday } from "@/lib/date";
+import { dateNum, formatKstDate, getKstToday, WEEKDAYS } from "@/lib/date";
 import { cleanBook, formatRange } from "@/lib/plan";
 import { buildOverview, buildProgress, seasonYear } from "@/lib/progress";
 import ReadingRecord from "@/models/ReadingRecord";
@@ -14,7 +14,7 @@ export const maxDuration = 60;
 // "2026-1-5" → "1월 5일 (월)"
 const formatDay = (date: string) => {
   const [year, month, day] = date.split("-").map(Number);
-  return `${month}월 ${day}일 (${"일월화수목금토"[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]})`;
+  return `${month}월 ${day}일 (${WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]})`;
 };
 
 // 관리자 첫 화면: 오늘 읽은 사람 수, 그해 참여 현황, 최근 2주 막대그래프, 연락해 볼 사람

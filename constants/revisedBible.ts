@@ -1,4 +1,4 @@
-export const newBible = 
+export const revisedBible = 
 [
   {
     "book": "1",

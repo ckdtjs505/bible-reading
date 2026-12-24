@@ -67,6 +67,6 @@ const bookNumberMap: Record<string, number> = {
   요한계시록: 66,
 };
 
-export const bookKeyNumber = (book: string): number => {
+export const getBookNumber = (book: string): number => {
   return bookNumberMap[book] || 0; // 책이 없으면 0 반환
 };

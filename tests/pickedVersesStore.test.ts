@@ -31,8 +31,8 @@ test("담은 지 30일이 지난 구절은 새로 담을 때 치운다", () => {
   const old = Date.now() - 31 * DAY;
   usePickedVersesStore.setState({
     verses: {
-      "2026-11-1": [{ ...verse(1), createAt: old }],
-      "2026-11-2": [{ ...verse(1), createAt: old }, { ...verse(2), createAt: Date.now() }],
+      "2026-11-1": [{ ...verse(1), createdAt: old }],
+      "2026-11-2": [{ ...verse(1), createdAt: old }, { ...verse(2), createdAt: Date.now() }],
     },
   });
   addVerse("2026-12-2", verse(3));

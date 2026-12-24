@@ -23,9 +23,9 @@ const COLUMNS: { key: keyof PlanItem; label: string; minWidth: string; placehold
 const TH = 'px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider';
 
 // 일정 편집 표: 그해 일정을 불러와 칸마다 고치고, '저장하기'로 한꺼번에 보낸다
-export default function ScheduleContent() {
+export default function ScheduleClient() {
     const searchParams = useSearchParams();
-    const year = searchParams?.get('year') || '2026'; // ?year= 가 없으면 2026
+    const year = searchParams?.get('year') || String(new Date().getFullYear()); // ?year= 가 없으면 올해
 
     const [schedule, setSchedule] = useState<PlanItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);

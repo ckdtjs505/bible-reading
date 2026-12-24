@@ -3,7 +3,7 @@ import test from "node:test";
 import { dayRecordVerses, findFootprints, parseVerses, countSharedVerses } from "../lib/footprints.ts";
 
 const psalm23 = [1, 2, 3, 4, 5, 6].map((verse) => ({ book: "시편", chapter: 23, verse }));
-const word = (year: string, Timestamp: string, myMessage: string, index = "1") => ({ year, index, Timestamp, myMessage });
+const word = (year: string, date: string, myMessage: string, index = "1") => ({ year, index, date, myMessage });
 
 test("담은 기록이 없으면 아무것도 표시하지 않는다", () => {
   assert.equal(findFootprints([], psalm23, "2026").size, 0);
