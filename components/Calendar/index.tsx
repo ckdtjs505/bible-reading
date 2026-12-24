@@ -5,11 +5,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import MissedList from "./MissedList";
 import MonthView, { type CalendarLevel } from "./MonthView";
 import WeekView from "./WeekView";
-import { addDays, dateNum, firstReadDate, transformToPlan } from "@/lib/planDays";
+import { addDays, dateNum, firstReadDate, readKey, transformToPlan } from "@/lib/planDays";
 import { usePlans } from "@/stores/plan";
 import { useCalendarView } from "@/stores/calendarView";
-import useUserInfo, { readKey } from "@/stores/userInfo";
-import useStore from "@/hooks/useStore";
+import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useCatchUp } from "@/hooks/useCatchUp";
 import { track } from "@/lib/analytics";
@@ -23,8 +22,7 @@ const Calendar: React.FC = () => {
   const [showMissed, setShowMissed] = useState(false);
   // 다 읽으면 목록과 버튼이 함께 사라지고 달력으로 돌아간다
   const isShowingMissed = showMissed && missed.length > 0;
-  const { completedIndexList, recordsError, retryRecords } = useUserInfo();
-  const userName = useStore(useUserInfo, (state) => state.userName) || "";
+  const { readKeys, isLoading, isLoadingError, refetch } = useReadRecords(); // 내가 읽은 날
   // 일정을 불러온 뒤 브라우저에서만 그려지므로 저장된 값을 바로 읽어도 SSR과 어긋나지 않는다
   const { isMonth, setIsMonth } = useCalendarView();
   // 달력 제목을 누르면 연·월을 고르는 화면으로 바뀐다
@@ -117,19 +115,19 @@ const Calendar: React.FC = () => {
       date.getDay() === 0 && "sunday",
       date.getDay() === 6 && "saturday",
       !plan && "no-plan",
-      plan && completedIndexList.includes(readKey(plan.date, plan.index)) && "read",
+      plan && readKeys.includes(readKey(plan.date, plan.index)) && "read",
     ]
       .filter(Boolean)
       .join(" ");
 
   // 달력 아래에 보여줄 이번 달 진행 상황. 중간에 들어온 사람은 처음 읽은 날부터 센다
-  const firstRead = firstReadDate(schedules, completedIndexList);
+  const firstRead = firstReadDate(schedules, readKeys);
   const daysInMonth = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0).getDate(); // 다음 달 0일 = 이번 달 마지막 날
   // 이번 달 읽는 날 가운데 처음 읽은 날 이후인 것
   const monthPlans = Array.from({ length: daysInMonth }, (_, i) =>
     transformToPlan(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1), schedules),
   ).filter((plan): plan is Plan => plan !== null && (!firstRead || dateNum(plan.date) >= dateNum(firstRead)));
-  const monthReadCount = monthPlans.filter(({ date, index }) => completedIndexList.includes(readKey(date, index))).length;
+  const monthReadCount = monthPlans.filter(({ date, index }) => readKeys.includes(readKey(date, index))).length;
 
   return (
     <section className="border-b border-border px-3 pb-3" aria-label="읽기 일정">
@@ -168,10 +166,10 @@ const Calendar: React.FC = () => {
       <div className="flex min-h-11 items-center gap-1 pl-1 text-sm">
         <div className="flex min-w-0 flex-1 items-center gap-1 [word-break:keep-all]" aria-live="polite">
           {/* 읽은 날을 못 받았으면 다시 불러오기, 아니면 이번 달 읽은 날 수 */}
-          {recordsError && userName ? (
+          {isLoadingError ? (
             <button
               type="button"
-              onClick={retryRecords}
+              onClick={() => refetch()}
               aria-label="읽은 날을 못 불러왔어요. 다시 시도"
               className="flex min-h-11 items-center rounded-md px-1 text-left text-danger underline underline-offset-4 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             >
@@ -186,7 +184,8 @@ const Calendar: React.FC = () => {
                 <span>
                   {anchorDate.getMonth() + 1}월 읽은 날{" "}
                   <span className="whitespace-nowrap">
-                    <strong>{monthReadCount}</strong>/{monthPlans.length}일
+                    {/* 받는 중에 0일로 보이지 않게 */}
+                    {isLoading ? "…" : <><strong>{monthReadCount}</strong>/{monthPlans.length}일</>}
                   </span>
                 </span>
               </>

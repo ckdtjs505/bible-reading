@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
-import { kstDateKey, planOnKey } from "@/lib/planDays";
+import { kstDateKey, planOnKey, readKey } from "@/lib/planDays";
 import { fetchTodayCount } from "@/lib/records-api";
 import { formatKstTime } from "@/lib/readingRecord";
 import { getTodayMessage } from "@/lib/todayCount";
-import useUserInfo, { readKey } from "@/stores/userInfo";
 import useBibleSettings from "@/stores/bibleSettings";
 
 // 어르신도 두 줄을 천천히 읽을 수 있는 시간
@@ -22,12 +22,12 @@ const TodayCount = () => {
     queryFn: fetchTodayCount,
     enabled: isOn, // 설정에서 껐으면 부르지도 않는다
   });
-  const completedIndexList = useUserInfo((state) => state.completedIndexList); // 내가 오늘 읽었는지 보려고
+  const { readKeys, isLoading } = useReadRecords(); // 내가 오늘 읽었는지 보려고
   const now = new Date();
   const today = kstDateKey(now);
   const { data: schedules = [] } = useSchedules(today.split("-")[0]);
 
-  const isReady = isOn && count !== undefined; // 인원을 받았으면 띄울 준비가 된 것
+  const isReady = isOn && count !== undefined && !isLoading; // 인원과 내 읽은 날을 받았으면 띄울 준비가 된 것
   const [isVisible, setIsVisible] = useState(false);
   // 준비되면 올렸다가 7초 뒤 내린다
   useEffect(() => {
@@ -48,7 +48,7 @@ const TodayCount = () => {
       : getTodayMessage({
           count,
           hasPlan: plan !== null,
-          isRead: plan !== null && completedIndexList.includes(readKey(plan.date, plan.index)),
+          isRead: plan !== null && readKeys.includes(readKey(plan.date, plan.index)),
           hour: Number(formatKstTime(now).slice(0, 2)),
         });
 

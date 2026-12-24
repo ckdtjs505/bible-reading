@@ -9,6 +9,7 @@ import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import useStore from "@/hooks/useStore";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
+import { readKey } from "@/lib/planDays";
 import { getLocalStorage, setLocalStorage } from "@/lib/localstorage";
 import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/records-api";
@@ -16,7 +17,7 @@ import useDialogStore from "@/stores/dialogStore";
 import { usePlans } from "@/stores/plan";
 import { usePrayerDraft } from "@/stores/prayerDraft";
 import { usePickedVerses } from "@/stores/pickedVerses";
-import useUserInfo, { readKey } from "@/stores/userInfo";
+import useUserInfo from "@/stores/userInfo";
 
 // noMessage: 담은 구절 없이 기록하려 했다
 type SaveStatus = "idle" | "saving" | "noMessage";
@@ -27,8 +28,7 @@ const RecordForm = () => {
   const { verses: pickedVerses } = usePickedVerses(); // 날짜별로 담은 구절
   const { openDialog } = useDialogStore();
   const userName = useStore(useUserInfo, (state) => state.userName);
-  const { addCompletedIndexList } = useUserInfo();
-  useReadRecords(); // 이름이 있으면 서버에서 읽은 날을 받아 둔다(달력·이어 읽기용)
+  const { addRead } = useReadRecords();
   const { unseen } = useUnseenPrayers(); // '받은 기도' 옆 숫자
 
   // 기도 두 줄을 카톡 글에 넣는지. 고른 값은 이 기기에 남아 다음 날에도 이어진다
@@ -127,7 +127,7 @@ const RecordForm = () => {
       setToast("기록이 되지 않았어요. 인터넷 연결을 확인하고 '기록하고 복사하기'를 다시 눌러 주세요.");
       return;
     }
-    addCompletedIndexList(readKey(currentPlan.date, currentPlan.index)); // 달력에 바로 읽음 표시
+    await addRead(readKey(currentPlan.date, currentPlan.index)); // 달력에 바로 읽음 표시
     track({ name: "record_saved" });
     // 완료 창을 연다. 복사 성공 여부에 따라 안내가 달라진다
     setCopyResult(copied.status === "fulfilled" ? "copied" : "failed");
