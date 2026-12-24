@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import type { StoredRecord } from '../lib/readingRecord.ts';
+import type { StoredRecord } from '../lib/recordInput.ts';
 
-// 읽기 기록 한 건: 한 사람이 한 분량을 읽고 남긴 말씀과 기도. 칸 뜻은 lib/readingRecord.ts의 RecordInput
+// 읽기 기록 한 건: 한 사람이 한 분량을 읽고 남긴 말씀과 기도. 칸 뜻은 lib/recordInput.ts의 RecordInput
 const ReadingRecordSchema = new mongoose.Schema<StoredRecord>({
     name: { type: String, required: true },
     year: { type: String, required: true },

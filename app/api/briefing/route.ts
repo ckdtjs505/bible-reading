@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { briefingPrompt, buildBriefingFacts, createBriefingCache, fallbackBriefing } from "@/lib/briefing";
 import dbConnect from "@/lib/db";
-import { dateNum, kstDateKey } from "@/lib/planDays";
+import { dateNum, kstDateKey } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 

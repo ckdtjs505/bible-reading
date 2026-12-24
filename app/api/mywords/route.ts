@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import { formatKstDate } from "@/lib/readingRecord";
+import { formatKstDate } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 
 // 내 말씀 모아보기: 그 사람이 담은 말씀 전부(모든 해). 본문 하이라이트·발자국도 이것을 쓴다

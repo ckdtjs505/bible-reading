@@ -1,31 +1,20 @@
 import type { Plan, ScheduleItem } from "@/type/biblePlan";
-import { formatKstDate } from "./readingRecord.ts";
+import { dateNum, toDateKey } from "./date.ts";
 
-// 일정의 date와 같은 모양(0을 채우지 않음): 2026-1-5
-export const toDateKey = (date: Date) =>
-  `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-
-// Date.getDay() 순서(일요일이 0)
-export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-// 날짜에 며칠을 더한다(빼려면 음수). 시각은 버리고 그날 0시로 만든다
-export const addDays = (date: Date, days: number) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-
-// 기기 시간대와 상관없이 한국 시간 기준 오늘
-export const kstDateKey = (now: Date) => formatKstDate(now).replaceAll(". ", "-");
-
-// "2026-1-5"와 "2026. 1. 5"를 앞뒤를 비교할 수 있는 같은 수(20260105)로 바꾼다
-export const dateNum = (date: string) => {
-  const [year, month, day] = date.match(/\d+/g)!.map(Number);
-  return year * 10000 + month * 100 + day;
+// 책 이름과 장을 화면에 보일 글자로 만든다
+export const formatRange = (start: string | number, end: string | number) => {
+  if (!Number(start) || !Number(end)) return "";
+  return Number(start) === Number(end) ? `${start}장` : `${start}-${end}장`;
 };
 
-// "2026-12-2" → "12월 2일"
-export const formatMonthDay = (date: string) => {
-  const [, month, day] = date.split("-");
-  return `${month}월 ${day}일`;
-};
+// 일정에 들어 있는 줄바꿈("\n" 글자 또는 진짜 줄바꿈)을 책 이름에서 지운다
+export const cleanBook = (book: string) => book.replace(/\\n|\n/g, "");
+
+// 줄이 바뀌어도 책 이름과 장은 떨어지지 않게 붙임 공백을 쓴다
+export const formatPlan = (plan: Plan) =>
+  plan.verseRange
+    .map(({ book, start, end }) => `${cleanBook(book)} ${formatRange(start, end)}`.trim().replaceAll(" ", "\u00a0"))
+    .join(", ");
 
 // 분량 번호는 해마다 1부터 다시 시작하므로 읽음 표시는 해와 함께 기억한다
 export const readKey = (date: string, index: string) => `${date.split("-")[0]}-${index}`;

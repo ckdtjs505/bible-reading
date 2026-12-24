@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { dateNum } from "@/lib/planDays";
+import { dateNum } from "@/lib/date";
 import { groupByMonth, type MemberProgress, type ReadingDay } from "@/lib/readingProgress";
 
 interface AdminStatusClientProps {

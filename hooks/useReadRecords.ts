@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
-import { readKey } from "@/lib/planDays";
+import { readKey } from "@/lib/plan";
 import { getReadIndexes } from "@/lib/records-api";
 import useUserNameStore from "@/stores/userNameStore";
 

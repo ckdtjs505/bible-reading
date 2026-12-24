@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import { getKstMidnight, getKstToday } from "@/lib/readingRecord";
+import { getKstMidnight, getKstToday } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 
 export const dynamic = "force-dynamic"; // 빌드 때 한 번 만들어 두지 않고 부를 때마다 센다

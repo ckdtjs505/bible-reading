@@ -1,5 +1,5 @@
-import { formatPlan } from "@/lib/planText";
-import { addDays, isHamonsungDay, toDateKey, transformToPlan, WEEKDAYS } from "@/lib/planDays";
+import { formatPlan, isHamonsungDay, transformToPlan } from "@/lib/plan";
+import { addDays, toDateKey, WEEKDAYS } from "@/lib/date";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
 
 // Date → "12월 2일"

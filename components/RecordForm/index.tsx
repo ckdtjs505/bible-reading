@@ -9,7 +9,7 @@ import { useUnseenPrayers } from "@/hooks/useUnseenPrayers";
 import useStore from "@/hooks/useStore";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
-import { readKey } from "@/lib/planDays";
+import { readKey } from "@/lib/plan";
 import { getLocalStorage, setLocalStorage } from "@/lib/localstorage";
 import { formatMyMessage, formatRecordText } from "@/lib/recordText";
 import { saveRecord } from "@/lib/records-api";

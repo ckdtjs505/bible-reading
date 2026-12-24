@@ -1,5 +1,5 @@
 import { Calendar as RCalendar } from "react-calendar";
-import { isHamonsungDay, transformToPlan } from "@/lib/planDays";
+import { isHamonsungDay, transformToPlan } from "@/lib/plan";
 import { Plan, ScheduleItem } from "@/type/biblePlan";
 
 // month면 날짜를, year 등이면 연·월을 고르는 화면이다

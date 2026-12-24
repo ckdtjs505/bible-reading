@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
-import { kstDateKey, planOnKey, readKey } from "@/lib/planDays";
+import { formatKstTime, kstDateKey } from "@/lib/date";
+import { planOnKey, readKey } from "@/lib/plan";
 import { fetchTodayCount } from "@/lib/records-api";
-import { formatKstTime } from "@/lib/readingRecord";
 import { getTodayMessage } from "@/lib/todayCount";
 import useBibleSettingsStore from "@/stores/bibleSettingsStore";
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import { formatKstDate } from "@/lib/readingRecord";
+import { formatKstDate } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 
 // 다른 사람이 나를 위해 쓴 기도, 최신순

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
-import { cleanBook, formatRange } from "@/lib/planText";
-import { formatKstDate, getKstToday } from "@/lib/readingRecord";
+import { cleanBook, formatRange } from "@/lib/plan";
+import { formatKstDate, getKstToday } from "@/lib/date";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 import PrintButton from "./print-button";

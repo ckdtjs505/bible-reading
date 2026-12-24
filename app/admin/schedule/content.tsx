@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { toDateKey } from '@/lib/planDays';
+import { toDateKey } from '@/lib/date';
 import type { ScheduleItem } from '@/type/biblePlan';
 
 // 표 한 줄. 해는 주소로 정하고, _id는 저장할 때 서버가 새로 만든다

@@ -14,7 +14,7 @@ import { VersesSkeleton } from "@/components/Skeletons";
 import BibleSettingsDialog from "@/components/dialogs/BibleSettingsDialog";
 import useUserNameStore from "@/stores/userNameStore";
 import { fetchMyWords } from "@/lib/records-api";
-import { cleanBook } from "@/lib/planText";
+import { cleanBook } from "@/lib/plan";
 import { dayRecordVerses, findFootprints, verseKey as toVerseKey } from "@/lib/footprints";
 
 // 글 안에서의 자리: start 이상 end 미만 글자

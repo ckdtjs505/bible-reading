@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
 import { findNameMismatches } from "@/lib/groups";
-import { getKstToday } from "@/lib/readingRecord";
+import { getKstToday } from "@/lib/date";
 import Member from "@/models/Member";
 import ReadingRecord from "@/models/ReadingRecord";
 import GroupsClient from "./groups-client";

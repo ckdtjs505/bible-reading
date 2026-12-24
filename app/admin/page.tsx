@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
-import { dateNum } from "@/lib/planDays";
-import { cleanBook, formatRange } from "@/lib/planText";
+import { dateNum, formatKstDate, getKstToday } from "@/lib/date";
+import { cleanBook, formatRange } from "@/lib/plan";
 import { buildOverview, buildProgress, seasonYear } from "@/lib/readingProgress";
-import { formatKstDate, getKstToday } from "@/lib/readingRecord";
 import ReadingRecord from "@/models/ReadingRecord";
 import Schedule from "@/models/Schedule";
 

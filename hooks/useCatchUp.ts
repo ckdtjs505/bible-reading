@@ -1,6 +1,7 @@
 import { useReadRecords } from "@/hooks/useReadRecords";
 import { useSchedules } from "@/hooks/useSchedules";
-import { findCatchUp, kstDateKey } from "@/lib/planDays";
+import { kstDateKey } from "@/lib/date";
+import { findCatchUp } from "@/lib/plan";
 
 // 올해 일정에서 밀린 날과 오늘 분량. 서버 기록을 받기 전이면 null
 export const useCatchUp = () => {

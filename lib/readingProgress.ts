@@ -1,4 +1,4 @@
-import { dateNum } from "./planDays.ts";
+import { dateNum } from "./date.ts";
 
 // 읽는 날 하루(관리자 현황 표의 한 칸)
 export type ReadingDay = { date: string; daycount: string };

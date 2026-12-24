@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findCatchUp, firstReadDate, isHamonsungDay, kstDateKey, nextMissed, planOnKey } from "../lib/planDays.ts";
+import { findCatchUp, firstReadDate, isHamonsungDay, nextMissed, planOnKey } from "../lib/plan.ts";
 
 const row = (index: string, date: string, book = "창세기") => ({
   index, daycount: index, date, lang: "", book, start: "1", end: "2", img: "", videoId: "",
@@ -73,9 +73,4 @@ test("함온성 데이는 읽는 날도 밀린 날도 아니다", () => {
   assert.deepEqual(dates(findCatchUp(withMeeting, keys("8"), "2026-12-10")), []);
   assert.equal(isHamonsungDay(new Date(2026, 11, 9), withMeeting), true);
   assert.equal(isHamonsungDay(new Date(2026, 11, 8), withMeeting), false);
-});
-
-test("오늘: 한국 시간 자정에 바뀐다", () => {
-  assert.equal(kstDateKey(new Date("2026-12-07T14:59:59Z")), "2026-12-7");
-  assert.equal(kstDateKey(new Date("2026-12-07T15:00:00Z")), "2026-12-8");
 });

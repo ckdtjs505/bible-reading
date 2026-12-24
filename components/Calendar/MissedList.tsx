@@ -1,5 +1,5 @@
-import { formatPlan } from "@/lib/planText";
-import { WEEKDAYS } from "@/lib/planDays";
+import { formatPlan } from "@/lib/plan";
+import { WEEKDAYS } from "@/lib/date";
 import { Plan } from "@/type/biblePlan";
 
 type Props = {

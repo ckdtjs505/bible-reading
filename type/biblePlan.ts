@@ -13,7 +13,7 @@ export type ScheduleItem = {
   videoId: string;
 };
 
-// 화면에서 쓰는 하루 분량: 같은 날짜의 일정 줄을 하나로 묶은 것(lib/planDays.ts)
+// 화면에서 쓰는 하루 분량: 같은 날짜의 일정 줄을 하나로 묶은 것(lib/plan.ts)
 export type Plan = {
   index: string;
   daycount: string;
