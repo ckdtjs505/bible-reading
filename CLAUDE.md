@@ -56,6 +56,6 @@ MongoDB가 서울에 있어 `vercel.json`에서 함수 리전을 서울(`icn1`)�
   - `/api/admin/schedule`은 `lib/server/adminAuth.ts`의 `isAdmin`으로 그 토큰을 DB와 맞춰 본다.
   - `middleware.ts`는 쿠키가 있는지만 본다. 그래서 `/admin` 화면은 저마다 데이터를 읽기 전에 `requireAdmin`을 부른다. 새 화면을 만들 때도 넣는다.
 
-- **사용 통계**: `components/providers/AnalyticsProvider.tsx`가 PostHog를 띄워 클릭과 페이지 이동을 자동으로 모은다. 핵심 순간은 `lib/browser/analytics.ts`의 `track`으로 보낸다(`name_entered`, `record_saved`, `share_clicked`). 이름과 기도·말씀 내용은 보내지 않는다. 그 글이 보이는 영역에는 `ph-no-capture`를 붙인다.
+- **사용 통계**: `components/providers/AnalyticsProvider.tsx`가 PostHog를 띄워 클릭과 페이지 이동을 자동으로 모은다. 핵심 순간은 `lib/browser/analytics.ts`의 `track`으로 보낸다(`name_entered`, `record_saved`, `share_clicked`, `catch_up_clicked`). 관리자 화면(`/admin`)에서는 띄우지 않는다. 이름과 기도·말씀 내용은 보내지 않는다. 그 글이 보이는 영역에는 `ph-no-capture`를 붙인다.
 
 UI 문구와 코드 주석은 한국어로 쓴다.

@@ -57,7 +57,8 @@ export async function POST(request: Request) {
             { success: false, message: '아이디 또는 비밀번호가 올바르지 않습니다.' },
             { status: 401 }
         );
-    } catch {
+    } catch (error) {
+        console.error('Failed to log in admin:', error);
         return NextResponse.json(
             { success: false, message: '서버 오류가 발생했습니다.' },
             { status: 500 }

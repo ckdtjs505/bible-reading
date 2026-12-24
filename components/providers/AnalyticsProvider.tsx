@@ -6,6 +6,8 @@ import { useEffect } from "react";
 // 익명 사용 통계. 키가 없으면(로컬·프리뷰) 아무것도 보내지 않는다
 export default function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // 관리자 화면은 주소와 버튼에 멤버 이름이 있어 띄우지 않는다. 거기서 첫 화면으로 넘어가도 새로 열 때까지 보내지 않는다
+    if (window.location.pathname.startsWith("/admin")) return;
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
     if (!key || posthog.__loaded) return; // 이미 띄웠으면 두 번 띄우지 않는다
     posthog.init(key, {
